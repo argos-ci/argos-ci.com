@@ -117,7 +117,7 @@ argos project domain get --project acme/storybook
   as a tool, including reading and updating a project's deployments and
   settings, within the OAuth scopes you grant.
 - Agent skills: `npx skills add https://argos-ci.com` installs `argos-cli`,
-  which teaches Claude Code, Codex, or Cursor the CLI commands, flags,
+  which teaches Claude Code, Codex, or Grok Build (formerly Cursor) the CLI commands, flags,
   authentication rules, and output formats.
 - REST API reference: https://argos-ci.com/docs/api-reference
 

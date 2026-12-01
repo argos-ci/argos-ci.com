@@ -42,7 +42,7 @@ The first command an agent reaches for on each:
 - Setup: `claude mcp add --transport http argos https://mcp.argos-ci.com`
   (Claude Code), `codex mcp add argos --url https://mcp.argos-ci.com` (Codex
   CLI), or add `{ "mcpServers": { "argos": { "url": "https://mcp.argos-ci.com" } } }`
-  to your client's MCP config (Cursor; Windsurf uses `serverUrl`). Claude.ai,
+  to your client's MCP config (Grok Build, formerly Cursor; Windsurf uses `serverUrl`). Claude.ai,
   Claude for desktop and VS Code with Copilot add it from their settings.
   Guide: https://argos-ci.com/docs/agents/mcp-server#setup
 - Authentication: OAuth (the client opens a browser; you choose the
@@ -72,7 +72,7 @@ The first command an agent reaches for on each:
   runs wherever the agent has a terminal: locally, in CI, in a sandbox.
 - Install every skill Argos publishes: `npx skills add https://argos-ci.com`.
   Skills work with assistants that support them, such as Claude Code, Codex
-  and Cursor. Activate one in a prompt:
+  and Grok Build. Activate one in a prompt:
   `Use $argos-pr-review to review this pull request with its Argos build.`
 - `argos-cli`: the CLI's commands, flags, authentication rules and output
   formats, flakiness commands included.

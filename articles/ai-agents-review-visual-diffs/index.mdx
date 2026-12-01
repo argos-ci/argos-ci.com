@@ -1,6 +1,6 @@
 ---
-title: "How to let Claude Code, Cursor and Codex review your visual diffs"
-description: "Connect Claude Code, Cursor or Codex to the Argos MCP server with read-only scopes, then have the agent sort visual diffs into intended, regression or flaky."
+title: "How to let Claude Code, Grok Build (Cursor) and Codex review your visual diffs"
+description: "Connect Claude Code, Grok Build (formerly Cursor) or Codex to the Argos MCP server with read-only scopes, then have the agent sort visual diffs into intended, regression or flaky."
 category: guides
 author: greg
 date: 2026-10-22
@@ -12,7 +12,7 @@ related:
   - visual-testing-ai-coding-agents
 ---
 
-Yes, AI coding agents like Claude Code, Cursor and OpenAI Codex can review the visual diffs from your screenshot tests, as long as they can read the build: the changed screenshots, each with its baseline, new and diff images and the test that took it. With Argos, an open-source visual regression testing platform, that access is one remote MCP server, `https://mcp.argos-ci.com`, which all three clients add with a URL and an OAuth sign-in. This guide connects each client with read-only scopes and gives the agent a triage prompt: the pixel diff finds what changed, the agent explains it against the pull request, and a person approves.
+Yes, AI coding agents like Claude Code, Grok Build (formerly Cursor) and OpenAI Codex can review the visual diffs from your screenshot tests, as long as they can read the build: the changed screenshots, each with its baseline, new and diff images and the test that took it. With Argos, an open-source visual regression testing platform, that access is one remote MCP server, `https://mcp.argos-ci.com`, which all three clients add with a URL and an OAuth sign-in. This guide connects each client with read-only scopes and gives the agent a triage prompt: the pixel diff finds what changed, the agent explains it against the pull request, and a person approves.
 
 <MainImage />
 
@@ -42,7 +42,7 @@ Each entry from `listBuildDiffs` carries the evidence the agent reasons over. Th
 
 Builds are addressed by `owner`, `project` and `buildNumber`, the three parts of a build URL such as `https://app.argos-ci.com/acme/web/builds/42`, so the agent can go straight from the link in the Argos status check to `listBuildDiffs`.
 
-The tools return image URLs, not image data. The agent downloads the three images and opens the files: Claude Code's [Read tool](https://code.claude.com/docs/en/tools-reference), Cursor's [file-reading tool](https://cursor.com/docs/agent/overview) and Codex's [`view_image` tool](https://github.com/openai/codex/blob/e44b9bb3da036320853abd032e2e2f065342b964/codex-rs/core/src/tools/handlers/view_image_spec.rs) all accept local PNG files. Some image URLs are signed and [expire after an hour](https://github.com/argos-ci/argos/blob/ce9316cb12bd7f1c851763a2ae02a6858237c988/apps/backend/src/storage/public-url.ts#L23), so download them in the same session.
+The tools return image URLs, not image data. The agent downloads the three images and opens the files: Claude Code's [Read tool](https://code.claude.com/docs/en/tools-reference), Grok Build's [file-reading tool](https://docs.grok.com/build/agents-window/agent/overview) and Codex's [`view_image` tool](https://github.com/openai/codex/blob/e44b9bb3da036320853abd032e2e2f065342b964/codex-rs/core/src/tools/handlers/view_image_spec.rs) all accept local PNG files. Some image URLs are signed and [expire after an hour](https://github.com/argos-ci/argos/blob/ce9316cb12bd7f1c851763a2ae02a6858237c988/apps/backend/src/storage/public-url.ts#L23), so download them in the same session.
 
 ## How do you add the Argos MCP server to Claude Code?
 
@@ -85,7 +85,7 @@ In interactive sessions, Claude Code asks each teammate to approve a project ser
 }
 ```
 
-## How do you add it to Cursor?
+## How do you add it to Grok Build (Cursor)?
 
 Add the server to `.cursor/mcp.json` for one project, or to `~/.cursor/mcp.json` for all of them:
 
@@ -99,7 +99,7 @@ Add the server to `.cursor/mcp.json` for one project, or to `~/.cursor/mcp.json`
 }
 ```
 
-Cursor then displays a **Needs login** prompt; click it to open the Argos consent page. According to [Cursor's MCP documentation](https://cursor.com/docs/mcp) (checked October 2026), `mcp.json` can only pin OAuth scopes when you configure static client credentials, so pick the read-only scopes on the consent page instead. Cursor asks for approval before it runs an MCP tool by default: leave that on for this server.
+Grok Build then displays a **Needs login** prompt; click it to open the Argos consent page. According to [Cursor's MCP documentation](https://cursor.com/docs/mcp) (checked October 2026), `mcp.json` can only pin OAuth scopes when you configure static client credentials, so pick the read-only scopes on the consent page instead. Grok Build asks for approval before it runs an MCP tool by default: leave that on for this server.
 
 ## How do you add it to Codex?
 
@@ -173,7 +173,7 @@ Do not call createReview, dismissReview or ignoreChange.
 
 Step 4 matters most for small changes. Claude Code's documentation says large images may be downscaled before the model sees them and recommends [cropping the region of interest](https://code.claude.com/docs/en/tools-reference) when fine detail matters; a 1px border change in a full-page screenshot is that case.
 
-The flaky signals in step 5 are the ones `listBuildDiffs` returns for every diff. A test that has been stable and changed in this pull request is more likely an intended change or a regression, so don't let the agent call it flaky on the visuals alone. If you'd rather start from a ready-made prompt, Argos build pages generate one with the build URL and pull request context filled in ([changelog](/changelog/2026-04-20-agent-pr-reviews)). Since August 2026 the button can also open it directly in Claude, Codex or Cursor ([commit](https://github.com/argos-ci/argos/commit/85e00f07b0ca142a34861d5f248980c784e42230)). That prompt drives the Argos CLI rather than the MCP server.
+The flaky signals in step 5 are the ones `listBuildDiffs` returns for every diff. A test that has been stable and changed in this pull request is more likely an intended change or a regression, so don't let the agent call it flaky on the visuals alone. If you'd rather start from a ready-made prompt, Argos build pages generate one with the build URL and pull request context filled in ([changelog](/changelog/2026-04-20-agent-pr-reviews)). Since August 2026 the button can also open it directly in Claude, Codex or Grok Build ([commit](https://github.com/argos-ci/argos/commit/85e00f07b0ca142a34861d5f248980c784e42230)). That prompt drives the Argos CLI rather than the MCP server.
 
 ## Should the agent approve the build?
 
@@ -204,9 +204,9 @@ The CLI can read builds with the project token (`ARGOS_TOKEN`), which can't subm
 
 ## FAQ
 
-### Can Cursor see my screenshot diffs?
+### Can Grok Build (Cursor) see my screenshot diffs?
 
-Yes, once the Argos MCP server is in `.cursor/mcp.json` and you've signed in. The tools return the baseline, new and diff image URLs, and Cursor's agent can download them and open the PNG files with its file-reading tool, which passes images to vision-capable models.
+Yes, once the Argos MCP server is in `.cursor/mcp.json` and you've signed in. The tools return the baseline, new and diff image URLs, and Grok Build's agent can download them and open the PNG files with its file-reading tool, which passes images to vision-capable models.
 
 ### Can the agent approve the build?
 

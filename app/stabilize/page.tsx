@@ -441,8 +441,8 @@ export default function Page() {
                   Copy a prompt that names the test, carries the flakiness Argos
                   measured, and tells the agent how to pull the recurring
                   changes and their screenshots before it edits anything. Paste
-                  it into Claude Code, Codex, Cursor or any agent with your
-                  repository checked out.
+                  it into Claude Code, Codex, Grok Build (formerly Cursor) or
+                  any agent with your repository checked out.
                 </>
               }
               href="/docs/learn/reliability-and-flakiness/test-page#fix-the-flakiness-with-an-ai-agent"

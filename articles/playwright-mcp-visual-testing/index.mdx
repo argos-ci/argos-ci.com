@@ -18,7 +18,7 @@ Playwright MCP gives a coding agent eyes on your UI **while it writes code**: th
 
 ## What is Playwright MCP?
 
-[Playwright MCP](https://github.com/microsoft/playwright-mcp) is a Model Context Protocol server maintained by Microsoft, built on Playwright. It lets an LLM-based agent (Claude Code, Cursor, VS Code Copilot, and any other MCP client) control a real browser: navigate, click, type, fill forms, and inspect the resulting page.
+[Playwright MCP](https://github.com/microsoft/playwright-mcp) is a Model Context Protocol server maintained by Microsoft, built on Playwright. It lets an LLM-based agent (Claude Code, Grok Build (formerly Cursor), VS Code Copilot, and any other MCP client) control a real browser: navigate, click, type, fill forms, and inspect the resulting page.
 
 Its core design choice is that it operates primarily on **accessibility trees**, not pixels. When the agent calls `browser_snapshot`, it gets a structured, text-based representation of the page: roles, names, states, and stable references it can use to target elements. In the project's own words, this is "LLM-friendly. No vision models needed, operates purely on structured data." It is fast, deterministic, and cheap in tokens compared to screenshot-based navigation.
 

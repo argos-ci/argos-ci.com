@@ -129,7 +129,7 @@ function SecondaryNavbar() {
                       href="/docs/agents/mcp-server"
                       icon={PlugIcon}
                       title="MCP server"
-                      description="Claude Code, Cursor, Copilot, Codex"
+                      description="Claude Code, Grok Build, Copilot, Codex"
                     />
                   </li>
                   <li>

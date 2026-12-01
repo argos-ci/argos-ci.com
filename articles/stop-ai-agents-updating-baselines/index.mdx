@@ -166,7 +166,7 @@ Instruction files enforce nothing: Claude Code's docs call CLAUDE.md context, no
   attach before and after images to the pull request, and let a human approve.
 ```
 
-`AGENTS.md` is read by OpenAI Codex ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md)), Cursor ([docs](https://cursor.com/docs/context/rules)) and GitHub Copilot's coding agent ([changelog, August 2025](https://github.blog/changelog/2025-08-28-copilot-coding-agent-now-supports-agents-md-custom-instructions/)). Claude Code 2.1.277 and later reads it by default only when there is no `CLAUDE.md`; otherwise add `@AGENTS.md` to `CLAUDE.md` to import it. For the images, [Argos media sharing](/media-sharing) lets an agent upload screenshots from the CLI and posts them on the pull request.
+`AGENTS.md` is read by OpenAI Codex ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md)), Grok Build (formerly Cursor) ([docs](https://docs.grok.com/build/agents-window/rules)) and GitHub Copilot's coding agent ([changelog, August 2025](https://github.blog/changelog/2025-08-28-copilot-coding-agent-now-supports-agents-md-custom-instructions/)). Claude Code 2.1.277 and later reads it by default only when there is no `CLAUDE.md`; otherwise add `@AGENTS.md` to `CLAUDE.md` to import it. For the images, [Argos media sharing](/media-sharing) lets an agent upload screenshots from the CLI and posts them on the pull request.
 
 ## How do you require a human for baseline changes in a pull request?
 
@@ -262,15 +262,15 @@ What Argos doesn't block: a project token can create a skipped build with `argos
 
 ## Which guardrails do you need?
 
-| Guardrail                       | Stops                                         | Misses                                       | Works with                          |
-| ------------------------------- | --------------------------------------------- | -------------------------------------------- | ----------------------------------- |
-| Claude Code deny rules          | Update flags typed in the command             | npm scripts, renamed screenshots, configs    | Claude Code                         |
-| PreToolUse hook                 | Update flags, also in npm scripts and `sh -c` | Renamed screenshots, configs, a crashed hook | Claude Code                         |
-| AGENTS.md rule                  | Nothing; it tells the agent what to do        | Anything the agent does anyway               | Codex, Cursor, Copilot, Claude Code |
-| CODEOWNERS with required review | Unreviewed baseline and config changes        | Owners who approve without looking           | Any agent or person                 |
-| CI label check                  | Baseline changes without the label            | Labels added by anyone with triage access    | Any agent or person                 |
-| `updateSnapshots: "none"` in CI | Baselines written during CI runs              | Local runs                                   | Playwright (Vitest by default)      |
-| Argos                           | Baseline rewrites: approval is a review       | `argos skip`, unless you deny it             | Any agent or person                 |
+| Guardrail                       | Stops                                         | Misses                                       | Works with                              |
+| ------------------------------- | --------------------------------------------- | -------------------------------------------- | --------------------------------------- |
+| Claude Code deny rules          | Update flags typed in the command             | npm scripts, renamed screenshots, configs    | Claude Code                             |
+| PreToolUse hook                 | Update flags, also in npm scripts and `sh -c` | Renamed screenshots, configs, a crashed hook | Claude Code                             |
+| AGENTS.md rule                  | Nothing; it tells the agent what to do        | Anything the agent does anyway               | Codex, Grok Build, Copilot, Claude Code |
+| CODEOWNERS with required review | Unreviewed baseline and config changes        | Owners who approve without looking           | Any agent or person                     |
+| CI label check                  | Baseline changes without the label            | Labels added by anyone with triage access    | Any agent or person                     |
+| `updateSnapshots: "none"` in CI | Baselines written during CI runs              | Local runs                                   | Playwright (Vitest by default)          |
+| Argos                           | Baseline rewrites: approval is a review       | `argos skip`, unless you deny it             | Any agent or person                     |
 
 If the agent only works in your terminal and you review every pull request, the deny rules and the hook are enough. Once agents open pull requests on their own, add the repository checks, because they work whichever agent made the change.
 
@@ -284,9 +284,9 @@ Yes, when a person asked for it, for example after a Playwright upgrade changes 
 
 Yes. The deny rules cover `vitest -u` and `vitest --update`, and the hook blocks `-u`, `--update` and `--update=all` while letting `--update=false` and `--update=none` through. Vitest 5 also never writes snapshots in CI unless you pass the flag.
 
-### Do these rules work for Cursor, Codex or Copilot?
+### Do these rules work for Grok Build (Cursor), Codex or Copilot?
 
-The deny rules and hook are Claude Code settings. Cursor has `beforeShellExecution` hooks that can deny a command ([docs](https://cursor.com/docs/hooks)), and Codex has prefix-based command rules for commands it runs outside its sandbox ([docs](https://learn.chatgpt.com/docs/agent-configuration/rules)); I tested neither. CODEOWNERS, the CI check and `updateSnapshots: "none"` act on the repository, so they work with any agent.
+The deny rules and hook are Claude Code settings. Grok Build has `beforeShellExecution` hooks that can deny a command ([docs](https://docs.grok.com/build/agents-window/hooks)), and Codex has prefix-based command rules for commands it runs outside its sandbox ([docs](https://learn.chatgpt.com/docs/agent-configuration/rules)); I tested neither. CODEOWNERS, the CI check and `updateSnapshots: "none"` act on the repository, so they work with any agent.
 
 ### Should an AI agent ever approve visual changes?
 
@@ -294,4 +294,4 @@ Not its own. An agent can summarize a visual diff, point to the likely cause and
 
 ### How do I let an agent see visual diffs without approving them?
 
-Locally, it can open the `-actual.png`, `-expected.png` and `-diff.png` files Playwright writes to `test-results/` when a comparison fails. With Argos, use the MCP server with only `projects:read`, or the CLI with a project token: both read diffs, neither can submit a review. [Letting Claude Code, Cursor and Codex review visual diffs](/blog/ai-agents-review-visual-diffs) covers the setup.
+Locally, it can open the `-actual.png`, `-expected.png` and `-diff.png` files Playwright writes to `test-results/` when a comparison fails. With Argos, use the MCP server with only `projects:read`, or the CLI with a project token: both read diffs, neither can submit a review. [Letting Claude Code, Grok Build and Codex review visual diffs](/blog/ai-agents-review-visual-diffs) covers the setup.

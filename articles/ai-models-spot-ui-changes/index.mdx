@@ -156,7 +156,7 @@ Yes. A pixel diff answers "did anything change?" deterministically: at zero tole
 npx @argos-ci/cli build snapshots https://app.argos-ci.com/acme/web/builds/42 --needs-review --json
 ```
 
-Setup for Claude Code, Cursor and Codex is in [how to let coding agents review your visual diffs](/blog/ai-agents-review-visual-diffs); other vendors' integrations are compared in [visual testing tools with an MCP server](/blog/visual-testing-mcp-servers).
+Setup for Claude Code, Grok Build (formerly Cursor) and Codex is in [how to let coding agents review your visual diffs](/blog/ai-agents-review-visual-diffs); other vendors' integrations are compared in [visual testing tools with an MCP server](/blog/visual-testing-mcp-servers).
 
 What Argos doesn't do: it doesn't run a vision model, so explanations come from the agent you connect, and its diff ignores anti-aliased pixels and faint color noise by default. On our crops, Argos's [open-source diff logic](https://github.com/argos-ci/argos/blob/41b35d51b58639ea33b611de3352056d2fa62da0/apps/backend/src/screenshot-diff/diff/image/index.ts) at the default `threshold` of 0.5 passed over the one-step text and button colors and the radius changes on our low-contrast cards; at 0.1 it flagged every color change, though some radius changes still passed. Lower `threshold` where such changes matter ([Playwright SDK reference](/docs/reference/playwright)).
 

@@ -52,7 +52,7 @@ export const metadata: Metadata = getMetadata({
   ogTitle: heroTitle,
   subtitle: "MCP server, CLI, skills, and REST API",
   description:
-    "Connect Claude Code, Cursor, or any MCP client to Argos. Agents deploy previews, read diffs, review builds, and fix flaky tests from the CLI, the MCP server, and the REST API.",
+    "Connect Claude Code, Grok Build (formerly Cursor), or any MCP client to Argos. Agents deploy previews, read diffs, review builds, and fix flaky tests from the CLI, the MCP server, and the REST API.",
   pathname: "/ai-agents",
 });
 
