@@ -64,7 +64,7 @@ The standard objection is that pixel-perfect diffing drowns you in false positiv
 
 - **Stabilization before capture.** Argos SDKs wait for fonts, images, and `aria-busy` loaders, and hide carets and scrollbars before taking the screenshot. Most "flaky diffs" are actually unstable captures; details in [screenshot stabilization](/blog/screenshot-stabilization).
 - **Capture in your real test browser.** Screenshots are taken locally in the browser your Playwright or Cypress tests already run, not re-rendered in a separate cloud environment. One less rendering pipeline, one less source of unexplained differences.
-- **Per-screenshot sensitivity thresholds.** For the noisy cases that remain (canvas, charts, media), you loosen tolerance on that one screenshot, explicitly and visibly, instead of loosening trust in the entire suite.
+- **Diff sensitivity per screenshot.** For the noisy cases that remain (canvas, charts, media), you pick a less sensitive preset for that one screenshot, explicitly and visibly, instead of loosening trust in the entire suite.
 - **Flaky detection signals.** Argos surfaces flake indicators so you can fix root causes rather than mask them. Our guide to [fixing flaky visual tests](/blog/fix-flaky-visual-tests) covers the playbook.
 
 With noise handled deterministically, there is very little left for an AI diffing engine to clean up, and everything left is something you want to see.
@@ -81,7 +81,7 @@ As of October 2026:
 
 | Tool                              | What "AI" means there                                               | Comparison engine                                          | Entry pricing                 |
 | --------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------- |
-| [Argos](/pricing)                 | Agents review deterministic diffs via CLI/API, open-source skills   | Deterministic, pixel-accurate, per-screenshot thresholds   | Free 5k/mo, then $100/mo flat |
+| [Argos](/pricing)                 | Agents review deterministic diffs via CLI/API, open-source skills   | Deterministic, pixel-accurate, sensitivity presets         | Free 5k/mo, then $100/mo flat |
 | [Chromatic](/compare/chromatic)   | Storybook MCP servers (Mar 2026)                                    | Deterministic (their cloud, SteadySnap anti-flake)         | From $179/mo                  |
 | [Applitools](/compare/applitools) | Visual AI comparison engine ignores noise, flags "meaningful" diffs | AI-powered (black box)                                     | From $667/mo, billed annually |
 | [Percy](/compare/percy)           | Visual Review Agent (2025), MCP tools via BrowserStack              | Pixel comparison with AI noise reduction, on cloud renders | From $199/mo, billed annually |
@@ -115,7 +115,7 @@ No, and it should not silently do so. An agent can triage diffs, match them agai
 
 ### Does Argos use AI to compare screenshots?
 
-No. Argos comparisons are deterministic and pixel-accurate, with stabilization before capture and per-screenshot sensitivity thresholds to control noise. The AI layer sits on top: agents inspect builds and submit reviews through the [CLI and REST API](/ai-agents), using open-source skills like `argos-pr-review`. You always see exactly what changed.
+No. Argos comparisons are deterministic and pixel-accurate, with stabilization before capture and sensitivity presets, per project or per screenshot, to control noise. The AI layer sits on top: agents inspect builds and submit reviews through the [CLI and REST API](/ai-agents), using open-source skills like `argos-pr-review`. You always see exactly what changed.
 
 ## Conclusion
 

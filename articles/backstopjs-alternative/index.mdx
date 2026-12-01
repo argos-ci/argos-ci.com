@@ -79,7 +79,7 @@ What changes is everything downstream of the capture:
 | Maintenance     | Actively developed                                                          | Last release Sept 2024              |
 | Parallelization | Unlimited, included                                                         | You manage it                       |
 
-Baselines from Git history deserve a callout because it removes the single most annoying part of BackstopJS at scale: Argos looks at your branch's merge base and picks the approved screenshots from that commit as the baseline. No reference folder, no baseline drift between branches, no "regenerate references" PR noise. The [stabilization built into the SDKs](/blog/screenshot-stabilization) replaces most of the `delay` tuning, and each screenshot can still get its own sensitivity threshold when needed.
+Baselines from Git history deserve a callout because it removes the single most annoying part of BackstopJS at scale: Argos looks at your branch's merge base and picks the approved screenshots from that commit as the baseline. No reference folder, no baseline drift between branches, no "regenerate references" PR noise. The [stabilization built into the SDKs](/blog/screenshot-stabilization) replaces most of the `delay` tuning, and each screenshot can still get its own diff sensitivity, from `strict` to `relaxed`, when needed.
 
 The full feature-by-feature breakdown is on the [Argos vs BackstopJS comparison page](/compare/backstopjs).
 

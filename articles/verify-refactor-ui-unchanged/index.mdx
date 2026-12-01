@@ -361,7 +361,7 @@ Yes. Dependabot pull requests trigger `pull_request` workflows, but those runs g
 
 ### What tolerance should a refactor comparison use?
 
-Zero: `threshold: 0` and `maxDiffPixels: 0` in Playwright, `threshold: 0` in Argos, after an A/A run of the current version comes out clean. In our test, Playwright's default `threshold` of 0.2 let a text color change from #646464 to #6f6f6f pass on all 10 pages. Loosen it only for individual screenshots you can't stabilize.
+Zero: `threshold: 0` and `maxDiffPixels: 0` in Playwright, `diff: "strict"` in Argos, after an A/A run of the current version comes out clean. In our test, Playwright's default `threshold` of 0.2 let a text color change from #646464 to #6f6f6f pass on all 10 pages. Loosen it only for individual screenshots you can't stabilize.
 
 ### How many pages should I capture?
 

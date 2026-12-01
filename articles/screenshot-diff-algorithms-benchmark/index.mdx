@@ -106,8 +106,8 @@ Argos runs odiff-bin 4.5.0 on its servers ([source](https://github.com/argos-ci/
 
 1. Files are stored by SHA-256, so a screenshot with the same bytes as its baseline scores 0 without running odiff.
 2. Both images are brought to the same dimensions.
-3. Two odiff passes run in parallel with `antialiasing: true`: a base pass at threshold 0.15 that ignores very small differences, and a color-sensitive pass at 0.0225 that only counts when at least 3% of the image changed. The higher score wins and its diff mask is kept.
-4. A per-screenshot `threshold` option (0 to 1, default 0.5) scales all of these values.
+3. By default, two odiff passes run in parallel with `antialiasing: true`: a base pass at threshold 0.15 that ignores very small differences, and a color-sensitive pass at 0.0225 that only counts when at least 3% of the image changed. The higher score wins and its diff mask is kept.
+4. These two passes are the `standard` preset. A `diff` setting, per project or per screenshot, picks another preset, from `strict` (every changed pixel except anti-aliasing) to `relaxed`, or custom color thresholds and minimum areas.
 5. The diff mask gets a tolerant fingerprint, computed in Rust, so Argos can recognize a change it has seen before for flaky-change detection, auto-ignore and auto-approval ([how we built it](/blog/ai-generated-algorithm-to-production-rust)).
 
 On our pairs, this logic flagged the 1px shift and the one-word, hue and layout changes at both sizes, plus the font-hinting noise (through the color-sensitive pass: 3.5% of the 1280×800 image changed). It let the `#3a3a3a` text through: the color-sensitive pass found 0.52% of the image changed, under its 3% floor. A comment at the top of the file explains the engine choice: pixelmatch and looks-same were benchmarked and found too slow, which our numbers confirm.
@@ -219,7 +219,7 @@ Not for pass/fail decisions. The mean SSIM of a long page barely moves for a loc
 
 ### What does Argos use to compare screenshots?
 
-Argos uses odiff 4.5 with anti-aliased pixels ignored, in two passes: a base pass at threshold 0.15 and a color-sensitive pass at 0.0225 that only counts large areas. A per-screenshot threshold scales both, and each diff mask is fingerprinted to recognize recurring flaky changes. See [how Argos detects visual differences](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences).
+Argos uses odiff 4.5 with anti-aliased pixels ignored, in two passes: a base pass at threshold 0.15 and a color-sensitive pass at 0.0225 that only counts large areas. That is the default `standard` preset: a `diff` setting, per project or per screenshot, picks a more or less sensitive one or custom detectors, and each diff mask is fingerprinted to recognize recurring flaky changes. See [how Argos detects visual differences](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences).
 
 ### How do I ignore anti-aliasing noise in screenshot diffs?
 
