@@ -178,7 +178,7 @@ argos build snapshots <build> --needs-review --json
   awaiting a decision. A `<build>` is a build number (with
   `--project owner/project`) or a full Argos build URL.
 - **MCP.** The Argos MCP server at https://mcp.argos-ci.com lets Claude Code,
-  Cursor, VS Code with Copilot, Codex CLI or Windsurf list builds and inspect
+  Grok Build (formerly Cursor), VS Code with Copilot, Codex CLI or Windsurf list builds and inspect
   their screenshot diffs with the `projects:read` scope. Project tokens are not
   accepted by MCP; authenticate with OAuth or a personal access token.
 - **Skills.** `npx skills add https://argos-ci.com` installs `argos-pr-review`,

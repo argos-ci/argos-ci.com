@@ -10,17 +10,17 @@ export const AI_AGENTS_QUESTIONS: FAQQuestion[] = [
         <p>
           Any MCP client can connect to the Argos MCP server at{" "}
           <Code>mcp.argos-ci.com</Code>. The docs walk through Claude Code,
-          Claude.ai and Claude for desktop, Cursor, VS Code with Copilot, Codex
-          CLI, and Windsurf. Any agent with a terminal can use the CLI, locally
-          or in CI, and the{" "}
+          Claude.ai and Claude for desktop, Grok Build (formerly Cursor), VS
+          Code with Copilot, Codex CLI, and Windsurf. Any agent with a terminal
+          can use the CLI, locally or in CI, and the{" "}
           <Link href="/docs/agents/agent-skills">agent skills</Link> install
           into assistants that support skills, such as Claude Code, Codex, and
-          Cursor.
+          Grok Build.
         </p>
       </>
     ),
     textAnswer:
-      'Any MCP client can connect to the Argos MCP server at mcp.argos-ci.com. The docs walk through Claude Code, Claude.ai and Claude for desktop, Cursor, VS Code with Copilot, Codex CLI, and Windsurf. Any agent with a terminal can use the CLI, locally or in CI, and the <a href="/docs/agents/agent-skills">agent skills</a> install into assistants that support skills, such as Claude Code, Codex, and Cursor.',
+      'Any MCP client can connect to the Argos MCP server at mcp.argos-ci.com. The docs walk through Claude Code, Claude.ai and Claude for desktop, Grok Build (formerly Cursor), VS Code with Copilot, Codex CLI, and Windsurf. Any agent with a terminal can use the CLI, locally or in CI, and the <a href="/docs/agents/agent-skills">agent skills</a> install into assistants that support skills, such as Claude Code, Codex, and Grok Build.',
   },
   {
     name: "What can an agent do over MCP, and what limits it?",

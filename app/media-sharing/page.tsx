@@ -241,8 +241,8 @@ export default function Page() {
                 The <strong>argos-upload</strong> skill teaches any coding agent
                 when a screenshot beats a paragraph, how to stage media on the
                 branch it is working on, and how to paste an embed that actually
-                renders. One command installs it for Claude Code, Cursor, and
-                any skill-compatible agent.
+                renders. One command installs it for Claude Code, Grok Build
+                (formerly Cursor), and any skill-compatible agent.
               </SectionDescription>
             </SectionHeaderTexts>
           </SectionHeader>

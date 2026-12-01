@@ -531,7 +531,7 @@ export default function Page() {
             title: "Inspect diffs from your editor",
             description: (
               <>
-                Connect Claude Code, Cursor or Copilot to{" "}
+                Connect Claude Code, Grok Build (formerly Cursor) or Copilot to{" "}
                 <Code>mcp.argos-ci.com</Code> and the agent lists builds and
                 inspects their screenshot diffs, with the{" "}
                 <Code>projects:read</Code> scope and nothing more.

@@ -85,7 +85,7 @@ failed attempt so the fix, by a person or an agent, starts from facts.
 - Use the bell in the Activity header to **follow** a test; commenting follows
   it for you. Leaving comments requires a role that can review.
 - **Fix with AI**: the test page hands you a prompt to copy into Claude Code,
-  Codex, Cursor or any coding agent working in your repository. It names the
+  Codex, Grok Build (formerly Cursor) or any coding agent working in your repository. It names the
   test, carries the flakiness Argos measured, and tells the agent how to pull
   the recurring changes and their screenshots before editing anything. The
   card expands on its own when the test looks flaky.

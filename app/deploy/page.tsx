@@ -417,7 +417,7 @@ export default function Page() {
               <>
                 <Code>npx skills add https://argos-ci.com</Code> installs{" "}
                 <Code>argos-cli</Code>: the commands, flags, and authentication
-                rules, for Claude Code, Codex, or Cursor.
+                rules, for Claude Code, Codex, or Grok Build (formerly Cursor).
               </>
             ),
             href: "/docs/agents/agent-skills",

@@ -22,7 +22,7 @@ codex mcp add argos --url https://mcp.argos-ci.com`;
 const CLIENTS = [
   "Claude Code",
   "Claude.ai and Claude for desktop",
-  "Cursor",
+  "Grok Build",
   "VS Code with Copilot",
   "Codex CLI",
   "Windsurf",

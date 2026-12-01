@@ -23,7 +23,7 @@ Pull the evidence before editing anything:
 Find the non-determinism and fix the root cause.
 If a change cannot be made deterministic, ignore it instead.`;
 
-const AGENTS = ["Claude Code", "Codex", "Cursor", "any agent"];
+const AGENTS = ["Claude Code", "Codex", "Grok Build", "any agent"];
 
 export function FixWithAiCard() {
   const [copied, setCopied] = useState(false);
