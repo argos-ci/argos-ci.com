@@ -96,11 +96,11 @@ export const DIFF_QUESTIONS: FAQQuestion[] = [
           <Code>standard</Code> (the default) from 20, <Code>tolerant</Code>{" "}
           from 50 and <Code>relaxed</Code> from 200. Each preset after{" "}
           <Code>strict</Code> also reports faint color changes over a share of
-          the screenshot. At <Code>standard</Code>, a button going from Tailwind{" "}
-          <Code>blue-500</Code> to <Code>blue-600</Code> is not reported;{" "}
-          <Code>sensitive</Code> and <Code>strict</Code> catch it. When no
-          preset fits, set your own detectors, each a color threshold and a
-          minimum area.
+          the screenshot. At <Code>standard</Code>, a button on a page going
+          from Tailwind <Code>blue-500</Code> to <Code>blue-600</Code> is not
+          reported; <Code>sensitive</Code> and <Code>strict</Code> catch it.
+          When no preset fits, set your own detectors, each a color threshold
+          and a minimum area.
         </p>
         <p>
           Pick the setting for the whole project in its settings, or per
@@ -114,7 +114,7 @@ export const DIFF_QUESTIONS: FAQQuestion[] = [
       </>
     ),
     textAnswer:
-      "Yes, with five presets, from the most sensitive to the least: `strict` reports every changed pixel except anti-aliasing, `sensitive` reports changes from 5 pixels, `standard` (the default) from 20, `tolerant` from 50 and `relaxed` from 200. Each preset after `strict` also reports faint color changes over a share of the screenshot. At `standard`, a button going from Tailwind `blue-500` to `blue-600` is not reported; `sensitive` and `strict` catch it. When no preset fits, set your own detectors, each a color threshold and a minimum area. Pick the setting for the whole project in its settings, or per screenshot with the SDK's `diff` option, which wins over the project's. See <a href=\"/docs/learn/platform-fundamentals/how-argos-detects-visual-differences\">how Argos detects visual differences</a>.",
+      "Yes, with five presets, from the most sensitive to the least: `strict` reports every changed pixel except anti-aliasing, `sensitive` reports changes from 5 pixels, `standard` (the default) from 20, `tolerant` from 50 and `relaxed` from 200. Each preset after `strict` also reports faint color changes over a share of the screenshot. At `standard`, a button on a page going from Tailwind `blue-500` to `blue-600` is not reported; `sensitive` and `strict` catch it. When no preset fits, set your own detectors, each a color threshold and a minimum area. Pick the setting for the whole project in its settings, or per screenshot with the SDK's `diff` option, which wins over the project's. See <a href=\"/docs/learn/platform-fundamentals/how-argos-detects-visual-differences\">how Argos detects visual differences</a>.",
   },
   {
     name: "How do I keep diffs from flaking?",
