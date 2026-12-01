@@ -264,12 +264,12 @@ export default defineConfig({
 
 ## How does Argos measure visual differences?
 
-Argos does not fail a test on a pixel count. Screenshots are uploaded, compared on the server with [odiff](https://github.com/dmtrKovalenko/odiff) (a native engine that uses the same YIQ distance), and changes are reviewed and approved on the pull request. Each comparison runs two odiff passes that ignore anti-aliased pixels ([source](https://github.com/argos-ci/argos/blob/41b35d51b58639ea33b611de3352056d2fa62da0/apps/backend/src/screenshot-diff/diff/image/index.ts)):
+Argos does not fail a test on a pixel count. Screenshots are uploaded, compared on the server with [odiff](https://github.com/dmtrKovalenko/odiff) (a native engine that uses the same YIQ distance), and changes are reviewed and approved on the pull request. By default, each comparison runs two odiff passes that ignore anti-aliased pixels ([source](https://github.com/argos-ci/argos/blob/41b35d51b58639ea33b611de3352056d2fa62da0/apps/backend/src/screenshot-diff/diff/image/index.ts)):
 
 - a base pass at an odiff threshold of 0.15, which ignores a few dozen scattered pixels on a 1280×720 screenshot;
 - a color-sensitive pass at 0.0225, which only counts when at least 3% of the image changed.
 
-A single `threshold` option per screenshot (0 to 1, default 0.5) scales all of these numbers. We ran the five pairs above through a local copy of that logic with odiff-bin 4.5.0. At the default, Argos flagged the `#666666` text, the 1px shift and the font-weight change, and it did not flag the `#3a3a3a` text or the border change. At `threshold: 0.05`, it flagged all five:
+These two passes are the `standard` preset, the default. A `diff` option per screenshot, or a project setting, picks another preset, from `strict` to `relaxed`, or your own color thresholds and minimum areas. We ran the five pairs above through a local copy of that logic with odiff-bin 4.5.0. At the default, Argos flagged the `#666666` text, the 1px shift and the font-weight change, and it did not flag the `#3a3a3a` text or the border change. With the older `threshold` option at 0.05, it flagged all five. The `strict` preset, which counts every changed pixel except anti-aliasing, is stricter on both color and area, so it flags them too:
 
 ```ts
 // tests/settings.spec.ts
@@ -278,7 +278,7 @@ import { test } from "@playwright/test";
 
 test("settings card", async ({ page }) => {
   await page.goto("/settings");
-  await argosScreenshot(page, "settings-card", { threshold: 0.05 });
+  await argosScreenshot(page, "settings-card", { diff: "strict" });
 });
 ```
 

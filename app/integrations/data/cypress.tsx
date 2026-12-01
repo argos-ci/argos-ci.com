@@ -166,10 +166,10 @@ module.exports = defineConfig({
       icon: MonitorSmartphoneIcon,
     },
     {
-      title: "A threshold you set",
+      title: "Sensitivity you choose",
       description:
-        "`threshold` runs from 0 to 1 (default 0.5): the higher it is, the less sensitive the comparison.",
-      href: "/docs/reference/cypress",
+        "Five presets from `strict` to `relaxed`, or your own detectors, for the project or per screenshot with the `diff` option.",
+      href: "/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#diff-settings",
       icon: SlidersHorizontalIcon,
     },
     {

@@ -21,7 +21,7 @@ export const comparison: Comparison = {
     githubActionsPartialReRuns: { argos: "✔️", competitor: "❌" },
     githubLight: { argos: "✔️", competitor: "❌" },
     monitoringMode: { argos: "✔️", competitor: "❌" },
-    sensitivityThresholdPerScreenshot: {
+    diffSensitivityPerScreenshot: {
       argos: "✔️",
       competitor: "Per assertion",
     },

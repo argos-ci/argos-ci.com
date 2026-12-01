@@ -33,7 +33,7 @@ Applitools' core differentiator is AI-powered diffing: it ignores anti-aliasing 
 
 The trade-off is that the decision isn't yours to inspect. When Visual AI passes or flags a change, you can't reproduce that judgment locally, tune it deterministically, or debug why two runs were classified differently. You configure match levels (Strict, Layout, Ignore Colors, Dynamic, Exact) and trust the model. For teams that treat their test suite as code, an unreproducible assertion is an uncomfortable foundation.
 
-The alternative approach: solve the noise **at capture time**, then diff deterministically. Argos SDKs [stabilize screenshots before capture](/blog/screenshot-stabilization) (wait for fonts, images, and `aria-busy` loaders; hide carets and scrollbars), and a per-screenshot sensitivity threshold handles the rest. Same outcome, fewer false positives, but every decision is reproducible.
+The alternative approach: solve the noise **at capture time**, then diff deterministically. Argos SDKs [stabilize screenshots before capture](/blog/screenshot-stabilization) (wait for fonts, images, and `aria-busy` loaders; hide carets and scrollbars), and a sensitivity preset, per project or per screenshot, handles the rest. Same outcome, fewer false positives, but every decision is reproducible.
 
 ### 3. The enterprise and agentic-SDLC pivot
 
@@ -41,14 +41,14 @@ Applitools' product and messaging increasingly target large enterprises and an "
 
 ## Applitools alternatives compared (October 2026)
 
-| Tool                                     | Entry paid price                   | Free tier            | Diffing model                                        | Capture model                    |
-| ---------------------------------------- | ---------------------------------- | -------------------- | ---------------------------------------------------- | -------------------------------- |
-| [Argos](/compare/applitools)             | $100/mo flat (35k screenshots)     | 5,000 screenshots/mo | Deterministic pixel diff + per-screenshot thresholds | Local, in your real test browser |
-| [Chromatic](/compare/chromatic)          | $179/mo                            | 5,000 snapshots/mo   | Pixel diff with anti-flake rendering                 | Chromatic's cloud infrastructure |
-| [Percy](/compare/percy)                  | $199/mo (Desktop, billed annually) | 5,000 screenshots/mo | Pixel diff with AI noise reduction                   | Cloud DOM re-render              |
-| Applitools                               | $667/mo (Starter, billed annually) | None listed          | Visual AI (black box)                                | Ultrafast Grid or local capture  |
-| [BackstopJS](/compare/backstopjs)        | Free (self-hosted)                 | N/A                  | Pixel diff, manual tuning                            | Local Puppeteer/Playwright       |
-| [Playwright native](/compare/playwright) | Free (built-in)                    | N/A                  | Pixel diff, baselines in git                         | Local, platform-dependent        |
+| Tool                                     | Entry paid price                   | Free tier            | Diffing model                                  | Capture model                    |
+| ---------------------------------------- | ---------------------------------- | -------------------- | ---------------------------------------------- | -------------------------------- |
+| [Argos](/compare/applitools)             | $100/mo flat (35k screenshots)     | 5,000 screenshots/mo | Deterministic pixel diff + sensitivity presets | Local, in your real test browser |
+| [Chromatic](/compare/chromatic)          | $179/mo                            | 5,000 snapshots/mo   | Pixel diff with anti-flake rendering           | Chromatic's cloud infrastructure |
+| [Percy](/compare/percy)                  | $199/mo (Desktop, billed annually) | 5,000 screenshots/mo | Pixel diff with AI noise reduction             | Cloud DOM re-render              |
+| Applitools                               | $667/mo (Starter, billed annually) | None listed          | Visual AI (black box)                          | Ultrafast Grid or local capture  |
+| [BackstopJS](/compare/backstopjs)        | Free (self-hosted)                 | N/A                  | Pixel diff, manual tuning                      | Local Puppeteer/Playwright       |
+| [Playwright native](/compare/playwright) | Free (built-in)                    | N/A                  | Pixel diff, baselines in git                   | Local, platform-dependent        |
 
 Pricing checked on each vendor's pricing page or billing docs in October 2026.
 
@@ -59,7 +59,7 @@ Pricing checked on each vendor's pricing page or billing docs in October 2026.
 Where it answers the three Applitools complaints directly:
 
 - **Public, flat pricing.** Free Hobby plan with 5,000 screenshots/month for individual developers, commercial use included. Pro is **$100/month flat** with 35,000 screenshots included, then $0.004 per extra screenshot ($0.0015 for Storybook screenshots). Unlimited parallelization included, no per-seat fees, and you can set a budget limit to cap spending. It's all on the [pricing page](/pricing), no sales call required.
-- **Deterministic diffs you can debug.** Argos does pixel diffing with a **per-screenshot sensitivity threshold** (0 to 1, default 0.5; higher means less sensitive). Combined with SDK-level stabilization, this solves the same noise problem Visual AI addresses, transparently. When a diff fires, you can see exactly why, and reproduce it.
+- **Deterministic diffs you can debug.** Argos does pixel diffing at a **sensitivity you choose**: five presets from `strict` to `relaxed` (`standard` by default) or your own detectors, for the project or per screenshot. Combined with SDK-level stabilization, this solves the same noise problem Visual AI addresses, transparently. When a diff fires, you can see exactly why, and reproduce it.
 - **Local capture in your real test browser.** `argosScreenshot(page, "name")` captures in the same Playwright or Cypress browser your tests already run. No cloud rendering grid, no second environment to keep in sync: what your test rendered is what gets diffed.
 - **Agent-ready by design.** The [CLI and REST API](/ai-agents) output structured JSON (`argos build get <ref> --json`, `argos review create <ref> --event approve`), so coding agents can inspect and review builds without screen-scraping a dashboard.
 - **Beyond screenshots.** Argos snapshot-tests **any file**: Markdown, JSON, HTML, and more. It also hosts [PR-preview deployments](/deploy) for Storybook or any static build.
@@ -91,16 +91,16 @@ Both work for solo developers. They strain as soon as a team needs to review and
 
 The full walkthrough is in the docs: [migrate to Argos from Applitools](/docs/learn/how-to-guides/migrate-to-argos/from-applitools). The concept mapping:
 
-| Applitools                                      | Argos                                                |
-| ----------------------------------------------- | ---------------------------------------------------- |
-| `@applitools/eyes-playwright`                   | `@argos-ci/playwright`                               |
-| `eyes.open()` / `eyes.check()` / `eyes.close()` | `argosScreenshot(page, "Name")`                      |
-| `cy.eyesCheckWindow()`                          | `cy.argosScreenshot("Name")`                         |
-| Batch                                           | Build                                                |
-| Match levels (Strict, Layout, Dynamic)          | Per-screenshot sensitivity threshold + stabilization |
-| Ultrafast Grid widths                           | Playwright projects with viewports                   |
-| `APPLITOOLS_API_KEY`                            | `ARGOS_TOKEN`                                        |
-| Baselines managed in dashboard                  | Baselines auto-selected from Git history             |
+| Applitools                                      | Argos                                    |
+| ----------------------------------------------- | ---------------------------------------- |
+| `@applitools/eyes-playwright`                   | `@argos-ci/playwright`                   |
+| `eyes.open()` / `eyes.check()` / `eyes.close()` | `argosScreenshot(page, "Name")`          |
+| `cy.eyesCheckWindow()`                          | `cy.argosScreenshot("Name")`             |
+| Batch                                           | Build                                    |
+| Match levels (Strict, Layout, Dynamic)          | Diff sensitivity presets + stabilization |
+| Ultrafast Grid widths                           | Playwright projects with viewports       |
+| `APPLITOOLS_API_KEY`                            | `ARGOS_TOKEN`                            |
+| Baselines managed in dashboard                  | Baselines auto-selected from Git history |
 
 In a Playwright test, the three-call Eyes lifecycle collapses into one line:
 
@@ -124,11 +124,11 @@ export default defineConfig({
 });
 ```
 
-For screenshots that were on a looser match level, raise the sensitivity threshold instead:
+For screenshots that were on a looser match level, pick a less sensitive preset instead:
 
 ```ts
 await argosScreenshot(page, "dashboard", {
-  threshold: 0.8, // 0–1, default 0.5; higher = less sensitive
+  diff: "tolerant", // strict, sensitive, standard (default), tolerant, relaxed
 });
 ```
 
@@ -150,7 +150,7 @@ Yes, for an individual developer: Argos's free Hobby plan includes 5,000 screens
 
 ### Do I need Visual AI to avoid flaky visual tests?
 
-No. Most visual noise comes from unstable captures: fonts still loading, animations mid-frame, blinking carets. Argos SDKs stabilize all of that before capture, and a per-screenshot sensitivity threshold absorbs residual rendering variance. The result is deterministic: the same input always produces the same verdict, which AI-based diffing can't guarantee.
+No. Most visual noise comes from unstable captures: fonts still loading, animations mid-frame, blinking carets. Argos SDKs stabilize all of that before capture, and a less sensitive preset on the few screenshots that need it absorbs residual rendering variance. The result is deterministic: the same input always produces the same verdict, which AI-based diffing can't guarantee.
 
 ### How long does migrating from Applitools to Argos take?
 

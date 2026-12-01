@@ -1,0 +1,33 @@
+---
+title: Diff sensitivity
+homeTitle: Choose how sensitive Argos is to visual changes
+description: Choose how much a screenshot has to change to be reported, with five presets from strict to relaxed or your own detectors, for a project or a single screenshot.
+slug: diff-sensitivity
+date: 2026-12-02
+image: /assets/changelogs/diff-sensitivity/diff-sensitivity.jpg
+---
+
+![A diff sensitivity slider with five stops, the middle one selected, and a card of custom detectors beside it](/assets/changelogs/diff-sensitivity/diff-sensitivity.jpg)
+
+At its default, Argos doesn't report a button on a page going from Tailwind `blue-500` to `blue-600`, while a chart that redraws a few pixels differently on every run can keep a build waiting for review. The only setting was a `threshold` that scaled every tolerance at once and didn't say what it changed. You now choose the **diff sensitivity**: how much a screenshot has to differ from its baseline to be reported as changed.
+
+- **Five presets**: **Strict** reports every changed pixel except anti-aliasing, for components and icons that render the same every time. **Sensitive** catches a one-shade color change on a small element. **Standard** stays the default and compares exactly as before. **Tolerant** reports changes from 50 pixels, and **Relaxed** from 200, for charts, maps and photos.
+- **Custom detectors**: when no preset fits, set your own. Each detector pairs a color threshold from 0 to 1 with a minimum area, like `20px`, `0.5%` or `min(20px, 0.02%)`, and a screenshot is reported as changed when any of them fires. Pick how anti-aliasing is handled: **Classic**, as Argos always has, **Subpixel**, which also ignores re-hinted text, or **Off**.
+- **For a whole project**: pick a preset on the slider in the project settings, or turn on **Custom detectors**.
+- **For one screenshot**: the SDK's `diff` option takes a preset or detectors and wins over the project setting, and `argos upload --diff` sets it for a whole upload. When a diff isn't compared with **Standard**, the build page says which setting it used, and whether the SDK or the project set it.
+
+![The Diff sensitivity setting of a project, with a slider from Strict to Relaxed set on Standard](/assets/changelogs/diff-sensitivity/diff-sensitivity-presets.webp)
+
+![Custom detectors turned on: two detectors, each a color threshold and a minimum area, and the anti-aliasing options](/assets/changelogs/diff-sensitivity/diff-sensitivity-custom.webp)
+
+```ts
+// A chart that redraws a little differently on every run
+await argosScreenshot(page, "revenue-chart", { diff: "relaxed" });
+
+// An icon that must render the same every time
+await argosScreenshot(page, "logo", { diff: "strict" });
+```
+
+A new setting only applies to new builds. Ignored changes are matched on the pixels that differ, so some may need to be ignored again. Update your SDK to its latest major version to use `diff`, which replaces `threshold`. A `threshold` of 0.5 compares exactly like `standard`.
+
+Learn more in [how Argos detects visual differences](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#diff-settings).

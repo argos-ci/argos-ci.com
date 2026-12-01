@@ -31,14 +31,14 @@ export const comparison: Comparison = {
     githubActionsPartialReRuns: { argos: "✔️", competitor: "❌" },
     githubLight: { argos: "✔️", competitor: "❌" },
     monitoringMode: { argos: "✔️", competitor: "✔️" },
-    sensitivityThresholdPerScreenshot: {
+    diffSensitivityPerScreenshot: {
       argos: "✔️",
       competitor: "Match levels",
     },
     spendManagement: { argos: "✔️", competitor: "❌" },
   },
   chooseArgos: [
-    "You want to see exactly which pixels changed, with a threshold you set.",
+    "You want to see exactly which pixels changed, with diff settings you pick and can read.",
     `You want a published price, billed monthly: $${ARGOS_PRO_FLAT_PRICE}/month for ${ARGOS_PRO_FLAT_SCREENSHOT_COUNT.toLocaleString("en-US")} screenshots.`,
     "You want screenshots captured in your own CI browser.",
     "You want open-source code.",

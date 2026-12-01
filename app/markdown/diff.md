@@ -25,10 +25,12 @@ https://app.argos-ci.com/argos-ci/snkr-shop/builds/11
   `stabilize.hideCarets`, `stabilize.pauseGifs`, …) and can be turned off per
   screenshot.
 - **A mask and a score, not a guess.** Each comparison reads both images once
-  and evaluates two sensitivities in the same pass: a tolerant one that ignores
-  small color differences, and a color-sensitive one that only counts when a
-  faint change covers at least 3% of the image. Pixels that only differ by
-  anti-aliasing are left out, and the result is a diff mask and a score. The
+  and checks every detector of the screenshot's diff settings in the same
+  pass. A detector fires when enough of the image changed color by more than
+  its color threshold. The default, `standard`, has two: a tolerant one that
+  ignores small color differences, and a color-sensitive one that only counts
+  when a faint change covers at least 3% of the image. Pixels that only differ
+  by anti-aliasing are left out, and the result is a diff mask and a score. The
   engine is [iris](https://github.com/argos-ci/iris), Argos's open-source diff
   engine, which reproduces the pixel comparison of the
   [odiff](https://github.com/dmtrKovalenko/odiff) library, and Argos's own
@@ -41,9 +43,18 @@ https://app.argos-ci.com/argos-ci/snkr-shop/builds/11
   the fingerprint and the snapshot's status still count every changed pixel.
   Vertical moves only; content that moved and changed counts as a change. See
   [layout shifts](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#layout-shifts).
-- **A threshold you set.** `threshold` runs from 0 to 1 (default 0.5): the
-  higher, the less sensitive the comparison. Set it per screenshot in the SDK
-  options, or per upload with `argos upload --threshold`.
+- **Sensitivity you choose.** Five presets, from the most sensitive to the
+  least: `strict` reports every changed pixel except anti-aliasing,
+  `sensitive` reports changes from 5 pixels, `standard` (the default) from 20,
+  `tolerant` from 50 and `relaxed` from 200, for charts, maps and photos. Each
+  preset after `strict` also reports faint color changes over 1%, 3%, 10% or
+  25% of the screenshot. When no preset fits, set your own detectors: each one
+  is a color threshold from 0 to 1 and a minimum area such as `20px`, `0.5%`
+  or `min(20px, 0.02%)`. Pick it for the project in its settings, or per
+  screenshot with the SDK's `diff` option, which wins over the project's. When
+  a diff isn't compared with `standard`, the build page says which setting it
+  used. See
+  https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#diff-settings
 - **Mask what you can't control.** `data-visual-test="transparent"` hides an
   element and keeps its space, `data-visual-test="blackout"` masks it,
   `data-visual-test="removed"` drops it from the layout. Use them for dates,

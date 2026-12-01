@@ -145,11 +145,11 @@ test("homepage", async ({ page }) => {
 });
 ```
 
-**Per-screenshot sensitivity threshold.** For screenshots that stay noisy (canvas rendering, embedded maps), you can relax sensitivity on that one capture instead of your whole suite. The threshold goes from 0 (strict) to 1 (permissive), with a 0.5 default tuned to absorb anti-aliasing noise:
+**Diff sensitivity per screenshot.** For screenshots that stay noisy (canvas rendering, embedded maps), you can relax sensitivity on that one capture instead of your whole suite. The `diff` option takes a preset, from `strict` to `relaxed`, with a `standard` default tuned to absorb anti-aliasing noise:
 
 ```ts
 await argosScreenshot(page, "dashboard-chart", {
-  threshold: 0.8,
+  diff: "relaxed",
 });
 ```
 

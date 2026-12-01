@@ -137,10 +137,10 @@ export default function Page() {
               title="A mask and a score, not a guess"
               description={
                 <>
-                  Each comparison reads both images once at two sensitivities,
-                  leaves anti-aliasing out, and outputs a diff mask and a score.
-                  The engine is iris, open source like the rest of the
-                  implementation.
+                  Each comparison reads both images once, checks every detector
+                  of your diff settings in that pass, leaves anti-aliasing out,
+                  and outputs a diff mask and a score. The engine is iris, open
+                  source like the rest of the implementation.
                 </>
               }
               href="/docs/learn/platform-fundamentals/how-argos-detects-visual-differences"
@@ -168,16 +168,15 @@ export default function Page() {
               icon={MoveVerticalIcon}
             />
             <FeatureGridFeatureSmall
-              title="A threshold you set"
+              title="Sensitivity you choose"
               description={
                 <>
-                  <Code>threshold</Code> runs from 0 to 1, default 0.5: the
-                  higher, the less sensitive the comparison. Set it per
-                  screenshot in the SDK or per upload with{" "}
-                  <Code>--threshold</Code>.
+                  Five presets from <Code>strict</Code> to <Code>relaxed</Code>,
+                  or your own detectors. Set it for the project, or per
+                  screenshot with the SDK&apos;s <Code>diff</Code> option.
                 </>
               }
-              href="/docs/reference/playwright#api-overview"
+              href="/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#diff-settings"
               icon={SlidersHorizontalIcon}
             />
             <FeatureGridFeatureSmall

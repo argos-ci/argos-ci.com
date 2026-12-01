@@ -60,7 +60,7 @@ async function getGuidesSection() {
 
 const getLlmsTxt = (guidesSection: string) => `# Argos
 
-> ${argosDefinition} It does four things for every pull request. Diff: visual regression testing with deterministic diffs of screenshots and any other file: Markdown, JSON, YAML, HTML, ARIA snapshots. Review: one place for humans and agents to approve what changed, with the verdict on the PR. Stabilize: kill flakes and debug failures with full per-test history. Deploy: free preview URLs for your Storybook or static site on every PR. Everything is reachable from the CLI, the MCP server and the REST API, so AI agents use it end to end.
+> ${argosDefinition} It does four things for every pull request. Diff: visual regression testing with deterministic diffs of screenshots, at the sensitivity you choose, and of any other file: Markdown, JSON, YAML, HTML, ARIA snapshots. Review: one place for humans and agents to approve what changed, with the verdict on the PR. Stabilize: kill flakes and debug failures with full per-test history. Deploy: free preview URLs for your Storybook or static site on every PR. Everything is reachable from the CLI, the MCP server and the REST API, so AI agents use it end to end.
 
 Pages on argos-ci.com are also available as markdown: send \`Accept: text/markdown\` and the response is \`Content-Type: text/markdown\` (HTML stays the default), or read \`/md/<path>\` directly.
 
