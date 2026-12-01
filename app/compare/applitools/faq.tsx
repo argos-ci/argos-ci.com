@@ -16,7 +16,7 @@ export const APPLITOOLS_QUESTIONS: FAQQuestion[] = [
   ),
   faq(
     "How does Visual AI compare with Argos's pixel diffing?",
-    "Applitools' Visual AI decides which differences matter, with match levels (Strict, Layout, Ignore Colors, Dynamic, Exact) set per checkpoint or region. Argos compares pixels with iris, its open-source diff engine, and a `threshold` from 0 to 1 that you set, after stabilizing the page before capture. Same input, same result, and you can see exactly which pixels changed.",
+    "Applitools' Visual AI decides which differences matter, with match levels (Strict, Layout, Ignore Colors, Dynamic, Exact) set per checkpoint or region. Argos compares pixels with iris, its open-source diff engine, after stabilizing the page before capture. You pick how sensitive the comparison is, per project or per screenshot: a preset from `strict` to `relaxed`, or your own detectors. Same input, same result, and you can see exactly which pixels changed.",
   ),
   faq(
     "How much does Applitools cost compared to Argos?",

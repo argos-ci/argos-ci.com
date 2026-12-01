@@ -143,7 +143,7 @@ jobs:
         topic: "Noise",
         alternative: "Tune `maxDiffPixels` and retry",
         argos:
-          "Capture stabilization, a 0 to 1 threshold, flaky test detection",
+          "Capture stabilization, diff presets from strict to relaxed, flaky test detection",
       },
       {
         topic: "Cost",

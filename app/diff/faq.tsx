@@ -11,10 +11,10 @@ export const DIFF_QUESTIONS: FAQQuestion[] = [
           No. Argos compares each snapshot to its baseline with deterministic
           pixel diffing, in{" "}
           <Link href="https://github.com/argos-ci/iris">iris</Link>, its
-          open-source diff engine. Each comparison reads both images once at two
-          sensitivities, leaves anti-aliasing out, and outputs a diff mask and a
-          score. Same input, same result, and the exact pixels that changed are
-          visible. The{" "}
+          open-source diff engine. Each comparison reads both images once with
+          the diff settings you chose, leaves anti-aliasing out, and outputs a
+          diff mask and a score. Same input, same result, and the exact pixels
+          that changed are visible. The{" "}
           <Link href="https://github.com/argos-ci/argos/blob/main/apps/backend/src/screenshot-diff/diff/image/index.ts">
             diff implementation
           </Link>{" "}
@@ -27,7 +27,7 @@ export const DIFF_QUESTIONS: FAQQuestion[] = [
       </>
     ),
     textAnswer:
-      "No. Argos compares each snapshot to its baseline with deterministic pixel diffing, in iris, its open-source diff engine. Each comparison reads both images once at two sensitivities, leaves anti-aliasing out, and outputs a diff mask and a score. Same input, same result, and the exact pixels that changed are visible. The diff implementation is public too. Agents can read the result as evidence when they review a build, but no model decides what counts as a change.",
+      "No. Argos compares each snapshot to its baseline with deterministic pixel diffing, in iris, its open-source diff engine. Each comparison reads both images once with the diff settings you chose, leaves anti-aliasing out, and outputs a diff mask and a score. Same input, same result, and the exact pixels that changed are visible. The diff implementation is public too. Agents can read the result as evidence when they review a build, but no model decides what counts as a change.",
   },
   {
     name: "What can Argos diff besides screenshots?",
@@ -86,6 +86,37 @@ export const DIFF_QUESTIONS: FAQQuestion[] = [
       'The <a href="/docs/learn/platform-fundamentals/baseline-build">baseline build</a>: the most recent complete, approved build with the same build name and mode whose commit is an ancestor of the merge base between your branch and its base branch. For a pull request the base branch is the PR\'s; for a push it is the project\'s default baseline branch. A <a href="/docs/learn/review-workflow/stacked-pull-requests">stacked pull request</a> is compared with the build of the pull request below it, even before that build is approved. Builds on auto-approved branches such as `main` serve as baselines without a manual review, and a build with an active rejection never does. Until a build exists on your baseline branch, pull request builds are orphans with nothing to compare against. Set `ARGOS_REFERENCE_BRANCH` or `ARGOS_REFERENCE_COMMIT` to pin a different baseline.',
   },
   {
+    name: "Can I make the diff more or less sensitive?",
+    answer: (
+      <>
+        <p>
+          Yes, with five presets, from the most sensitive to the least:{" "}
+          <Code>strict</Code> reports every changed pixel except anti-aliasing,{" "}
+          <Code>sensitive</Code> reports changes from 5 pixels,{" "}
+          <Code>standard</Code> (the default) from 20, <Code>tolerant</Code>{" "}
+          from 50 and <Code>relaxed</Code> from 200. Each preset after{" "}
+          <Code>strict</Code> also reports faint color changes over a share of
+          the screenshot. At <Code>standard</Code>, a button going from Tailwind{" "}
+          <Code>blue-500</Code> to <Code>blue-600</Code> is not reported;{" "}
+          <Code>sensitive</Code> and <Code>strict</Code> catch it. When no
+          preset fits, set your own detectors, each a color threshold and a
+          minimum area.
+        </p>
+        <p>
+          Pick the setting for the whole project in its settings, or per
+          screenshot with the SDK&apos;s <Code>diff</Code> option, which wins
+          over the project&apos;s. See{" "}
+          <Link href="/docs/learn/platform-fundamentals/how-argos-detects-visual-differences">
+            how Argos detects visual differences
+          </Link>
+          .
+        </p>
+      </>
+    ),
+    textAnswer:
+      "Yes, with five presets, from the most sensitive to the least: `strict` reports every changed pixel except anti-aliasing, `sensitive` reports changes from 5 pixels, `standard` (the default) from 20, `tolerant` from 50 and `relaxed` from 200. Each preset after `strict` also reports faint color changes over a share of the screenshot. At `standard`, a button going from Tailwind `blue-500` to `blue-600` is not reported; `sensitive` and `strict` catch it. When no preset fits, set your own detectors, each a color threshold and a minimum area. Pick the setting for the whole project in its settings, or per screenshot with the SDK's `diff` option, which wins over the project's. See <a href=\"/docs/learn/platform-fundamentals/how-argos-detects-visual-differences\">how Argos detects visual differences</a>.",
+  },
+  {
     name: "How do I keep diffs from flaking?",
     answer: (
       <>
@@ -96,9 +127,11 @@ export const DIFF_QUESTIONS: FAQQuestion[] = [
           elements in place. For anything you can&apos;t control at the source,
           such as dates, avatars or ads, mark the element with{" "}
           <Code>data-visual-test=&quot;transparent&quot;</Code> or{" "}
-          <Code>&quot;blackout&quot;</Code>, and raise <Code>threshold</Code> (0
-          to 1, default 0.5) when a screenshot needs a looser comparison. When a
-          change keeps recurring anyway,{" "}
+          <Code>&quot;blackout&quot;</Code>. When a screenshot needs a looser
+          comparison, such as a chart or a map, give it a less sensitive preset
+          with the SDK&apos;s <Code>diff</Code> option, like{" "}
+          <Code>&quot;tolerant&quot;</Code> or <Code>&quot;relaxed&quot;</Code>.
+          When a change keeps recurring anyway,{" "}
           <Link href="/stabilize">Argos Stabilize</Link> scores the test&apos;s
           flakiness and lets you ignore that specific change without hiding new
           regressions.
@@ -106,7 +139,7 @@ export const DIFF_QUESTIONS: FAQQuestion[] = [
       </>
     ),
     textAnswer:
-      'Most flakes are removed before the capture: by default the SDKs wait for fonts, images and `aria-busy` elements, hide carets and scrollbars, pause animated GIFs on their first frame and pin sticky elements in place. For anything you can\'t control at the source, such as dates, avatars or ads, mark the element with `data-visual-test="transparent"` or `"blackout"`, and raise `threshold` (0 to 1, default 0.5) when a screenshot needs a looser comparison. When a change keeps recurring anyway, <a href="/stabilize">Argos Stabilize</a> scores the test\'s flakiness and lets you ignore that specific change without hiding new regressions.',
+      'Most flakes are removed before the capture: by default the SDKs wait for fonts, images and `aria-busy` elements, hide carets and scrollbars, pause animated GIFs on their first frame and pin sticky elements in place. For anything you can\'t control at the source, such as dates, avatars or ads, mark the element with `data-visual-test="transparent"` or `"blackout"`. When a screenshot needs a looser comparison, such as a chart or a map, give it a less sensitive preset with the SDK\'s `diff` option, like `"tolerant"` or `"relaxed"`. When a change keeps recurring anyway, <a href="/stabilize">Argos Stabilize</a> scores the test\'s flakiness and lets you ignore that specific change without hiding new regressions.',
   },
   {
     name: "Which test frameworks does Argos support?",

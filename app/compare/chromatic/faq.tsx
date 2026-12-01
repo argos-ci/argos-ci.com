@@ -32,7 +32,7 @@ export const CHROMATIC_QUESTIONS: FAQQuestion[] = [
   ),
   faq(
     "Can I set a diff threshold per story?",
-    "On both. Chromatic has `diffThreshold` per story, component or project. Argos has a `threshold` from 0 to 1 (default 0.5) per screenshot, and per upload with the CLI.",
+    "On both. Chromatic has `diffThreshold` per story, component or project. Argos has a diff sensitivity per project, and per screenshot with the SDK's `diff` option: a preset from `strict` to `relaxed` (`standard` by default), or your own detectors.",
   ),
   faq(
     "How do I migrate from Chromatic to Argos?",

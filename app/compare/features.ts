@@ -35,7 +35,7 @@ export type Features = {
   spendManagement: FeatureRow;
   openSource: FeatureRow;
   githubLight: FeatureRow;
-  sensitivityThresholdPerScreenshot: FeatureRow;
+  diffSensitivityPerScreenshot: FeatureRow;
   githubActionsPartialReRuns: FeatureRow;
   monitoringMode: FeatureRow;
 };
@@ -120,10 +120,10 @@ export const FEATURE_DEFINITIONS: FeatureDefinition[] = [
     external: true,
   },
   {
-    key: "sensitivityThresholdPerScreenshot",
-    title: "Sensitivity threshold per screenshot",
-    description: "Set a threshold by screenshot to reduce flakiness",
-    href: "/changelog/2024-07-09-sensitivity-threshold",
+    key: "diffSensitivityPerScreenshot",
+    title: "Diff sensitivity per screenshot",
+    description: "Pick a preset or your own detectors for one screenshot",
+    href: "/docs/learn/platform-fundamentals/how-argos-detects-visual-differences",
   },
   {
     key: "githubActionsPartialReRuns",
