@@ -169,7 +169,7 @@ module.exports = defineConfig({
       title: "Sensitivity you choose",
       description:
         "Five presets from `strict` to `relaxed`, or your own detectors, for the project or per screenshot with the `diff` option.",
-      href: "/docs/learn/platform-fundamentals/how-argos-detects-visual-differences",
+      href: "/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#diff-settings",
       icon: SlidersHorizontalIcon,
     },
     {

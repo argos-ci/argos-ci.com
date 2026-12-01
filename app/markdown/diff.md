@@ -51,8 +51,10 @@ https://app.argos-ci.com/argos-ci/snkr-shop/builds/11
   25% of the screenshot. When no preset fits, set your own detectors: each one
   is a color threshold from 0 to 1 and a minimum area such as `20px`, `0.5%`
   or `min(20px, 0.02%)`. Pick it for the project in its settings, or per
-  screenshot with the SDK's `diff` option, which wins over the project's. The
-  build page shows which setting each diff used.
+  screenshot with the SDK's `diff` option, which wins over the project's. When
+  a diff isn't compared with `standard`, the build page says which setting it
+  used. See
+  https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#diff-settings
 - **Mask what you can't control.** `data-visual-test="transparent"` hides an
   element and keeps its space, `data-visual-test="blackout"` masks it,
   `data-visual-test="removed"` drops it from the layout. Use them for dates,

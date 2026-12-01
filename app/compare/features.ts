@@ -123,7 +123,7 @@ export const FEATURE_DEFINITIONS: FeatureDefinition[] = [
     key: "diffSensitivityPerScreenshot",
     title: "Diff sensitivity per screenshot",
     description: "Pick a preset or your own detectors for one screenshot",
-    href: "/docs/learn/platform-fundamentals/how-argos-detects-visual-differences",
+    href: "/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#set-diff-settings-for-a-screenshot",
   },
   {
     key: "githubActionsPartialReRuns",

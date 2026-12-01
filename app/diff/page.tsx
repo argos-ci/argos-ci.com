@@ -176,7 +176,7 @@ export default function Page() {
                   screenshot with the SDK&apos;s <Code>diff</Code> option.
                 </>
               }
-              href="/docs/learn/platform-fundamentals/how-argos-detects-visual-differences"
+              href="/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#diff-settings"
               icon={SlidersHorizontalIcon}
             />
             <FeatureGridFeatureSmall
