@@ -3,10 +3,13 @@ title: Sensitivity threshold per screenshot
 description: Adjust screenshot sensitivity per test to reduce flakiness and improve accuracy, especially for static content like Mermaid diagrams.
 slug: sensitivity-threshold
 date: 2024-07-09
+updatedAt: 2026-12-02
 image: /assets/changelogs/sensitivity-threshold/sensitivity-threshold.jpg
 ---
 
 ![Argos Sensitivity Threshold](/assets/changelogs/sensitivity-threshold/sensitivity-threshold.jpg)
+
+**Update, December 2026:** the `threshold` option and the `--threshold` flag are replaced by [diff sensitivity](/changelog/2026-12-02-diff-sensitivity), and the latest SDKs no longer read `threshold`. Use the `diff` option with a preset (`strict`, `sensitive`, `standard`, `tolerant` or `relaxed`) or your own detectors, or `argos upload --diff` for a whole upload. A `threshold` of 0.5 compares exactly like `standard`.
 
 It is now possible to specify a sensitivity threshold for each screenshot. This enhancement enables you to adjust the sensitivity based on the nature of the application being tested.
 

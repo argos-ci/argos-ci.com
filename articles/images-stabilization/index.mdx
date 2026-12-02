@@ -5,6 +5,7 @@ slug: images-stabilization
 category: engineering
 author: greg
 date: 2025-03-25
+updatedAt: 2026-12-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of misaligned ghosted screenshots being measured and resolved into one crisp aligned frame"
 ---
@@ -134,7 +135,7 @@ While image instability is one issue, visual testing can also be disrupted by:
 - Visible loaders
 - Unwanted spellcheck markers
 
-Argos addresses these with a stabilization algorithm. This system auto-detects such issues and applies fixes, ensuring consistent results across testing engines like Cypress, Playwright, Puppeteer, and WebdriverIO.
+Argos addresses these with a stabilization algorithm. This system auto-detects such issues and applies fixes, ensuring consistent results across testing engines like Cypress, Playwright, Puppeteer, Storybook, and Vitest. The WebdriverIO SDK applies Argos helpers but not this stabilization.
 
 ### Plugin for image stabilization
 
@@ -173,6 +174,12 @@ export const plugin: Plugin = {
 ```
 
 This plugin adds a resize event listener before tests run and cleans it up afterward to prevent memory leaks.
+
+### How it works today
+
+The plugin kept evolving after this article. Named `loadImageSrcset` in the SDKs, it now runs before each screenshot taken with the [`viewports` option](https://argos-ci.com/docs/learn/how-to-guides/visual-coverage/responsive-viewports), and only then. Instead of asking the browser to pick a candidate again, it collapses the `srcset` of every `<img>` and `<source>` element to its largest candidate, so each viewport loads the same image whatever was cached before.
+
+A second plugin, `roundImageSize`, sets the rendered size of each loaded image to whole pixels, so heights like 359.64 and 359.81 both render at 360 pixels. Both plugins are on by default. Turn one off with the `stabilize` option, for example `stabilize: { loadImageSrcset: false }`.
 
 ## Conclusion
 

@@ -5,6 +5,7 @@ slug: speed-up-playwright
 category: guides
 author: greg
 date: 2024-05-17
+updatedAt: 2026-12-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of one long serial test run replaced by six parallel runs finishing far earlier"
 ---
@@ -31,10 +32,12 @@ jobs:
       # Other steps...
 
       - name: Run Playwright tests
-        uses: docker://mcr.microsoft.com/playwright:v1.44.0-jammy
+        uses: docker://mcr.microsoft.com/playwright:v1.65.2-noble
         with:
           args: npm exec -- playwright test
 ```
+
+Pin the image to the same version as `@playwright/test` in your project: if the versions differ, Playwright can't find the browsers installed in the image.
 
 ### Fix Firefox permissions issue
 
@@ -42,7 +45,7 @@ For Firefox, you might encounter a permission error. To fix this, run tests with
 
 ```yaml
 - name: Run Playwright tests
-  uses: docker://mcr.microsoft.com/playwright:v1.44.0-jammy
+  uses: docker://mcr.microsoft.com/playwright:v1.65.2-noble
   with:
     # Fix for Firefox, HOME=/root is required to avoid permission issues
     # https://github.com/microsoft/playwright/issues/6500
@@ -65,7 +68,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:13-alpine
+        image: postgres:18-alpine
         ports:
           - 5432:5432
         env:
@@ -75,7 +78,7 @@ jobs:
       # Other steps...
 
       - name: Run Playwright tests
-        uses: docker://mcr.microsoft.com/playwright:v1.44.0-jammy
+        uses: docker://mcr.microsoft.com/playwright:v1.65.2-noble
         with:
           args: npm exec -- playwright test
         env:
@@ -115,9 +118,17 @@ jobs:
         run: npm exec -- playwright test
 ```
 
+If your tests only run Chromium headless and don't set a `channel`, add `--only-shell` to install the Chromium headless shell without the full Chromium browser:
+
+```sh
+npm exec -- playwright install --with-deps --only-shell chromium
+```
+
 ### Cache browsers installation
 
 Caching dependencies is tricky since they are system-installed, but browsers are installed in `~/.cache/ms-playwright`, making them cacheable.
+
+Playwright's [CI guide](https://playwright.dev/docs/ci#caching-browsers) doesn't recommend it: restoring the cache can take about as long as downloading the browsers, and the OS dependencies still have to be installed. Measure both on your runners before you keep the cache.
 
 Create a composite action to set up Playwright and cache browsers:
 
@@ -137,7 +148,7 @@ runs:
 
     # Cache browser binaries, cache key is based on Playwright version and OS
     - name: 🧰 Cache Playwright browser binaries
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       id: playwright-cache
       with:
         path: "~/.cache/ms-playwright"
@@ -221,7 +232,7 @@ test.describe("My test suite", () => {
 
 For more details on parallel test execution, refer to the [Playwright documentation](https://playwright.dev/docs/test-parallel).
 
-If you want to know every tricks about Playwright, I recommend the courses from [Bondar Academy](https://www.bondaracademy.com/) especially the [Master test automation with Playwright course](https://www.bondaracademy.com/course/sdet-with-playwright) that includes the setup of Argos.
+If you want to know every trick about Playwright, I recommend the courses from [Bondar Academy](https://bondaracademy.com/), especially the [Playwright UI Testing Mastery](https://bondaracademy.com/programs/playwright-ui-testing-mastery) program.
 
 ## Conclusion
 

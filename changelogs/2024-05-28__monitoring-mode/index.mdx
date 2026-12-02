@@ -3,6 +3,7 @@ title: Monitoring Mode
 description: Argos adds Monitoring Mode for periodic visual checks, pre-release validation, and post-deployment monitoring.
 slug: monitoring-mode
 date: 2024-05-28
+updatedAt: 2026-12-02
 image: /assets/changelogs/monitoring-mode/monitoring-mode.jpg
 ---
 
@@ -16,3 +17,5 @@ We have added a new feature: **Monitoring Mode**. This mode helps you track visu
 - **Third-party Integrations**: Regularly check the visual integration points of third-party services or widgets to ensure they remain consistent and do not disrupt the user experience.
 
 For detailed instructions on how to use Monitoring Mode, please refer to [our documentation](https://argos-ci.com/docs/learn/platform-fundamentals/build-modes#monitoring-mode).
+
+**Update, December 2026:** to turn it on, set the mode in your SDK configuration or run `argos upload --mode=monitoring`. Argos compares each monitoring build with the latest approved monitoring build and posts a commit status like a CI build. A monitoring build is never auto-approved: a detected change always waits for a review.

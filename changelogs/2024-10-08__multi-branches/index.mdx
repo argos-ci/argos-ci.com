@@ -3,6 +3,7 @@ title: Introducing multi-branches
 description: Easily manage visual tests across multiple branches to improve collaboration and streamline workflows for teams working on parallel features or bug fixes.
 slug: multi-branches
 date: 2024-10-08
+updatedAt: 2026-12-02
 image: /assets/changelogs/multi-branches/multi-branches.jpg
 ---
 
@@ -23,3 +24,5 @@ You can now specify which branches should be auto-approved, giving you more cont
 These improvements are automatically applied to all projects. You don’t need to configure anything to start benefiting from these features immediately. However, if you prefer, you can customize their behavior in the project settings.
 
 For more details on how to configure multi-branch support, visit our [documentation](https://argos-ci.com/docs/learn/platform-fundamentals/baseline-build).
+
+**Update, December 2026:** base branch inference now covers [stacked pull requests](/changelog/2026-11-25-stacked-pull-requests), which are compared with the pull request below them, and [GitHub merge queues](/changelog/2026-01-06-github-merge-queue). Auto-approval only applies to builds that aren't tied to a pull request, and you can turn it off to review every build.

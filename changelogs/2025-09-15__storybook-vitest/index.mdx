@@ -3,6 +3,7 @@ title: Visual Testing in Storybook with Vitest
 description: Run visual tests directly inside Storybook play functions with Vitest.
 slug: storybook-vitest
 date: 2025-09-15
+updatedAt: 2026-12-02
 image: /assets/changelogs/storybook-vitest/storybook-vitest.jpg
 ---
 
@@ -12,8 +13,10 @@ Argos now supports the **Storybook Vitest addon**, making it simple to add visua
 
 - **Run in CI**: Argos captures screenshots during your CI runs for consistent, reproducible results.
 - **Use the `play` function**: Take screenshots at any point in your `play` function to validate intermediate states.
-- **Unlimited execution time**: Wait for interactions, async flows, or animations to finish before the screenshot is taken.
+- **Capture after async work**: Wait for interactions, async flows, or animations to finish before the screenshot is taken.
 
 With this integration, you can validate not only the static render of your components but their full interactive behavior.
 
 👉 [Get started in the docs](https://argos-ci.com/docs/quickstart/storybook-quickstart)
+
+**Update, December 2026:** the Vitest addon needs Storybook 9 or later on a Vite-based framework, and Vitest 4 or later. In a `play` function, import `argosScreenshot` from `@argos-ci/storybook/vitest`. See the [Storybook SDK reference](https://argos-ci.com/docs/reference/storybook).

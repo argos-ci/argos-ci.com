@@ -3,6 +3,7 @@ title: New changes trigger
 description: Added and removed screenshots are now considered as diff in Argos build.
 slug: new-changes-trigger
 date: 2024-02-25
+updatedAt: 2026-12-02
 image: /assets/changelogs/new-changes-trigger/added-removed.png
 ---
 
@@ -15,3 +16,5 @@ We've listened to your input on how changes to screenshots within Argos should i
 - This update allows teams to maintain a high standard of visual quality and consistency, as any alterations to screenshots are explicitly flagged and reviewed.
 
 This change is part of our ongoing commitment to providing powerful tools for visual testing, ensuring that Argos remains at the forefront of visual regression testing technologies.
+
+**Update, December 2026:** added and removed screenshots still need a review before the build passes. The commit status reports `failure` by default, or `pending` if your project [reports builds awaiting review as pending](https://argos-ci.com/docs/learn/integrations/github-integration#status-while-awaiting-review). When a CI run only executes part of your test suite, mark it as a [subset build](/changelog/2026-01-31-subset-builds): Argos then ignores removed screenshots and reports only changed and added ones.

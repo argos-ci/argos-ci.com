@@ -4,6 +4,7 @@ description: "Playwright's visual testing works well for solo devs but breaks do
 category: guides
 author: jeremy
 date: 2025-04-09
+updatedAt: 2026-12-02
 image: ./main.jpg
 imageAlt: "Abstract illustration contrasting one tidy local screenshot with an unmanageable tangle of team screenshots"
 related:
@@ -14,7 +15,7 @@ related:
 
 <MainImage />
 
-> You touch a **shared component** and knowing it will affect multiple screens.
+> You touch a **shared component**, knowing it will affect multiple screens.
 >
 > So you run your Playwright tests locally to regenerate the visual screenshots. It takes **40 minutes**...
 >
@@ -57,7 +58,7 @@ Instead of running tests locally and storing screenshots in Git, what if:
 - Screenshots were generated automatically in CI
 - Comparisons are always made against the actual state of your production
 - No one had to commit images manually
-- Reviews in a dedicated UI where you can inspect visual diffs, accept or reject them, and track changes history
+- Reviews in a dedicated UI where you can inspect visual diffs, approve or reject them, and track changes history
 
 This is the model [Argos](https://argos-ci.com) follows.
 
@@ -65,7 +66,7 @@ You push your branch. Screenshots are captured automatically in CI.
 They're compared to the single source of truth: `main`.
 You get a visual diff. No manual test runs, no image files in Git, no guesswork.
 
-You review the changes in the UI. If they look correct, you click “Accept” and done!
+You review the changes in the UI. If they look correct, you click “Approve” and you're done!
 
 ## Visual reviews that fit into your workflow
 
@@ -78,7 +79,7 @@ Argos integrates tightly with GitHub and GitLab. Visual diffs are posted as comm
 You can:
 
 - See what changed in every pull request
-- Accept changes with a single click
+- Approve changes with a single click
 - View the history of a given page or component's appearance across time
 
 You review inline, with full context, and move on without pushing updated screenshots or rerunning tests.
@@ -104,7 +105,7 @@ You don't need to double-check every time.
 
 ---
 
-## Setting it up Argos with Playwright takes 5 minutes
+## Setting up Argos with Playwright takes 5 minutes
 
 Integrating [Argos into a Playwright](/docs/reference/playwright) project is straightforward.
 Basically, replace `toHaveScreenshot` with `argosScreenshot` in your tests.
@@ -144,7 +145,7 @@ export default defineConfig({
 
 ## Conclusion: This isn't a plugin. It's a different model.
 
-`toMatchSnapshot` isn't broken.
+`toHaveScreenshot` isn't broken.
 It's just not designed for projects that scale: for teams, CI, or long-lived codebases with multiple contributors.
 
 At some point, what was once a convenience becomes a bottleneck.
