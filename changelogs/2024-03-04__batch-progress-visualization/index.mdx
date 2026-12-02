@@ -3,6 +3,7 @@ title: Enhanced batch progress visualization
 description: Track the progress of batches directly from the build page in Argos for more insightful debugging.
 slug: batch-progress-visualization
 date: 2024-03-04
+updatedAt: 2026-12-02
 image: /assets/changelogs/batch-progress-visualization/build-pending.png
 ---
 
@@ -15,3 +16,5 @@ Furthermore, we've introduced detailed explanations for parallel builds marked a
 ![Illustration showing a build aborted due to prolonged waiting time for all batches, with a detailed status of received 8/10 batches for nonce build-13.](/assets/changelogs/batch-progress-visualization/build-expired.png)
 
 Our commitment to improving your debugging experience remains unwavering. We believe these enhancements will significantly aid in your development workflow, making it more efficient and less error-prone.
+
+**Update, December 2026:** the build page still shows how many batches Argos has received and explains why a build expired. To split a build across CI jobs, follow the [parallel testing guide](https://argos-ci.com/docs/learn/how-to-guides/ci-pipelines/parallel-testing-sharding): Argos waits for every batch before it compares the build, and ignores a second upload for a batch it already received.

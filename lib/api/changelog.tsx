@@ -16,6 +16,15 @@ const FrontmatterSchema = z.object({
   description: z.string(),
   slug: z.string(),
   date: z.date().transform((d) => d.toISOString()),
+  /**
+   * Set when the entry was revised after its release (its facts re-checked
+   * against the current product). Shown as "Updated" and sent as the
+   * modified date to search engines.
+   */
+  updatedAt: z
+    .date()
+    .optional()
+    .transform((d) => d?.toISOString() ?? null),
   image: z.string(),
 });
 
@@ -66,6 +75,7 @@ async function getChangelogFromPath(
     description: frontmatter.description,
     slug: `${YYYY_MM_DD}-${frontmatter.slug}`,
     date: frontmatter.date,
+    updatedAt: frontmatter.updatedAt,
     image: frontmatter.image,
     source,
   };
@@ -124,6 +134,9 @@ export async function getChangelogFeed(input: { limit: number }) {
       summary: frontmatter.description,
       image: new URL(frontmatter.image, SITE_URL).href,
       date_published: frontmatter.date,
+      ...(frontmatter.updatedAt
+        ? { date_modified: frontmatter.updatedAt }
+        : {}),
     };
   });
   return {

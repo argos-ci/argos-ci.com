@@ -4,6 +4,7 @@ description: "We migrated from Radix and Ariakit to React Aria to enhance access
 category: engineering
 author: greg
 date: 2024-05-27
+updatedAt: 2026-12-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of two plain component modules replaced by an accessible panel with focus rings and a keyboard path"
 ---
@@ -12,19 +13,21 @@ In the past seven years, Argos has utilized various UI libraries. We started wit
 
 <MainImage />
 
+> **Update, December 2026:** Argos no longer uses React Aria. In August 2026, we moved the frontend to [Base UI](https://base-ui.com/), one component family per pull request this time, and [the last one](https://github.com/argos-ci/argos/pull/2502) removed React Aria. This article describes the 2024 migration from Radix and Ariakit to React Aria.
+
 ## Why React Aria?
 
 ### Accessibility and UX First
 
-To me, [React Aria](https://react-spectrum.adobe.com/react-aria/) is the most advanced component library in terms of UX and accessibility. [Devon Govett](https://twitter.com/devongovett) and his team have done an incredible job creating low-level hooks and components that provide a top-tier experience.
+To me, [React Aria](https://react-aria.adobe.com/) is the most advanced component library in terms of UX and accessibility. [Devon Govett](https://x.com/devongovett) and his team have done an incredible job creating low-level hooks and components that provide a top-tier experience.
 
-The attention to detail is remarkable. The [press event of the button](https://react-spectrum.adobe.com/blog/building-a-button-part-1.html) is designed to work seamlessly across all platforms, fixing common issues with `:active` and `:hover`. In contrast, Radix doesn't even provide a button component.
+The attention to detail is remarkable. The [press event of the button](https://react-aria.adobe.com/blog/building-a-button-part-1) is designed to work seamlessly across all platforms, fixing common issues with `:active` and `:hover`. In contrast, Radix doesn't even provide a button component.
 
-Additionally, the work on [the submenu](https://react-spectrum.adobe.com/blog/creating-a-pointer-friendly-submenu-experience.html) shows their commitment to delivering an outstanding user experience.
+Additionally, the work on [the submenu](https://react-aria.adobe.com/blog/creating-a-pointer-friendly-submenu-experience) shows their commitment to delivering an outstanding user experience.
 
 ### Backed by a Big Company
 
-React Aria underpins React Spectrum, Adobe's design system used for web applications like Photoshop. Adobe's significant investment in this technology ensures long-term support and reliability. While [Ariakit](https://ariakit.org/) is excellent and [Diego Haz](https://x.com/diegohaz) is a talented developer, the lack of corporate backing poses sustainability risks. The project could halt if the developer decides to stop, and there's a higher risk of breaking changes due to the lack of a company-backed roadmap. [Radix](https://radix-ui.com/), supported by [WorkOS](https://workos.com/), also cannot match Adobe's resources and focus.
+React Aria underpins React Spectrum, Adobe's design system used for web applications like Photoshop. Adobe's significant investment in this technology ensures long-term support and reliability. While [Ariakit](https://ariakit.com/) is excellent and [Diego Haz](https://x.com/diegohaz) is a talented developer, the lack of corporate backing poses sustainability risks. The project could halt if the developer decides to stop, and there's a higher risk of breaking changes due to the lack of a company-backed roadmap. [Radix](https://www.radix-ui.com/), supported by [WorkOS](https://workos.com/), also cannot match Adobe's resources and focus.
 
 ## Migration Strategy
 
@@ -69,7 +72,7 @@ function TooltipTarget(props: { children: React.ReactElement }) {
 
 ### Putting Tooltips on Disabled Buttons
 
-While [Ariakit allows creating buttons that are accessible when disabled](https://ariakit.org/reference/button#accessiblewhendisabled), React Aria does not. They follow the spec strictly. [They suggest using contextual help](https://github.com/adobe/react-spectrum/issues/3662#issuecomment-1743658584) because tooltips are not fully accessible for sharing information. Although they are correct, sometimes it feels necessary to put a tooltip on a disabled button. For this, I wrapped my button in a `div`, even if it's not ideal.
+While [Ariakit allows creating buttons that are accessible when disabled](https://ariakit.com/reference/button#accessiblewhendisabled), React Aria does not. They follow the spec strictly. [They suggest using contextual help](https://github.com/adobe/react-spectrum/issues/3662#issuecomment-1743658584) because tooltips are not fully accessible for sharing information. Although they are correct, sometimes it feels necessary to put a tooltip on a disabled button. For this, I wrapped my button in a `div`, even if it's not ideal.
 
 **[Disabled button in Argos codebase](https://github.com/argos-ci/argos/blob/4822931b05c78e1b4a79e15cf4437fb0297369a6/apps/frontend/src/pages/Build/header/ReviewButton.tsx#L129-L137)**
 
@@ -179,7 +182,7 @@ I love the composition model used by React Aria Components. For example, a dialo
 
 It's also possible to use the same dialog wrapped in a `Popover` to make it non-modal and contextual to one element.
 
-Each element has its own responsibilities, making composition a breeze. For example, in Argos, I have [a `Popover` component](https://github.com/argos-ci/argos/blob/main/apps/frontend/src/ui/Popover.tsx) used for `Select` and `Menu`. It is responsible for the animation and the container style.
+Each element has its own responsibilities, making composition a breeze. For example, in Argos, I have [a `Popover` component](https://github.com/argos-ci/argos/blob/4822931b05c78e1b4a79e15cf4437fb0297369a6/apps/frontend/src/ui/Popover.tsx) used for `Select` and `Menu`. It is responsible for the animation and the container style.
 
 ### Context
 
@@ -216,7 +219,7 @@ const DialogDismiss = forwardRef<
 });
 ```
 
-It makes really thing a breeze to compose with.
+It makes composing components a breeze.
 
 ## Conclusion
 

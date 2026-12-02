@@ -8,6 +8,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const customerCases = await getCustomerCases();
   return customerCases.map((customerCase) => ({
     url: `${BASE_URL}/customers/${customerCase.slug}`,
-    lastModified: customerCase.date,
+    lastModified: customerCase.updatedAt ?? customerCase.date,
   }));
 }

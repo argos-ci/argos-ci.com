@@ -3,6 +3,7 @@ title: How Mermaid ensures flawless diagram rendering with Argos
 description: "Mermaid relies on Argos visual testing to keep diagram rendering accurate and prevent visual bugs."
 slug: mermaid
 date: 2024-09-08
+updatedAt: 2026-12-02
 author: Greg Bergé
 image: ./main.svg
 customer: mermaid
@@ -38,6 +39,10 @@ Since implementing Argos, Mermaid has seen a **significant reduction in visual r
 
 - **Increased Confidence in Deployments:** Argos' thorough visual testing allows the Mermaid team to deploy with the assurance that no diagram-breaking changes will slip through.
 - **Improved Development Efficiency:** By catching visual regressions early, Mermaid has reduced the time spent manually reviewing diagram outputs, allowing their team to focus on building new features.
+
+## Update, December 2026
+
+Mermaid still runs Argos on every pull request and in its merge queue. In August 2026, the team moved its end-to-end suite from Cypress to Playwright. The suite runs in up to eight parallel CI jobs, and the [Argos CLI](https://argos-ci.com/docs/reference/argos-command-line-interface-cli) uploads their screenshots as a single build. Pull request runs can be scoped to the tests a change affects, so they are uploaded as [subset builds](https://argos-ci.com/docs/learn/how-to-guides/ci-pipelines/subset-builds): Argos reviews the screenshots those tests took and doesn't report the others as removed.
 
 ### Conclusion
 

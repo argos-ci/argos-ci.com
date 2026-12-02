@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...changelogs.map((changelog) => ({
       url: `${BASE_URL}/changelog/${changelog.slug}`,
-      lastModified: changelog.date,
+      lastModified: changelog.updatedAt ?? changelog.date,
     })),
   ];
 }

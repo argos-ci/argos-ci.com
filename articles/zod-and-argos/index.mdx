@@ -4,6 +4,7 @@ description: "Argos and Zod are the ultimate duo for ensuring API stability acro
 category: guides
 author: jeremy
 date: 2023-12-12
+updatedAt: 2026-12-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of nested schema layers validated by a bracket that feeds into a visual comparison"
 ---
@@ -29,7 +30,7 @@ Let's see the advantages of this method before diving into the technical stuff.
 
 ```typescript
 // Zod schema example for API response testing
-import { z } from "zod";
+import * as z from "zod";
 
 const SneakerSchema = z.object({
   id: z.number(),
@@ -43,7 +44,7 @@ const getSneakers = async () => {
   const response = await fetch("/api/sneakers");
   if (!response.ok) throw new Error("API error");
   const data = await response.json();
-  SneakerSchema.parse(data); // Validates against the schema
+  return z.array(SneakerSchema).parse(data); // Validates against the schema
 };
 ```
 
@@ -51,7 +52,7 @@ Zod can be used to ensure API integrity, but manually checking each route respon
 
 ## Argos: Simplifying Visual Testing
 
-[Argos](https://argos-ci.com/docs) integrates with CI/CD pipelines, facilitating UI change verification within pull requests. Basically, it streamlines visual regression detection and give feedback into GitHub directly.
+[Argos](https://argos-ci.com/docs) integrates with CI/CD pipelines, facilitating UI change verification within pull requests. Basically, it streamlines visual regression detection and gives feedback in GitHub or GitLab directly.
 
 It takes a few lines in your E2E test suite to cover your whole application:
 

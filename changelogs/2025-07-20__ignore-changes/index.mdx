@@ -3,6 +3,7 @@ title: Ignore Changes
 description: Reduce noise in visual tests by ignoring known unstable elements or rendering flakiness.
 slug: ignore-changes
 date: 2025-07-20
+updatedAt: 2026-12-02
 image: /assets/changelogs/ignore-changes/ignore-changes.jpg
 ---
 
@@ -15,6 +16,8 @@ You can now **ignore a set of changes** in your tests. When you ignore a change,
 
 By ignoring a specific set of changes rather than an entire region, you ensure that real regressions can still be detected in the future. In contrast, ignoring a region suppresses all future notifications for that area, even if meaningful changes occur.
 
-Combined with our [Flaky Test Detection](https://argos-ci.com/changelog/2025-06-26-flaky-test-detection), this feature provides a powerful way to manage visual test noise. Especially with our "Ocurrences" stats that gives you the exact number of times a change has been seen.
+Combined with our [Flaky Test Detection](/changelog/2025-06-26-flaky-test-detection), this feature provides a powerful way to manage visual test noise. Especially with our "Occurrences" stats that give you the exact number of times a change has been seen.
 
-This feature is now available to all users. Learn how to use it in the [docs](https://argos-ci.com/docs/learn/reliability-and-flakiness/flaky-test-detection).
+This feature is now available to all users. Learn how to use it in the [docs](https://argos-ci.com/docs/learn/reliability-and-flakiness/flaky-test-detection#ignore-changes).
+
+**Update, December 2026:** the project's **Ignored** tab lists every change it ignores, with how often each one still occurs, so an ignore that outlived its flake doesn't become a blind spot ([Ignored changes](https://argos-ci.com/docs/learn/reliability-and-flakiness/ignored-changes)). Argos can also [ignore recurring flaky changes automatically](/changelog/2026-03-10-auto-ignore-flaky-changes), and you can turn the ignore feature off per project.

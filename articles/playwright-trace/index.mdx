@@ -4,6 +4,7 @@ description: "Learn Playwright traces for faster CI debugging. Step through fail
 category: guides
 author: jeremy
 date: 2023-12-12
+updatedAt: 2026-12-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a timeline with a playhead stopped on one enlarged, inspected frame"
 ---
@@ -32,15 +33,16 @@ In this video, I focus on resolving a complex locator issue. Besides this, Playw
 
 ### 1. Record Traces when a Test Fails
 
-To automatically record traces on your CI, simply update your Playwright config file with this option:
+To automatically record traces on your CI, simply update your Playwright config file with these options:
 
 ```ts
+retries: 1,
 use: {
   trace: 'on-first-retry',
 }
 ```
 
-Now, whenever a test fails, a trace file is generated, ready for download or online viewing with a third-party reporter.
+Now, whenever a test fails, Playwright retries it and records a trace of that first retry, ready for download or online viewing with a third-party reporter. `on-first-retry` needs `retries` to be set: without retries, use `trace: 'retain-on-failure'` to keep a trace of every failed test.
 
 ### 2. Open Trace Files
 
@@ -64,4 +66,4 @@ Check out the [Argos Playwright setup guide](https://argos-ci.com/docs/quickstar
 
 - [Playwright Trace Viewer Documentation](https://playwright.dev/docs/trace-viewer)
 - [Argos Documentation](https://argos-ci.com/docs)
-- [Debbie O'Brien's Video on Playwright Traces](https://www.youtube.com/watch?v=lfxjs--9ZQs) by [Debbie O'Brien](https://twitter.com/debs_obrien)
+- [Debbie O'Brien's Video on Playwright Traces](https://www.youtube.com/watch?v=lfxjs--9ZQs) by [Debbie O'Brien](https://x.com/debs_obrien)

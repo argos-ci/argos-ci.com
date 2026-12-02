@@ -4,6 +4,7 @@ description: "Announcing Navbar Masking for WebDriverIO: reduce mobile visual no
 category: company
 author: jeremy
 date: 2024-01-25
+updatedAt: 2026-12-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a mobile screen with its status bar covered by a masking band"
 ---
@@ -36,7 +37,9 @@ describe("Integration test with visual testing", () => {
 });
 ```
 
-To know more, you can read the [Argos WebdriverIO SDK doc](https://argos-ci.com/docs/quickstart/webdriverio-quickstart).
+Since this release, `mask` also accepts WebdriverIO selectors of the elements to cover, `maskColor` sets the color of the box (`#FF00FF` by default), and the `hide` and `remove` options hide or remove elements without changing the markup. In an Appium native app context, `mask` only accepts rectangles like the one above.
+
+To know more, you can read the [Argos WebdriverIO SDK reference](https://argos-ci.com/docs/reference/webdriverio).
 
 ## Conclusion
 

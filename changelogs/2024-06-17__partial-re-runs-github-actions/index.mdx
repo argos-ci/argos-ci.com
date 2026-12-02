@@ -3,6 +3,7 @@ title: Partial re-runs in GitHub Actions for lower CI costs
 description: Argos now supports partial re-runs in GitHub Actions, saving time, money, and energy by avoiding full workflow re-runs.
 slug: partial-re-runs-github-actions
 date: 2024-06-17
+updatedAt: 2026-12-02
 image: /assets/changelogs/partial-re-runs-github-actions/partial-re-runs-github-actions.jpg
 ---
 
@@ -15,3 +16,5 @@ We finally introduce support for partial re-runs in GitHub Actions, a significan
 - **Ecology concern:** Lower energy consumption by minimizing redundant processing, contributing to a greener environment.
 
 To benefit from this feature, update your SDK. If you don't use Playwright, set the [`ARGOS_PARALLEL_INDEX`](https://argos-ci.com/docs/learn/how-to-guides/ci-pipelines/parallel-testing-sharding) environment variable in your GitHub Actions workflow.
+
+**Update, December 2026:** re-running a whole workflow starts a new Argos build, because the build's nonce includes the run attempt. When you re-run only the failed jobs, Argos fills the shards that didn't run again with the previous attempt's screenshots once the workflow run completes. This requires a project connected through the Argos GitHub App with full access. Details are in the [parallel testing guide](https://argos-ci.com/docs/learn/how-to-guides/ci-pipelines/parallel-testing-sharding).

@@ -138,6 +138,6 @@ test.describe("Blog and changelog markdown", () => {
     expect(markdown).toContain(
       'import { argosScreenshot } from "@argos-ci/webdriverio";',
     );
-    expect(markdown).toContain('<div id="loader" aria-busy />');
+    expect(markdown).toContain('<div id="loader" aria-busy="true" />');
   });
 });

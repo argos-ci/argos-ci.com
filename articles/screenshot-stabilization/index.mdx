@@ -4,6 +4,7 @@ description: "Explore common use-cases responsible for flaky tests in visual tes
 category: guides
 author: jeremy
 date: 2024-02-15
+updatedAt: 2026-12-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a screenshot pinned by measurement brackets while unstable duplicates fan out behind it"
 related:
@@ -38,7 +39,7 @@ Network latency can cause flaky screenshots if assets (**font**, **images**, ...
   className="rounded-md"
 />
 
-To stabilize screenshots, you must ensure your resources are fully loaded before capturing screenshots. For example, the `argosScreenshot` command waits for resources to load before taking a screenshot.
+To stabilize screenshots, you must ensure your resources are fully loaded before capturing screenshots. For example, the `argosScreenshot` command waits for fonts and images to load before taking a screenshot.
 
 ## Lazy Loading
 
@@ -52,12 +53,12 @@ Lazy loading can cause flaky screenshots if the screenshot is taken before the e
   className="rounded-md"
 />
 
-To stabilize screenshots, use a loading indicator and wait for its removal before proceeding. [Aligning with ARIA specification](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-busy), I recommend using the `[aria-busy]` attribute on your loader component. At Argos, the `argosScreenshot` command delays the screenshot capture until all components with the `[aria-busy]` attribute are removed.
+To stabilize screenshots, use a loading indicator and wait for its removal before proceeding. [Aligning with ARIA specification](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-busy), I recommend setting `aria-busy="true"` on your loader component. At Argos, the `argosScreenshot` command delays the screenshot capture until no visible element has `aria-busy="true"`, so remove the attribute, set it to `false`, or hide the loader once loading completes.
 
 Example of a loader component:
 
 ```html
-<div id="loader" aria-busy />
+<div id="loader" aria-busy="true" />
 ```
 
 ## Dynamic Content
@@ -68,11 +69,11 @@ By nature, dynamic elements like **dates or time** introduce variability in scre
 <div id="clock" data-visual-test="transparent">...</div>
 ```
 
-For dates, another solution is to use a fixed date for your test environment. You can see here [how to do it with Cypress](https://docs.cypress.io/api/commands/clock). But this solution is not always possible in a real-world scenario.
+For dates, another solution is to use a fixed date for your test environment. You can see here [how to do it with Cypress](https://docs.cypress.io/api/commands/clock), or use Playwright's [Clock API](https://playwright.dev/docs/clock). But this solution is not always possible in a real-world scenario.
 
 ## Animation
 
-Capturing a screenshot during an animation will lead to flaky screenshots. They must be either completed or paused before taking a screenshot. With Argos, CSS animations are automatically paused, but tsx animations require manual intervention or hiding with `data-visual-test`.
+Capturing a screenshot during an animation will lead to flaky screenshots. They must be either completed or paused before taking a screenshot. The Argos Playwright SDK takes screenshots with CSS animations and transitions stopped, and Argos stabilization pauses animated GIFs and looping SVG animations on their first frame. JavaScript animations require manual intervention or hiding with `data-visual-test`.
 
 **Note**: If an animation causes layout shifts, it's recommended to remove it from the DOM with `data-visual-test="removed"` instead of merely hiding it with `data-visual-test="transparent"`.
 
@@ -93,7 +94,7 @@ await argosScreenshot(page, "homepage", {
 });
 ```
 
-3. Wait for the iframe's content to be loaded before taking the screenshot. If you follow this path, I recommend reading [Debbie O'Brien](https://twitter.com/debs_obrien)'s article about how to [test an iframes with Playwright](https://debbie.codes/blog/testing-iframes-with-playwright/).
+3. Wait for the iframe's content to be loaded before taking the screenshot. If you follow this path, I recommend reading [Debbie O'Brien](https://x.com/debs_obrien)'s article about how to [test an iframes with Playwright](https://debbie.codes/blog/testing-iframes-with-playwright/).
 
 ## Data inconsistency
 
