@@ -6,7 +6,8 @@
  *
  * Reads the live sitemaps (the same ones search engines see) and submits the
  * URLs whose <lastmod> falls in the last `--days` days (default 2): new
- * articles and changelog entries, and articles whose `updatedAt` was bumped.
+ * articles and changelog entries, articles whose `updatedAt` was bumped, and
+ * marketing pages changed by a recent merge (see lib/main-sitemap.ts).
  * `--all` submits every URL, for a one-off push after site-wide changes.
  * `--dry-run` prints the URLs without submitting.
  *

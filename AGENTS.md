@@ -125,7 +125,12 @@ Registration points, all required unless noted:
    route, the value must equal the footer link's visible label (the test
    navigates by clicking it with an exact name match, so footer labels must
    be unique).
-5. `public/main-sitemap.xml`: hand-add the `<url>` entry.
+5. `lib/main-sitemap.ts`: add the page with its `sources` (its folder, its
+   markdown twin, the data modules it renders; no shared layout).
+   `/main-sitemap.xml` sets `<lastmod>` to the last merge that touched them,
+   which is what the daily IndexNow run submits. Nothing to bump by hand.
+   Vercel clones about 10 commits deep, so a page no recent merge touched
+   has no `<lastmod>`; `VERCEL_DEEP_CLONE=true` on the project dates them all.
 6. `app/llms.txt/route.ts`: add a bullet so agents can discover the page.
 7. `app/markdown/home.md`: mention it if the homepage copy does.
 8. Cross-link it: pillar pages close on `PillarLinks`; other pages hand-roll
