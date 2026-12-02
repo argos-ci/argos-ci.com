@@ -48,7 +48,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       description: changelog.description,
       type: "article",
       publishedTime: changelog.date,
-      modifiedTime: changelog.date,
+      modifiedTime: changelog.updatedAt ?? changelog.date,
       url,
       siteName: "Argos",
       locale: "en_US",

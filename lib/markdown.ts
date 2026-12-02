@@ -362,6 +362,7 @@ async function getChangelogMarkdown(urlSlug: string): Promise<string | null> {
       description: entry.description,
       canonical: `${SITE_URL}/changelog/${urlSlug}`,
       date: entry.date,
+      updatedAt: entry.updatedAt,
     }),
     mdxToMarkdown(source),
     "",

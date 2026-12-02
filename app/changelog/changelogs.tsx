@@ -1,4 +1,5 @@
 import NextLink from "next/link";
+import type { Blog, BlogPosting } from "schema-dts";
 
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
@@ -9,12 +10,61 @@ import {
   HeroDescription,
   HeroHeading,
 } from "@/components/Hero";
+import { JsonLd } from "@/components/JsonLd";
 import { Link } from "@/components/Link";
-import { ChangelogEntry } from "@/lib/api/changelog";
+import { CHANGELOG_METADATA, ChangelogEntry } from "@/lib/api/changelog";
+import { absoluteUrl, organizationRef } from "@/lib/structured-data";
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "long",
 });
+
+/**
+ * A changelog entry as schema.org JSON-LD. The `@id` is the entry's own page,
+ * so the listing and the entry page describe the same posting.
+ */
+function getChangelogPostingJsonLd(changelog: ChangelogEntry): BlogPosting {
+  const url = absoluteUrl(`/changelog/${changelog.slug}`);
+  return {
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    headline: changelog.title,
+    description: changelog.description,
+    url,
+    mainEntityOfPage: url,
+    image: [absoluteUrl(changelog.image)],
+    datePublished: changelog.date,
+    dateModified: changelog.updatedAt ?? changelog.date,
+    articleSection: "Changelog",
+    inLanguage: "en",
+    author: organizationRef,
+    publisher: organizationRef,
+  };
+}
+
+/**
+ * An entry page describes its posting; a listing page describes the changelog
+ * as a Blog with the entries it shows.
+ */
+function getChangelogsJsonLd(
+  changelogs: ChangelogEntry[],
+  single: boolean | undefined,
+): BlogPosting | Blog {
+  if (single && changelogs[0]) {
+    return getChangelogPostingJsonLd(changelogs[0]);
+  }
+  const url = absoluteUrl("/changelog");
+  return {
+    "@type": "Blog",
+    "@id": `${url}#blog`,
+    name: "Argos changelog",
+    description: CHANGELOG_METADATA.description,
+    url,
+    inLanguage: "en",
+    publisher: organizationRef,
+    blogPost: changelogs.map(getChangelogPostingJsonLd),
+  };
+}
 
 export function Changelogs(props: {
   changelogs: ChangelogEntry[];
@@ -65,6 +115,15 @@ export function Changelogs(props: {
                   <time dateTime={changelog.date}>
                     {dateFormatter.format(new Date(changelog.date))}
                   </time>
+                  {changelog.updatedAt &&
+                  changelog.updatedAt !== changelog.date ? (
+                    <div>
+                      {"Updated "}
+                      <time dateTime={changelog.updatedAt}>
+                        {dateFormatter.format(new Date(changelog.updatedAt))}
+                      </time>
+                    </div>
+                  ) : null}
                 </div>
                 <div className="prose min-w-0 dark:prose-invert prose-h2:mt-4 prose-h2:font-accent sm:prose-h2:mt-8">
                   <header>
@@ -106,6 +165,7 @@ export function Changelogs(props: {
           ) : null}
         </Container>
       </div>
+      <JsonLd json={getChangelogsJsonLd(props.changelogs, props.single)} />
     </>
   );
 }
