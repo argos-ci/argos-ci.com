@@ -92,6 +92,7 @@ export default function RootLayout({
               "try{if(document.cookie.indexOf('argos_logged_in=1')>-1)document.documentElement.classList.add('argos-authed')}catch(e){}",
           }}
         />
+        <SignupUtm />
         <PlausibleProvider src="https://plausible.io/js/pa-MUtv2DPAT8fCOLi_QqcGL.js" />
         <GoogleAdsScripts />
         {webMcpOriginTrialToken ? (
@@ -101,7 +102,6 @@ export default function RootLayout({
       <body>
         <JsonLd json={organizationJsonLd} />
         <WebMcp />
-        <SignupUtm />
         <ClientProviders>
           <TooltipProvider>
             <div id="content">

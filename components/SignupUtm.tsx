@@ -1,84 +1,86 @@
-"use client";
-
-import { useEffect } from "react";
-
-import { APP_URL } from "./session";
+/** Origin of the Argos app (`APP_URL` in `./session`, a client module). */
+const APP_ORIGIN = "https://app.argos-ci.com";
 
 /** App pages a visitor can create an account from. */
 const SIGNUP_PATHS = ["/signup", "/login"];
 
-const UTM_PARAMS = ["utm_source", "utm_campaign"] as const;
+const UTM_PARAMS = ["utm_source", "utm_campaign"];
 
 /**
- * The campaign of the link this visit started on. Held in memory only, so it
- * lasts as long as the visitor browses the site without reloading and nothing
- * is written to their device.
+ * Runs in the browser as an inline script, so it must stay self-contained: no
+ * import and nothing from the module scope, only its arguments.
+ *
+ * The campaign is read once from the URL of the page and kept in the closure,
+ * so it lasts as long as the visitor browses without a full page load and
+ * nothing is written to their device. Links to other pages of the site get the
+ * campaign too, so a full page load (a reload, a new tab, a link in an article,
+ * the docs) starts from a URL that still has it.
  */
-let landingUtm: URLSearchParams | null = null;
-
-function readLandingUtm(): URLSearchParams {
+function carrySignupUtm(
+  appOrigin: string,
+  signupPaths: string[],
+  utmParams: string[],
+) {
   const searchParams = new URLSearchParams(window.location.search);
-  const utm = new URLSearchParams();
-  for (const param of UTM_PARAMS) {
+  const utm: [string, string][] = [];
+  for (const param of utmParams) {
     const value = searchParams.get(param);
     if (value) {
-      utm.set(param, value);
+      utm.push([param, value]);
     }
   }
-  return utm;
+  if (!searchParams.get("utm_source")) {
+    return;
+  }
+
+  const tagLink = (event: Event) => {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+    const link = event.target.closest("a");
+    if (!link) {
+      return;
+    }
+    let url: URL;
+    try {
+      url = new URL(link.href);
+    } catch {
+      return;
+    }
+    const isSignup =
+      url.origin === appOrigin && signupPaths.includes(url.pathname);
+    // A link to the page already open (an anchor of it) is left as it is: a new
+    // query string would turn a scroll into a page load.
+    const isOtherPage =
+      url.origin === window.location.origin &&
+      (url.pathname !== window.location.pathname ||
+        url.search !== window.location.search);
+    if (!isSignup && !isOtherPage) {
+      return;
+    }
+    for (const [param, value] of utm) {
+      url.searchParams.set(param, value);
+    }
+    link.href = url.toString();
+  };
+
+  // `pointerdown` runs before a click of any button opens the link, and before
+  // the context menu offers to open it elsewhere. `click` covers the keyboard.
+  document.addEventListener("pointerdown", tagLink, { capture: true });
+  document.addEventListener("click", tagLink, { capture: true });
 }
 
-/**
- * Add the campaign to a link that leads to signing up, so the app can record
- * which campaign an account came from. Other links are left alone.
- */
-function tagSignupLink(target: EventTarget | null) {
-  if (!landingUtm?.has("utm_source") || !(target instanceof Element)) {
-    return;
-  }
-  const link = target.closest("a");
-  if (!link) {
-    return;
-  }
-  let url: URL;
-  try {
-    url = new URL(link.href);
-  } catch {
-    return;
-  }
-  if (
-    url.origin !== new URL(APP_URL).origin ||
-    !SIGNUP_PATHS.includes(url.pathname)
-  ) {
-    return;
-  }
-  for (const [param, value] of landingUtm) {
-    url.searchParams.set(param, value);
-  }
-  link.href = url.toString();
-}
+const script = `(${carrySignupUtm.toString()})(${[APP_ORIGIN, SIGNUP_PATHS, UTM_PARAMS].map((arg) => JSON.stringify(arg)).join(",")})`;
 
 /**
  * Carry the campaign a visitor arrived with (`utm_source`, `utm_campaign`) to
- * the app's signup links. One listener for the whole site rather than a prop on
- * each link, so a link added later, in a page or in an article, is covered too.
+ * the app's signup links, so the app can record which campaign an account came
+ * from. One listener for the whole site rather than a prop on each link, so a
+ * link added later, in a page or in an article, is covered too.
+ *
+ * An inline script rather than an effect: the signup links are clickable as
+ * soon as the page is painted, well before React has hydrated it.
  */
 export function SignupUtm() {
-  useEffect(() => {
-    landingUtm ??= readLandingUtm();
-    const onEvent = (event: Event) => tagSignupLink(event.target);
-    // `pointerdown` runs before a click of any button opens the link, and
-    // before the context menu offers to open it elsewhere. `click` covers the
-    // keyboard.
-    const events = ["pointerdown", "click"] as const;
-    for (const name of events) {
-      document.addEventListener(name, onEvent, { capture: true });
-    }
-    return () => {
-      for (const name of events) {
-        document.removeEventListener(name, onEvent, { capture: true });
-      }
-    };
-  }, []);
-  return null;
+  return <script dangerouslySetInnerHTML={{ __html: script }} />;
 }
