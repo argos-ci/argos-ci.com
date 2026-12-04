@@ -1,14 +1,6 @@
-/** Origin of the Argos app (`APP_URL` in `./session`, a client module). */
-const APP_ORIGIN = "https://app.argos-ci.com";
-
-/** App pages a visitor can create an account from. */
-const SIGNUP_PATHS = ["/signup", "/login"];
-
-const UTM_PARAMS = ["utm_source", "utm_campaign"];
-
 /**
  * Runs in the browser as an inline script, so it must stay self-contained: no
- * import and nothing from the module scope, only its arguments.
+ * import and nothing from the module scope.
  *
  * The campaign is read once from the URL of the page and kept in the closure,
  * so it lasts as long as the visitor browses without a full page load and
@@ -16,22 +8,21 @@ const UTM_PARAMS = ["utm_source", "utm_campaign"];
  * campaign too, so a full page load (a reload, a new tab, a link in an article,
  * the docs) starts from a URL that still has it.
  */
-function carrySignupUtm(
-  appOrigin: string,
-  signupPaths: string[],
-  utmParams: string[],
-) {
+function carrySignupUtm() {
+  /** Origin of the Argos app (`APP_URL` in `./session`, a client module). */
+  const appOrigin = "https://app.argos-ci.com";
+  /** App pages a visitor can create an account from. */
+  const signupPaths = ["/signup", "/login"];
+
   const searchParams = new URLSearchParams(window.location.search);
-  const utm: [string, string][] = [];
-  for (const param of utmParams) {
-    const value = searchParams.get(param);
-    if (value) {
-      utm.push([param, value]);
-    }
-  }
-  if (!searchParams.get("utm_source")) {
+  const source = searchParams.get("utm_source");
+  if (!source) {
     return;
   }
+  const utm = {
+    utm_source: source,
+    utm_campaign: searchParams.get("utm_campaign"),
+  };
 
   const tagLink = (event: Event) => {
     if (!(event.target instanceof Element)) {
@@ -41,25 +32,22 @@ function carrySignupUtm(
     if (!link) {
       return;
     }
-    let url: URL;
-    try {
-      url = new URL(link.href);
-    } catch {
-      return;
-    }
     const isSignup =
-      url.origin === appOrigin && signupPaths.includes(url.pathname);
+      link.origin === appOrigin && signupPaths.includes(link.pathname);
     // A link to the page already open (an anchor of it) is left as it is: a new
     // query string would turn a scroll into a page load.
     const isOtherPage =
-      url.origin === window.location.origin &&
-      (url.pathname !== window.location.pathname ||
-        url.search !== window.location.search);
+      link.origin === window.location.origin &&
+      (link.pathname !== window.location.pathname ||
+        link.search !== window.location.search);
     if (!isSignup && !isOtherPage) {
       return;
     }
-    for (const [param, value] of utm) {
-      url.searchParams.set(param, value);
+    const url = new URL(link.href);
+    for (const [param, value] of Object.entries(utm)) {
+      if (value) {
+        url.searchParams.set(param, value);
+      }
     }
     link.href = url.toString();
   };
@@ -70,7 +58,7 @@ function carrySignupUtm(
   document.addEventListener("click", tagLink, { capture: true });
 }
 
-const script = `(${carrySignupUtm.toString()})(${[APP_ORIGIN, SIGNUP_PATHS, UTM_PARAMS].map((arg) => JSON.stringify(arg)).join(",")})`;
+const script = `(${carrySignupUtm})()`;
 
 /**
  * Carry the campaign a visitor arrived with (`utm_source`, `utm_campaign`) to

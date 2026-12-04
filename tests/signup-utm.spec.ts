@@ -7,10 +7,19 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
  * lead.
  */
 
-const CAMPAIGN = "utm_source=chatgpt&utm_campaign=launch";
+const CAMPAIGN = { utm_source: "chatgpt", utm_campaign: "launch" };
+const LANDING = `/?${new URLSearchParams(CAMPAIGN)}`;
 
 const signupLink = (page: Page) =>
   page.locator('a[href^="https://app.argos-ci.com/signup"]').first();
+
+const pricingLink = (page: Page) => page.locator('a[href="/pricing"]').first();
+
+/** The script runs as the page is parsed: no need to wait for the full load. */
+const open = (page: Page, url: string) =>
+  page.goto(url, { waitUntil: "domcontentloaded" });
+
+const campaignOf = (url: URL) => Object.fromEntries(url.searchParams);
 
 /**
  * Press a link the way a pointer does, without following it. One evaluation,
@@ -25,37 +34,34 @@ async function press(link: Locator) {
 }
 
 test("adds the campaign to the signup links", async ({ page }) => {
-  await page.goto(`/?${CAMPAIGN}`);
+  await open(page, LANDING);
   const url = await press(signupLink(page));
   expect(url.pathname).toBe("/signup");
-  expect(url.searchParams.get("utm_source")).toBe("chatgpt");
-  expect(url.searchParams.get("utm_campaign")).toBe("launch");
+  expect(campaignOf(url)).toEqual(CAMPAIGN);
 });
 
 test("tags a signup link pressed before the page is hydrated", async ({
   page,
 }) => {
   await page.route("**/_next/static/**/*.js", (route) => route.abort());
-  await page.goto(`/?${CAMPAIGN}`, { waitUntil: "domcontentloaded" });
+  await open(page, LANDING);
   const url = await press(signupLink(page));
-  expect(url.searchParams.get("utm_source")).toBe("chatgpt");
-  expect(url.searchParams.get("utm_campaign")).toBe("launch");
+  expect(campaignOf(url)).toEqual(CAMPAIGN);
 });
 
 test("keeps the campaign across a full page load", async ({ page }) => {
-  await page.goto(`/?${CAMPAIGN}`);
-  const pricing = await press(page.locator('a[href="/pricing"]').first());
-  expect(pricing.searchParams.get("utm_campaign")).toBe("launch");
+  await open(page, LANDING);
+  const pricing = await press(pricingLink(page));
+  expect(campaignOf(pricing)).toEqual(CAMPAIGN);
 
   // A full load, as a reload, a new tab or a link in an article does.
-  await page.goto(`${pricing.pathname}${pricing.search}`);
+  await open(page, `${pricing.pathname}${pricing.search}`);
   const url = await press(signupLink(page));
-  expect(url.searchParams.get("utm_source")).toBe("chatgpt");
-  expect(url.searchParams.get("utm_campaign")).toBe("launch");
+  expect(campaignOf(url)).toEqual(CAMPAIGN);
 });
 
 test("leaves the other links alone", async ({ page }) => {
-  await page.goto(`/?${CAMPAIGN}`);
+  await open(page, LANDING);
   const demo = page
     .locator('a[href^="https://app.argos-ci.com/argos-ci/"]')
     .first();
@@ -65,9 +71,7 @@ test("leaves the other links alone", async ({ page }) => {
 });
 
 test("changes nothing for a visit without a campaign", async ({ page }) => {
-  await page.goto("/");
+  await open(page, "/");
   expect((await press(signupLink(page))).search).toBe("");
-  expect((await press(page.locator('a[href="/pricing"]').first())).search).toBe(
-    "",
-  );
+  expect((await press(pricingLink(page))).search).toBe("");
 });
