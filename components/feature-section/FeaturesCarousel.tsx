@@ -36,9 +36,8 @@ export function FeaturesCarousel(props: {
   const { features, color } = props;
   const total = features.length;
   const { ref, inViewport } = useInViewport();
-  const [isUserStopped, setIsStopped] = useState(false);
-  // A reader who asked for reduced motion gets the carousel as if they had
-  // already taken control of it: no auto-advance, no countdown.
+  const [isUserStopped, setIsUserStopped] = useState(false);
+  // Reduced motion is the reader taking control before the first advance.
   const isStopped = usePrefersReducedMotion() || isUserStopped;
   const [start, setStart] = useState(() => Date.now());
   const [state, setState] = useState(getInitialState);
@@ -111,7 +110,7 @@ export function FeaturesCarousel(props: {
               data-current={isCurrent}
               role="button"
               onClick={() => {
-                setIsStopped(true);
+                setIsUserStopped(true);
                 move(index);
               }}
               className="relative flex cursor-pointer flex-col px-6 text-sm transition-opacity duration-300 data-[current=false]:opacity-50 data-[current=false]:hover:opacity-90 md:max-w-56 md:pr-0"

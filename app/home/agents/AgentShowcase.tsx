@@ -201,8 +201,7 @@ const DURATION = 6000;
  */
 export function AgentShowcase() {
   const [index, setIndex] = useState(0);
-  const [isUserStopped, setIsStopped] = useState(false);
-  // Reduced motion is the reader taking control before the first advance.
+  const [isUserStopped, setIsUserStopped] = useState(false);
   const isStopped = usePrefersReducedMotion() || isUserStopped;
   const [start, setStart] = useState(() => Date.now());
   const { ref, inViewport } = useInViewport();
@@ -226,7 +225,7 @@ export function AgentShowcase() {
   }, [isStopped, inViewport, index]);
 
   const select = (to: number) => {
-    setIsStopped(true);
+    setIsUserStopped(true);
     setIndex((to + STEPS.length) % STEPS.length);
   };
 

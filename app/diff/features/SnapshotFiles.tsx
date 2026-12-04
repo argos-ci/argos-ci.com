@@ -14,6 +14,7 @@ import { Card } from "@/components/Card";
 import { DotIndicator } from "@/components/DotIndicator";
 import { SmallTitle } from "@/components/Typography";
 import { useInViewport } from "@/components/useInViewport";
+import { usePrefersReducedMotion } from "@/components/usePrefersReducedMotion";
 
 type DiffKind = "context" | "removed" | "added";
 
@@ -80,7 +81,8 @@ const DURATION = 3200;
 export function SnapshotFiles() {
   const { ref, inViewport } = useInViewport<HTMLDivElement>();
   const [active, setActive] = useState(0);
-  const [stopped, setStopped] = useState(false);
+  const [userStopped, setUserStopped] = useState(false);
+  const stopped = usePrefersReducedMotion() || userStopped;
 
   useEffect(() => {
     if (stopped || !inViewport) {
@@ -107,7 +109,7 @@ export function SnapshotFiles() {
               key={item.key}
               type="button"
               onClick={() => {
-                setStopped(true);
+                setUserStopped(true);
                 setActive(index);
               }}
               aria-pressed={isActive}
