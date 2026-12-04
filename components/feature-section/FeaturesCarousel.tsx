@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useInViewport } from "@/components/useInViewport";
+import { usePrefersReducedMotion } from "@/components/usePrefersReducedMotion";
 
 import { BORDER_BG_COLORS, type FeatureColor, TEXT_COLORS } from "./colors";
 
@@ -35,7 +36,9 @@ export function FeaturesCarousel(props: {
   const { features, color } = props;
   const total = features.length;
   const { ref, inViewport } = useInViewport();
-  const [isStopped, setIsStopped] = useState(false);
+  const [isUserStopped, setIsUserStopped] = useState(false);
+  // Reduced motion is the reader taking control before the first advance.
+  const isStopped = usePrefersReducedMotion() || isUserStopped;
   const [start, setStart] = useState(() => Date.now());
   const [state, setState] = useState(getInitialState);
   const move = useCallback((to: number) => {
@@ -107,7 +110,7 @@ export function FeaturesCarousel(props: {
               data-current={isCurrent}
               role="button"
               onClick={() => {
-                setIsStopped(true);
+                setIsUserStopped(true);
                 move(index);
               }}
               className="relative flex cursor-pointer flex-col px-6 text-sm transition-opacity duration-300 data-[current=false]:opacity-50 data-[current=false]:hover:opacity-90 md:max-w-56 md:pr-0"
