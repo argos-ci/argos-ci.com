@@ -7,6 +7,7 @@ import PlausibleProvider from "next-plausible";
 import { Inter } from "next/font/google";
 
 import { JsonLd } from "@/components/JsonLd";
+import { SignupUtm } from "@/components/SignupUtm";
 import { TooltipProvider } from "@/components/Tooltip";
 import { WebMcp } from "@/components/WebMcp";
 import {
@@ -100,6 +101,7 @@ export default function RootLayout({
       <body>
         <JsonLd json={organizationJsonLd} />
         <WebMcp />
+        <SignupUtm />
         <ClientProviders>
           <TooltipProvider>
             <div id="content">
