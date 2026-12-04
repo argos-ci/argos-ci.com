@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useInViewport } from "@/components/useInViewport";
+import { usePrefersReducedMotion } from "@/components/usePrefersReducedMotion";
 
 import { BORDER_BG_COLORS, type FeatureColor, TEXT_COLORS } from "./colors";
 
@@ -35,7 +36,10 @@ export function FeaturesCarousel(props: {
   const { features, color } = props;
   const total = features.length;
   const { ref, inViewport } = useInViewport();
-  const [isStopped, setIsStopped] = useState(false);
+  const [isUserStopped, setIsStopped] = useState(false);
+  // A reader who asked for reduced motion gets the carousel as if they had
+  // already taken control of it: no auto-advance, no countdown.
+  const isStopped = usePrefersReducedMotion() || isUserStopped;
   const [start, setStart] = useState(() => Date.now());
   const [state, setState] = useState(getInitialState);
   const move = useCallback((to: number) => {

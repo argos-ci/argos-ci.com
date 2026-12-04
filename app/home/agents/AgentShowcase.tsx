@@ -13,6 +13,7 @@ import {
 import type { FeatureColor } from "@/components/feature-section/colors";
 import { FeatureIndicator } from "@/components/feature-section/FeatureSection";
 import { useInViewport } from "@/components/useInViewport";
+import { usePrefersReducedMotion } from "@/components/usePrefersReducedMotion";
 import { getPillar, type PillarSlug } from "@/lib/pillars";
 
 /**
@@ -195,11 +196,14 @@ const DURATION = 6000;
  * only scrolls still gets the whole story. The rail on the active row is the
  * countdown. Any deliberate selection (click or arrow key) hands control
  * over for good; auto-advance yanking the tab away from someone mid-read is
- * worse than never advancing again.
+ * worse than never advancing again. A reader who asked their system for
+ * reduced motion starts there.
  */
 export function AgentShowcase() {
   const [index, setIndex] = useState(0);
-  const [isStopped, setIsStopped] = useState(false);
+  const [isUserStopped, setIsStopped] = useState(false);
+  // Reduced motion is the reader taking control before the first advance.
+  const isStopped = usePrefersReducedMotion() || isUserStopped;
   const [start, setStart] = useState(() => Date.now());
   const { ref, inViewport } = useInViewport();
   const baseId = useId();
