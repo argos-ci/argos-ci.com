@@ -57,9 +57,7 @@ consumers must agree; the file's doc comment explains them. Adding a page:
 
 1. Add the entry to `MARKDOWN_PAGES` (`section: true` covers descendants).
 2. Add a resolver in `lib/markdown.ts` — the compiler forces this.
-3. Add the path to the `matcher` literal in `proxy.ts` — hand-maintained;
-   `tests/markdown-pages.spec.ts` fails if it drifts.
-4. If the resolver reads a curated file, put it in `app/markdown/`
+3. If the resolver reads a curated file, put it in `app/markdown/`
    (already shipped via `outputFileTracingIncludes`). Pages with a FAQ use
    `getCuratedPageMarkdown(file, QUESTIONS)` so the FAQ is rendered from the
    same array as the page.

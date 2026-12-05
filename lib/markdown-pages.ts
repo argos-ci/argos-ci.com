@@ -9,14 +9,13 @@
  * - `lib/markdown.ts` renders it
  * - `proxy.ts` rewrites `Accept: text/markdown` requests to it
  *
- * Adding an entry covers the first two. The third is enforced by the compiler:
+ * Adding an entry covers all but the third, which is enforced by the compiler:
  * `lib/markdown.ts` maps every `MarkdownPagePath` to a resolver, so a new page
- * fails to build until it can be rendered. The fourth is enforced by
- * `tests/markdown-pages.spec.ts`, because Next requires `proxy.ts`'s matcher
- * to be a static literal it can read without running the code.
+ * fails to build until it can be rendered. `tests/markdown-pages.spec.ts`
+ * checks every entry is served.
  *
  * Keep this module dependency-free: `next.config.ts` imports it at config
- * load, and `proxy.ts` in the edge runtime.
+ * load.
  */
 
 type MarkdownPage = {
@@ -60,8 +59,8 @@ function toMarkdownPath(path: string): string {
 }
 
 /**
- * Every markdown page as a Next route pattern (`source` in next.config,
- * `matcher` in proxy.ts) paired with the markdown path it maps to. `:path*`
+ * Every markdown page as a Next route pattern (`source` in next.config)
+ * paired with the markdown path it maps to. `:path*`
  * matches zero or more segments, so a section also covers its own index.
  */
 export const MARKDOWN_ROUTES = MARKDOWN_PAGES.map(({ path, section }) => ({
