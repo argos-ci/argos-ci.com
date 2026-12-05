@@ -37,6 +37,16 @@ test.describe("Signup attribution", () => {
     expect(cookie?.httpOnly).toBe(true);
   });
 
+  test("strips control characters, which the backend refuses", async ({
+    request,
+  }) => {
+    await request.get("/?utm_source=%00goo%01gle&gclid=%00");
+
+    const first = (await readAttributionCookie(request))?.value.first;
+    expect(first).toMatchObject({ source: "google" });
+    expect(first).not.toHaveProperty("clickIds");
+  });
+
   test("keeps the first touch when another site sends the visitor back", async ({
     request,
   }) => {

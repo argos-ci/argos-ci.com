@@ -65,8 +65,14 @@ type AttributionTouch = {
   landingPath?: string;
 };
 
+/**
+ * Postgres refuses `\u0000` in the jsonb the backend stores the cookie in, and
+ * the backend drops a cookie holding any control character.
+ */
+const CONTROL_CHARACTERS = /\p{Cc}/gu;
+
 function readParam(params: URLSearchParams, name: string, maxLength: number) {
-  const value = params.get(name)?.trim();
+  const value = params.get(name)?.replace(CONTROL_CHARACTERS, "").trim();
   return value ? value.slice(0, maxLength) : undefined;
 }
 
