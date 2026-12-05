@@ -23,7 +23,10 @@ import type { ReactNode } from "react";
  */
 export function PhoneReview() {
   return (
-    <div className="flex items-start justify-center gap-10 pt-2">
+    <div
+      className="flex cursor-default items-start justify-center gap-10 pt-2 select-none"
+      role="presentation"
+    >
       <Phone className="animate-slide-up-fade animate-duration-500 fill-mode-both motion-reduce:animate-fade-in">
         <ReviewScreen />
       </Phone>
