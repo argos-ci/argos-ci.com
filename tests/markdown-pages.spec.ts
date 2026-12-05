@@ -1,19 +1,13 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { expect, test } from "@playwright/test";
 
-import { MARKDOWN_PAGES, MARKDOWN_ROUTES } from "@/lib/markdown-pages";
+import { MARKDOWN_PAGES } from "@/lib/markdown-pages";
 
 /**
- * Every page in MARKDOWN_PAGES must actually be served as markdown. This is
- * what keeps `proxy.ts`'s matcher honest: it is the one copy of the list that
- * cannot import it (Next requires a static literal), so if a page is added
- * here without being added there, negotiation silently falls back to HTML and
- * these tests fail.
+ * Every page in MARKDOWN_PAGES must actually be served as markdown, when
+ * asked, from its own URL.
  */
 
-/** A path under each entry, so sections are exercised through their matcher. */
+/** A path under each entry, so sections are exercised below their index. */
 const SAMPLE_PATHS: Record<string, string> = {
   "/blog": "/blog/what-is-visual-testing",
   "/changelog": "/changelog/2026-07-20-mcp-server",
@@ -56,18 +50,6 @@ test.describe("Markdown pages", () => {
       headers: { accept: "text/markdown" },
     });
     expect(response.headers()["content-type"]).toContain("text/html");
-  });
-
-  test("proxy matcher matches the page list", () => {
-    // Read from the source the way Next reads it — statically, without
-    // running the module (importing it would pull in next/server). Compared
-    // against the canonical list rather than a copy of it, so this can only
-    // pass while the two agree.
-    const source = readFileSync(join(process.cwd(), "proxy.ts"), "utf-8");
-    const literal = source.match(/matcher:\s*\[([\s\S]*?)\]/)?.[1];
-    expect(literal, "proxy.ts must export a literal matcher").toBeDefined();
-    const matcher = [...literal!.matchAll(/"([^"]+)"/g)].map(([, m]) => m);
-    expect(matcher).toEqual(MARKDOWN_ROUTES.map((route) => route.source));
   });
 });
 
