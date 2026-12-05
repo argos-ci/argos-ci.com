@@ -41,6 +41,33 @@ with the changes a build detected.
   screenshots or as a compact list of names; your choice is kept for every
   build.
 
+## Review from your phone
+
+On a phone (under 768px wide, or a phone held in landscape), the build page
+switches to a review screen of its own. Your verdict counts the same as one
+given from a computer.
+
+- The screenshot takes the screen, with a strip on its left locating the
+  changes. One row of buttons below it follows the order a change is checked:
+  comment, **Next change**, the changes overlay, the other side, reject,
+  accept.
+- **Next change** says how many changes there are, then zooms to each one in
+  turn (`2 / 3`). Tap either edge of the screenshot for the previous or next
+  snapshot; pinch to zoom, double tap to fit.
+- Hold the switch button to see the other side until you let go. The side
+  menu picks **Baseline**, **Changes**, **Swipe**, or **Onion skin**.
+- Accept and reject fill solid once given. Accepting moves straight to the
+  next snapshot, so a stamp flashes over the screenshot to confirm it landed.
+- Tap the snapshot's name for the list: search, status chips, review progress
+  per group, and **Submit review** at the bottom. **Details** has the
+  Snapshot, Build, and Activity tabs, with the metadata, the comments, and
+  **Ignore change**. Both sheets drag up to the full screen.
+- Builds, analytics, settings, and team pages are laid out for phones too:
+  menus with larger rows, tables that scroll inside their box, and fields
+  Safari does not zoom into.
+- Left to a computer: side by side, the overlay color and opacity, and the
+  screenshot's copy, embed, and download actions.
+
 ## Every reviewer's verdict counts
 
 - Request one or more project members as reviewers. Each reviewer's verdict is
