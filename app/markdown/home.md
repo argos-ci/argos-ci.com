@@ -38,6 +38,9 @@ Machine-readable map: https://argos-ci.com/llms.txt
   access token so every verdict is attributed to a user.
 - The result lands on the pull request as a check you can require and one
   comment kept current; Automations post to Slack, Microsoft Teams or Discord.
+- Review from your phone: on a phone, the build page switches to a review
+  screen made for touch (step through the changes, hold to see the baseline,
+  accept or reject), and the rest of the app is laid out for phones too.
 - Learn more: https://argos-ci.com/review
 
 ### 3. Stabilize: kill flakes and debug failures with full per-test history

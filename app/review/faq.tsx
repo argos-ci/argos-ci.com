@@ -56,6 +56,33 @@ export const REVIEW_QUESTIONS: FAQQuestion[] = [
       "Yes. A review is attributed to an Argos user and checked against that user's project permissions, so the agent needs a personal access token, or a local CLI session opened with `argos login`. A project token is enough to read a build with `argos build get` and `argos build snapshots`, but it cannot decide anything. The verdict then appears under that user, beside the rest of the team. Install the skills with `npx skills add https://argos-ci.com` and ask your agent to use $argos-pr-review; over MCP, grant the reviews:write scope. Argos still performs the deterministic comparison: agents use build data as review evidence and do not replace your team's ownership of review decisions. See <a href=\"/docs/learn/review-workflow/review-builds-with-ai-agents\">Review builds with AI agents</a>.",
   },
   {
+    name: "Can I review a build on my phone?",
+    answer: (
+      <>
+        <p>
+          Yes. Open a build on a phone, from the pull request comment, a
+          notification, or a link a teammate sent, and Argos shows a review
+          screen made for it. The screenshot fills the screen, and one row of
+          buttons below it pins a comment, steps through the changes, shows the
+          overlay, holds the other side, and rejects or accepts. Tap either edge
+          of the screenshot for the previous or next snapshot.
+        </p>
+        <p>
+          The snapshot list and the details open as sheets you can drag up to
+          the full screen, and the review is submitted from a sheet too. Your
+          verdict counts the same as one given from a computer. Builds,
+          analytics, settings, and team pages are laid out for phones too. See{" "}
+          <Link href="/docs/learn/review-workflow/review-a-build#review-on-a-phone">
+            Review on a phone
+          </Link>
+          .
+        </p>
+      </>
+    ),
+    textAnswer:
+      'Yes. Open a build on a phone, from the pull request comment, a notification, or a link a teammate sent, and Argos shows a review screen made for it. The screenshot fills the screen, and one row of buttons below it pins a comment, steps through the changes, shows the overlay, holds the other side, and rejects or accepts. Tap either edge of the screenshot for the previous or next snapshot. The snapshot list and the details open as sheets you can drag up to the full screen, and the review is submitted from a sheet too. Your verdict counts the same as one given from a computer. Builds, analytics, settings, and team pages are laid out for phones too. See <a href="/docs/learn/review-workflow/review-a-build#review-on-a-phone">Review on a phone</a>.',
+  },
+  {
     name: "What does Argos post on my pull request?",
     answer: (
       <>

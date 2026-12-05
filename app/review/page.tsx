@@ -11,14 +11,19 @@ import {
   LinkIcon,
   ListChecksIcon,
   ListIcon,
+  LocateFixedIcon,
   MessageSquareTextIcon,
+  PanelBottomIcon,
   PlugIcon,
   RadioIcon,
   SlidersHorizontalIcon,
+  SmartphoneIcon,
   TerminalIcon,
+  ThumbsUpIcon,
   UsersIcon,
   WorkflowIcon,
   ZapIcon,
+  ArrowLeftRightIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -53,6 +58,7 @@ import { DiffsReview } from "./features/DiffsReview";
 import { GitHubChecks } from "./features/GitHubChecks";
 import { GitHubComment } from "./features/GitHubComment";
 import { InstantDiffInspector } from "./features/InstantDiffInspector";
+import { PhoneReview } from "./features/PhoneReview";
 import { Reviewers } from "./features/Reviewers";
 import { ReviewHistory } from "./features/ReviewHistory";
 
@@ -224,6 +230,106 @@ export default function Page() {
               }
               href={`${REVIEW_DOCS}#choose-how-the-snapshot-list-is-shown`}
               icon={ListIcon}
+            />
+          </Container>
+          <Container className="h-12 border-x border-b" />
+        </div>
+      </section>
+
+      <section id="phone" className="scroll-mt-24">
+        <div className="border-b px-4">
+          <Container className="border-x bg-linear-to-b from-transparent to-(--neutral-2) pb-12">
+            <SectionHeader
+              align="center"
+              className="max-w-2xl container-gutter"
+            >
+              <Chip icon={SmartphoneIcon}>On your phone</Chip>
+              <SectionHeaderTexts>
+                <SectionTitle>Review from your phone</SectionTitle>
+                <SectionDescription>
+                  On a phone, the build page switches to a review screen of its
+                  own. The screenshot takes the screen, one row of buttons
+                  follows the order a change is checked, and your verdict counts
+                  the same as one given at your desk. The rest of the app fits
+                  the phone too.
+                </SectionDescription>
+              </SectionHeaderTexts>
+            </SectionHeader>
+            <PhoneReview />
+          </Container>
+        </div>
+        <div className="px-4">
+          <Container
+            noGutter
+            className="relative grid grid-cols-1 border-x border-b max-md:divide-y md:grid-cols-3 md:divide-x"
+          >
+            <FeatureGridFeatureSmall
+              title="Step through every change"
+              description={
+                <>
+                  <strong>Next change</strong> says how many there are, then
+                  zooms to each one in turn: <Code>2 / 3</Code>. Tap either edge
+                  of the screenshot for the previous or next snapshot, pinch to
+                  zoom, double tap to fit.
+                </>
+              }
+              href={`${REVIEW_DOCS}#review-on-a-phone`}
+              icon={LocateFixedIcon}
+            />
+            <FeatureGridFeatureSmall
+              title="Hold to see the baseline"
+              description={
+                <>
+                  Hold the switch button and the other side shows until you let
+                  go. The side menu picks Baseline, Changes, Swipe, or Onion
+                  skin.
+                </>
+              }
+              href={`${REVIEW_DOCS}#review-on-a-phone`}
+              icon={ArrowLeftRightIcon}
+            />
+            <FeatureGridFeatureSmall
+              title="A verdict you can see"
+              description={
+                <>
+                  Accept and reject fill solid once given. Accepting moves
+                  straight to the next snapshot, so a stamp flashes over the
+                  screenshot to confirm it landed.
+                </>
+              }
+              href={`${REVIEW_DOCS}#review-on-a-phone`}
+              icon={ThumbsUpIcon}
+            />
+          </Container>
+          <Container
+            noGutter
+            className="relative grid grid-cols-1 border-x border-b max-md:divide-y md:grid-cols-2 md:divide-x"
+          >
+            <FeatureGridFeatureSmall
+              title="Everything else in a sheet"
+              description={
+                <>
+                  Tap the snapshot&apos;s name for the list: search, status
+                  chips, progress per group, and <strong>Submit review</strong>{" "}
+                  at the bottom. <strong>Details</strong> holds the metadata,
+                  the build, the comments, and Ignore change. Drag either one up
+                  for the full screen.
+                </>
+              }
+              href={`${REVIEW_DOCS}#review-on-a-phone`}
+              icon={PanelBottomIcon}
+            />
+            <FeatureGridFeatureSmall
+              title="The whole app, sized for a finger"
+              description={
+                <>
+                  Builds, analytics, settings, and team pages render at the
+                  width of the phone: menus with larger rows, tables that scroll
+                  inside their box, and fields Safari does not zoom into.
+                </>
+              }
+              href={`${REVIEW_DOCS}#review-on-a-phone`}
+              icon={SmartphoneIcon}
             />
           </Container>
           <Container className="h-12 border-x border-b" />

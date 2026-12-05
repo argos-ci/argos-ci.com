@@ -1,0 +1,25 @@
+---
+title: Mobile review
+homeTitle: Review visual changes from your phone
+description: On a phone, the build page switches to a review screen made for touch. Step through each change, hold to see the baseline, and accept or reject with your thumb.
+slug: mobile-review
+date: 2026-12-07
+image: /assets/changelogs/mobile-review/mobile-review.jpg
+---
+
+![A phone showing the Argos review screen with a green accept stamp over a screenshot, in front of the desktop build page with the same change highlighted](/assets/changelogs/mobile-review/mobile-review.jpg)
+
+A pull request often waits on a visual review while you are away from your desk, and the build page was made for a keyboard and a large screen. On a phone, Argos now opens **mobile review**: a review screen of its own, where the screenshot takes the screen and your thumb does the rest.
+
+- **One row of buttons**: pin a comment, step to the next change, toggle the overlay, see the other side, reject, accept, in the order a change is checked. **Next change** says how many changes there are, then zooms to each one in turn.
+- **Hold to see the baseline**: the other side shows while you hold the switch button and comes back when you let go. The side menu picks Baseline, Changes, Swipe or Onion skin. Pinch to zoom, double tap to fit.
+- **Verdicts you can see**: accept and reject fill solid once given, and a stamp flashes over the screenshot as Argos moves on to the next snapshot. Tap either edge of the screenshot to go back or skip ahead.
+- **Sheets for the rest**: tap the snapshot's name for the list, with search, status chips, progress per group and **Submit review** at the bottom. **Details** holds the metadata, the build, the comments and **Ignore change**. Drag either one up to the full screen.
+
+![Three phones running Argos: a component screenshot zoomed on its change, a green accept stamp over the next snapshot, and the snapshot list with Submit review](/assets/changelogs/mobile-review/mobile-review-screens.webp)
+
+## The whole app on your phone
+
+The review screen was the last piece. Builds, analytics, settings and team pages already render at the width of the phone: each breadcrumb is one button that opens its menu, menu rows are larger, tables scroll inside their box, and fields are sized so Safari doesn't zoom into them. There is nothing to install. Open the link in the pull request comment or the notification, and your verdict counts the same as one given at your desk. Side by side and the overlay color stay on the computer.
+
+Learn more in [Review a build](https://argos-ci.com/docs/learn/review-workflow/review-a-build#review-on-a-phone).

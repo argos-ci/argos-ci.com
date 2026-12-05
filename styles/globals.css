@@ -308,6 +308,176 @@
     }
   }
 
+  /*
+    The phone review loop on /review (app/review/features/PhoneReview.tsx), 10s:
+    snapshot A is accepted (press, fill, stamp, ring), slides out for B, then B
+    is accepted and slides out for A, which lands where the loop starts.
+  */
+  --animate-phone-snapshot-a: phoneSnapshotA 10s cubic-bezier(0.65, 0, 0.35, 1)
+    infinite;
+  --animate-phone-snapshot-b: phoneSnapshotB 10s cubic-bezier(0.65, 0, 0.35, 1)
+    infinite;
+  --animate-phone-text-a: phoneTextA 10s ease infinite;
+  --animate-phone-text-b: phoneTextB 10s ease infinite;
+  --animate-phone-accept-press: phoneAcceptPress 10s ease infinite;
+  --animate-phone-accept-fill: phoneAcceptFill 10s ease infinite;
+  --animate-phone-verdict-stamp: phoneVerdictStamp 10s ease-out infinite;
+  --animate-phone-verdict-ring: phoneVerdictRing 10s ease infinite;
+  --animate-phone-change-pulse: phoneChangePulse 2s ease-in-out infinite;
+
+  @keyframes phoneSnapshotA {
+    0%,
+    34% {
+      transform: translateX(0);
+    }
+    44% {
+      transform: translateX(-110%);
+    }
+    44.01%,
+    84% {
+      transform: translateX(110%);
+    }
+    94%,
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes phoneSnapshotB {
+    0%,
+    34% {
+      transform: translateX(110%);
+    }
+    44%,
+    84% {
+      transform: translateX(0);
+    }
+    94% {
+      transform: translateX(-110%);
+    }
+    94.01%,
+    100% {
+      transform: translateX(110%);
+    }
+  }
+
+  @keyframes phoneTextA {
+    0%,
+    36% {
+      opacity: 1;
+    }
+    40%,
+    86% {
+      opacity: 0;
+    }
+    90%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes phoneTextB {
+    0%,
+    36% {
+      opacity: 0;
+    }
+    40%,
+    86% {
+      opacity: 1;
+    }
+    90%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes phoneAcceptPress {
+    0%,
+    20%,
+    25%,
+    70%,
+    75%,
+    100% {
+      transform: scale(1);
+    }
+    22%,
+    72% {
+      transform: scale(0.84);
+    }
+  }
+
+  @keyframes phoneAcceptFill {
+    0%,
+    21%,
+    44%,
+    71%,
+    94%,
+    100% {
+      opacity: 0;
+    }
+    23%,
+    40%,
+    73%,
+    90% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes phoneVerdictStamp {
+    0%,
+    22%,
+    50%,
+    72%,
+    100% {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    25%,
+    75% {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+    28%,
+    33%,
+    78%,
+    83% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    37%,
+    87% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes phoneVerdictRing {
+    0%,
+    22%,
+    36%,
+    72%,
+    86%,
+    100% {
+      opacity: 0;
+    }
+    25%,
+    30%,
+    75%,
+    80% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes phoneChangePulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.75;
+    }
+  }
+
   --animate-green-pulse: greenPulse 3s ease-in-out infinite;
 
   @keyframes greenPulse {
