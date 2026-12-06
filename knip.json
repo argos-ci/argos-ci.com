@@ -10,6 +10,7 @@
     "changelogs/**",
     "articles/**",
     "customers/**",
+    "app/assets/customers/library/khan-academy.tsx",
     "**/skills/*/scripts/**"
   ]
 }

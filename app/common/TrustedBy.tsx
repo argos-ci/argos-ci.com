@@ -2,27 +2,28 @@ import { attio } from "@/app/assets/customers/library/attio";
 import { clickhouse } from "@/app/assets/customers/library/clickhouse";
 import { doctolib } from "@/app/assets/customers/library/doctolib";
 import { gitbook } from "@/app/assets/customers/library/gitbook";
-import { leMonde } from "@/app/assets/customers/library/le-monde";
-import { mermaid } from "@/app/assets/customers/library/mermaid";
+import { google } from "@/app/assets/customers/library/google";
 import { meta } from "@/app/assets/customers/library/meta";
-import { mui } from "@/app/assets/customers/library/mui";
+import { pydantic } from "@/app/assets/customers/library/pydantic";
 import { qonto } from "@/app/assets/customers/library/qonto";
-import { redis } from "@/app/assets/customers/library/redis";
+import { redBull } from "@/app/assets/customers/library/red-bull";
+import { theEconomist } from "@/app/assets/customers/library/the-economist";
+import type { CustomerCompany } from "@/app/assets/customers/types";
 import { Container } from "@/components/Container";
 import { Link } from "@/components/Link";
-import { ThemeImage } from "@/components/ThemeImage";
+import { ThemeImage, type ThemeImageProps } from "@/components/ThemeImage";
 
 const customers = [
+  google,
   meta,
+  theEconomist,
+  redBull,
+  qonto,
   clickhouse,
   gitbook,
+  pydantic,
   attio,
-  qonto,
   doctolib,
-  leMonde,
-  redis,
-  mui,
-  mermaid,
 ];
 
 export function TrustedBy() {
@@ -39,7 +40,7 @@ export function TrustedBy() {
             >
               <div className="relative">
                 <ThemeImage
-                  src={customer.logo["140x48"]}
+                  src={getStripLogo(customer.logo)}
                   alt={customer.name}
                   className="max-md:nth-[n+7]:hidden max-sm:nth-[n+5]:hidden dark:brightness-0 dark:invert"
                 />
@@ -55,4 +56,18 @@ export function TrustedBy() {
       </Container>
     </section>
   );
+}
+
+/**
+ * Dark mode flattens the strip's logos to white, which erases white details;
+ * logos that have them ship a `mono` version with those details cut out.
+ */
+function getStripLogo(logo: CustomerCompany["logo"]): ThemeImageProps["src"] {
+  if (!logo.mono) {
+    return logo["140x48"];
+  }
+  const regular = logo["140x48"];
+  const light =
+    typeof regular !== "string" && "dark" in regular ? regular.light : regular;
+  return { light, dark: logo.mono };
 }

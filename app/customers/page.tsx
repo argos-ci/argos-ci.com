@@ -16,24 +16,35 @@ import {
 import { ThemeImage } from "@/components/ThemeImage";
 import { getMetadata } from "@/lib/metadata";
 
+import { apify } from "../assets/customers/library/apify";
 import { attio } from "../assets/customers/library/attio";
+import { brilliant } from "../assets/customers/library/brilliant";
 import { businessInsider } from "../assets/customers/library/business-insider";
 import { clickhouse } from "../assets/customers/library/clickhouse";
+import { customInk } from "../assets/customers/library/custom-ink";
 import { doctolib } from "../assets/customers/library/doctolib";
 import { finvizGintnerQuote } from "../assets/customers/library/finviz";
+import { furtherAi } from "../assets/customers/library/further-ai";
 import { gitbookQuote } from "../assets/customers/library/gitbook";
+import { google } from "../assets/customers/library/google";
+import { harmonic } from "../assets/customers/library/harmonic";
 import { leMondeQuote } from "../assets/customers/library/le-monde";
+import { loancrate } from "../assets/customers/library/loancrate";
 import { mermaidQuote } from "../assets/customers/library/mermaid";
 import { meta } from "../assets/customers/library/meta";
 import { muiQuote } from "../assets/customers/library/mui";
-import { noc0Quote } from "../assets/customers/library/noc0";
-import { permitIoQuote } from "../assets/customers/library/permit-io";
+import { nabla } from "../assets/customers/library/nabla";
 import { pivotQuote } from "../assets/customers/library/pivot";
 import { planable } from "../assets/customers/library/planable";
+import { pydantic } from "../assets/customers/library/pydantic";
 import { qonto } from "../assets/customers/library/qonto";
-import { rapidataQuote } from "../assets/customers/library/rapidata";
+import { redBull } from "../assets/customers/library/red-bull";
+import { redVentures } from "../assets/customers/library/red-ventures";
 import { redis } from "../assets/customers/library/redis";
-import { square } from "../assets/customers/library/square";
+import { stepful } from "../assets/customers/library/stepful";
+import { theEconomist } from "../assets/customers/library/the-economist";
+import { whimsical } from "../assets/customers/library/whimsical";
+import { xing } from "../assets/customers/library/xing";
 import { yotpo } from "../assets/customers/library/yotpo";
 import type { CustomerCompany, CustomerQuote } from "../assets/customers/types";
 import { trackDemoClick, trackSignupClick } from "../google-ads";
@@ -50,26 +61,39 @@ type Cell =
   | { type: "logo"; company: CustomerCompany }
   | { type: "quote"; quote: CustomerQuote };
 
+// Four columns on desktop, two on mobile; a quote spans two. Keep the cell
+// count a multiple of four (a quote counts twice) so no row is left with holes.
 const CELLS: Cell[] = [
+  { type: "logo", company: google },
   { type: "logo", company: meta },
-  { type: "logo", company: qonto },
   { type: "quote", quote: gitbookQuote },
   { type: "quote", quote: muiQuote },
-  { type: "logo", company: redis },
-  { type: "logo", company: planable },
+  { type: "logo", company: qonto },
+  { type: "logo", company: redBull },
+  { type: "logo", company: theEconomist },
+  { type: "logo", company: xing },
   { type: "logo", company: clickhouse },
-  { type: "logo", company: businessInsider },
+  { type: "logo", company: attio },
   { type: "quote", quote: mermaidQuote },
   { type: "quote", quote: leMondeQuote },
-  { type: "logo", company: attio },
-  { type: "logo", company: yotpo },
   { type: "logo", company: doctolib },
-  { type: "logo", company: square },
+  { type: "logo", company: harmonic },
+  { type: "logo", company: pydantic },
+  { type: "logo", company: redVentures },
   { type: "quote", quote: pivotQuote },
-  { type: "quote", quote: permitIoQuote },
+  { type: "logo", company: businessInsider },
+  { type: "logo", company: planable },
+  { type: "logo", company: loancrate },
+  { type: "logo", company: stepful },
   { type: "quote", quote: finvizGintnerQuote },
-  { type: "quote", quote: rapidataQuote },
-  { type: "quote", quote: noc0Quote },
+  { type: "logo", company: furtherAi },
+  { type: "logo", company: brilliant },
+  { type: "logo", company: whimsical },
+  { type: "logo", company: apify },
+  { type: "logo", company: customInk },
+  { type: "logo", company: yotpo },
+  { type: "logo", company: redis },
+  { type: "logo", company: nabla },
 ];
 
 export default function Page() {
@@ -120,35 +144,53 @@ export default function Page() {
   );
 }
 
-function cellHref(company: CustomerCompany) {
-  return {
-    href: company.storyUrl ?? company.url,
-    target: company.storyUrl ? undefined : "_blank",
-  };
+function CellLink(props: {
+  company: CustomerCompany;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const { company, className, children } = props;
+  const href = company.storyUrl ?? company.url;
+  if (!href) {
+    // A customer without a URL or story renders as a plain cell.
+    return <div className={className}>{children}</div>;
+  }
+  return (
+    <Link
+      href={href}
+      target={company.storyUrl ? undefined : "_blank"}
+      className={clsx(
+        className,
+        "transition duration-200 hover:bg-(--neutral-3)",
+      )}
+    >
+      {children}
+    </Link>
+  );
 }
 
 function LogoCell(props: { company: CustomerCompany }) {
   const { company } = props;
   return (
-    <Link
-      {...cellHref(company)}
-      className="flex items-center justify-center bg-app p-8 transition duration-200 hover:bg-(--neutral-3)"
+    <CellLink
+      company={company}
+      className="flex items-center justify-center bg-app p-8"
     >
       <ThemeImage
         src={company.logo["140x48"]}
         alt={company.name}
         className="h-9 w-auto md:h-11"
       />
-    </Link>
+    </CellLink>
   );
 }
 
 function QuoteCell(props: { quote: CustomerQuote }) {
   const { quote } = props;
   return (
-    <Link
-      {...cellHref(quote.company)}
-      className="group col-span-2 flex flex-col gap-6 bg-app p-6 transition duration-200 hover:bg-(--neutral-3) md:p-8"
+    <CellLink
+      company={quote.company}
+      className="group col-span-2 flex flex-col gap-6 bg-app p-6 md:p-8"
     >
       <ThemeImage
         src={quote.company.logo.adjusted}
@@ -179,6 +221,6 @@ function QuoteCell(props: { quote: CustomerQuote }) {
           <ArrowRightIcon className="size-4" strokeWidth={1.25} />
         </div>
       </div>
-    </Link>
+    </CellLink>
   );
 }
