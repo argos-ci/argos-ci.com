@@ -1,5 +1,6 @@
 import {
   BotIcon,
+  ComponentIcon,
   FileJson2Icon,
   FileTextIcon,
   GitPullRequestIcon,
@@ -55,6 +56,10 @@ export const metadata: Metadata = getMetadata({
     "Connect Claude Code, Grok Build (formerly Cursor), or any MCP client to Argos. Agents deploy previews, read diffs, review builds, and fix flaky tests from the CLI, the MCP server, and the REST API.",
   pathname: "/ai-agents",
 });
+
+/** Real commands: docs/agents/storybook-mcp. */
+const storybookMcpCode = `argos deploy ./storybook-static
+claude mcp add --transport http storybook https://design-system-acme.argos-ci.live/mcp`;
 
 const skillsCode = `# Install every skill Argos publishes
 npx skills add https://argos-ci.com`;
@@ -179,6 +184,47 @@ export default function Page() {
               href="/docs/agents/mcp-server#available-tools"
               icon={WorkflowIcon}
             />
+          </Container>
+          <Container className="h-12 border-x border-b" />
+        </div>
+      </section>
+      <section>
+        <div className="border-b px-4">
+          <Container className="border-x bg-linear-to-b from-transparent to-(--neutral-2)">
+            <SectionHeader
+              align="center"
+              className="max-w-2xl container-gutter"
+            >
+              <Chip icon={ComponentIcon}>Storybook MCP</Chip>
+              <SectionHeaderTexts>
+                <SectionTitle>Give your agent your design system</SectionTitle>
+                <SectionDescription>
+                  A Storybook deployed on Argos serves a Storybook MCP at its
+                  URL plus <Code>/mcp</Code>. The agent reads your components,
+                  their props and their stories before it writes UI code, and a
+                  private Storybook asks it to sign in with Argos.
+                </SectionDescription>
+              </SectionHeaderTexts>
+            </SectionHeader>
+          </Container>
+        </div>
+        <div className="px-4">
+          <Container className="flex flex-col items-center gap-8 border-x border-b py-12 md:py-18">
+            <Terminal
+              title="Terminal"
+              className="animate-slide-up-fade animate-duration-500 fill-mode-both motion-reduce:animate-fade-in"
+            >
+              <CodeBlock
+                code={storybookMcpCode}
+                lang="bash"
+                className="text-xs [&_pre]:overflow-x-auto"
+              />
+            </Terminal>
+            <Button variant="outline" asChild>
+              <Link href="/docs/agents/storybook-mcp">
+                Connect your Storybook
+              </Link>
+            </Button>
           </Container>
           <Container className="h-12 border-x border-b" />
         </div>

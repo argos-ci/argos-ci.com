@@ -244,6 +244,10 @@ export const Opened: Story = {
       "Yes. `argos deploy ./storybook-static` uploads the build to a preview URL on every pull request, with a branch URL that follows the latest build. A push to your production branch updates the production URL. See [Deploy](/deploy).",
     ),
     faq(
+      "Can AI agents read my Storybook components?",
+      "Yes. A Storybook deployed on Argos with its components manifest serves a Storybook MCP at its URL plus `/mcp`. Coding agents read your components, their props and their stories, and a private Storybook asks them to sign in with Argos. See [Storybook MCP](/docs/agents/storybook-mcp).",
+    ),
+    faq(
       "How much does visual testing for Storybook cost?",
       `Individual developers use Argos free up to ${hobby} screenshots a month. Pro is $${ARGOS_PRO_FLAT_PRICE} a month with ${included} screenshots included, and Storybook screenshots beyond that cost $${ARGOS_STORYBOOK_SCREENSHOT_PRICE} each.`,
     ),
