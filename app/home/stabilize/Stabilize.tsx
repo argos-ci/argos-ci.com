@@ -1,7 +1,7 @@
 import { BugPlayIcon, FlagOffIcon, WavesIcon } from "lucide-react";
 import Link from "next/link";
 
-import { permitIoQuote } from "@/app/assets/customers/library/permit-io";
+import { pivotAlexQuote } from "@/app/assets/customers/library/pivot";
 import { Button } from "@/components/Button";
 import { FeatureSection } from "@/components/feature-section/FeatureSection";
 
@@ -43,7 +43,7 @@ export function Stabilize() {
       title="Kill flakes and debug failures"
       description={`Detect, manage and fix flaky tests.\nTrack instability across builds and automatically silence noise.`}
       story={{
-        quote: permitIoQuote,
+        quote: pivotAlexQuote,
       }}
       cta={
         <Button variant="outline" asChild>

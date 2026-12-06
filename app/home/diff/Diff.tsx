@@ -1,7 +1,7 @@
 import { FileDiffIcon, ScanEyeIcon, ScanTextIcon } from "lucide-react";
 import Link from "next/link";
 
-import { pivotAlexQuote } from "@/app/assets/customers/library/pivot";
+import { mermaidSnapshotQuote } from "@/app/assets/customers/library/mermaid";
 import { AriaSnapshots } from "@/app/diff/features/AriaSnapshots";
 import { SnapshotFiles } from "@/app/diff/features/SnapshotFiles";
 import { Stabilization } from "@/app/diff/features/Stabilization";
@@ -42,7 +42,7 @@ export function Diff() {
         },
       ]}
       story={{
-        quote: pivotAlexQuote,
+        quote: mermaidSnapshotQuote,
         href: "/customers/pivot",
       }}
       cta={

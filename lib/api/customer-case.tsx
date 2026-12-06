@@ -52,10 +52,16 @@ type CustomerCompanyStoryReady = CustomerCompany &
   Required<
     Pick<
       CustomerCompany,
-      "storyUrl" | "about" | "founded" | "argosPlan" | "industry" | "size"
+      | "url"
+      | "storyUrl"
+      | "about"
+      | "founded"
+      | "argosPlan"
+      | "industry"
+      | "size"
     >
   > & {
-    logo: Required<CustomerCompany["logo"]>;
+    logo: Required<Pick<CustomerCompany["logo"], "emblem">>;
   };
 
 const customers: Record<Frontmatter["customer"], CustomerCompanyStoryReady> = {

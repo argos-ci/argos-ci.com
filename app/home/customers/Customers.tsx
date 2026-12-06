@@ -5,7 +5,7 @@ import Link from "next/link";
 import { clickhouse } from "@/app/assets/customers/library/clickhouse";
 import { finvizGintnerQuote } from "@/app/assets/customers/library/finviz";
 import { gitbookQuote } from "@/app/assets/customers/library/gitbook";
-import { mermaid } from "@/app/assets/customers/library/mermaid";
+import { google } from "@/app/assets/customers/library/google";
 import { meta } from "@/app/assets/customers/library/meta";
 import { qonto } from "@/app/assets/customers/library/qonto";
 import type {
@@ -42,11 +42,11 @@ export function Customers() {
           </SectionHeader>
         </div>
         <div className="grid grid-cols-2 gap-px bg-(--neutral-6) md:grid-cols-4">
+          <CustomerLogo company={google} />
           <CustomerLogo company={meta} />
-          <CustomerLogo company={qonto} />
           <CustomerCase quote={gitbookQuote} href="/customers/gitbook" />
           <CustomerCase quote={finvizGintnerQuote} href="/customers/finviz" />
-          <CustomerLogo company={mermaid} />
+          <CustomerLogo company={qonto} />
           <CustomerLogo company={clickhouse} />
         </div>
         <div className="h-12 border-t" />
