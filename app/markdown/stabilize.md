@@ -1,6 +1,6 @@
 # Stabilize: kill flakes and debug failures with full per-test history
 
-> A flakiness score for every test computed from your auto-approved builds, the history of each recurring change, a one-click ignore scoped to a diff fingerprint so it never hides a new regression, and the Playwright trace and failure screenshots of every attempt, already in Argos for you or the agent fixing the test.
+> A flakiness score for every test computed from your auto-approved builds, the history of each recurring change, a one-click ignore scoped to a diff fingerprint so it never hides a new regression, a resolve that tells you when a fix didn't hold, and the Playwright trace and failure screenshots of every attempt, already in Argos for you or the agent fixing the test.
 
 Canonical: https://argos-ci.com/stabilize
 Documentation: https://argos-ci.com/docs/learn/reliability-and-flakiness/flaky-test-detection
@@ -9,8 +9,9 @@ Documentation: https://argos-ci.com/docs/learn/reliability-and-flakiness/flaky-t
 own. Argos uses deterministic pixel diffing and treats flakiness as technical
 debt to fix, not noise to ignore: it measures how unstable each test is,
 groups the changes it keeps producing, lets you silence exactly one of them
-without lowering detection anywhere else, and keeps the evidence of every
-failed attempt so the fix, by a person or an agent, starts from facts.
+without lowering detection anywhere else, tells you when a fix didn't hold,
+and keeps the evidence of every failed attempt so the fix, by a person or an
+agent, starts from facts.
 
 ## Flakiness
 
@@ -58,6 +59,39 @@ failed attempt so the fix, by a person or an agent, starts from facts.
   for example `4 changed, 3 ignored`. The whole ignore feature is a
   per-project toggle, on by default.
 
+## Resolve
+
+- **Resolve** a test once its flakiness is fixed, and Argos keeps watching the
+  auto-approved builds that contain the fix. If the test flakes again, Argos
+  marks it as **regressed** and emails everyone following it. Resolving a test
+  follows it.
+- The test page shows a **Resolved** or **Regressed** badge by the title, and
+  the Activity feed records each step: who resolved the test and in which
+  commit or pull request, then the build that caught it flaking, with how often
+  the test changed since the fix and before.
+- **From the pull request**: write `Fixes WEB-XF23D` in the description of the
+  GitHub pull request that fixes the test. When it merges, Argos resolves the
+  test in the merge commit, credited to the author when their GitHub account
+  is connected. Keywords: fix, fixes, fixed, close, closes, closed, resolve,
+  resolves, resolved.
+- **Only builds with the fix count**: resolved in a commit, a build regresses
+  the test only if it and the build it is compared with both contain that
+  commit, so builds still running without the fix, and the build that brings
+  it in, never raise a false alarm. Resolved without a commit, every
+  auto-approved build from then on counts.
+- **Flaky again, not just changed**: a test regresses on a change Argos already
+  saw on an auto-approved build, recognized by its fingerprint, or when it
+  keeps changing in at least 3 builds since the fix, as often as in the 30 days
+  before it was resolved. A change seen for the first time doesn't count: that
+  is what an intentional UI change looks like once merged.
+- The **Tests dashboard** flags resolved and regressed tests, and
+  `argos test list --resolution regressed` lists the fixes that didn't hold.
+  Regression emails are a **Tests** notification category you can turn off.
+- **Webhooks**: subscribe a webhook to the `test.regressed` event to post
+  regressions to a chat or open an issue. It carries the test, its resolution,
+  the build that caught it, and the change rates when that is what regressed
+  it. The REST events feed returns the same event, and MCP clients can poll it.
+
 ## Test debugging
 
 - Add `@argos-ci/playwright/reporter` to your Playwright config and set
@@ -99,7 +133,8 @@ failed attempt so the fix, by a person or an agent, starts from facts.
 Everything on the test page is readable from a terminal, so an agent can run
 the same investigation: list the flakiest tests, read one test's metrics and
 its recurring changes with their screenshots, find the non-determinism in the
-repository and fix it, and ignore what cannot be made deterministic.
+repository and fix it, ignore what cannot be made deterministic, and resolve
+the test once the fix merges so Argos flags it if it flakes again.
 
 ```bash
 # Flakiest tests first: the backlog
@@ -114,19 +149,24 @@ argos test changes <testId> --json
 # Silence what cannot be fixed (personal access token)
 argos change ignore <changeId> --project acme/app
 
+# Once the fix merges, hear about it if the test flakes again
+argos test resolve <testId> --commit <sha> --project acme/app
+
 # Leave the findings where the team reads them
 argos test comment create <testId> --project acme/app --body "Flaky since the carousel landed."
 ```
 
 - **Tokens**: a project token is enough to read a test and its changes.
-  Ignoring a change and posting comments act as a user and need a personal
-  access token with review permission.
+  Ignoring a change, resolving a test and posting comments act as a user and
+  need a personal access token with review permission.
 - **Skills**: `npx skills add https://argos-ci.com` installs the `argos-cli`
   skill, which covers the flakiness commands, flags and token rules.
 - **MCP**: the `getTest` and `listTestChanges` tools of
-  https://mcp.argos-ci.com return the same data. Reading needs the
-  `projects:read` scope; ignoring a change needs `reviews:write`; commenting
-  needs `comments:write`.
+  https://mcp.argos-ci.com return the same data, `resolveTest` and
+  `unresolveTest` mark the fix, and the server's events extension delivers
+  `test.regressed` when a fix didn't hold. Reading needs the `projects:read` scope;
+  ignoring a change or resolving a test needs `reviews:write`; commenting needs
+  `comments:write`.
 - **REST API**: `GET /projects/{owner}/{project}/tests/{testId}` and
   `GET /projects/{owner}/{project}/tests/{testId}/changes`.
 - Review the agent's fix like any other change: a test that stops changing
@@ -147,6 +187,7 @@ argos test comment create <testId> --project acme/app --body "Flaky since the ca
 - [Test page](https://argos-ci.com/docs/learn/reliability-and-flakiness/test-page)
 - [Tests dashboard](https://argos-ci.com/docs/learn/reliability-and-flakiness/tests-dashboard)
 - [Ignored changes](https://argos-ci.com/docs/learn/reliability-and-flakiness/ignored-changes)
+- [Resolve flaky tests](https://argos-ci.com/docs/learn/reliability-and-flakiness/resolve-flaky-tests)
 - [Fix flaky tests with AI agents](https://argos-ci.com/docs/learn/reliability-and-flakiness/fix-flaky-tests-with-ai-agents)
 - [Stabilize screenshots](https://argos-ci.com/docs/learn/reliability-and-flakiness/flaky-tests)
 - [Playwright SDK: tests debugging](https://argos-ci.com/docs/reference/playwright#setup-tests-debugging)

@@ -1,0 +1,31 @@
+---
+title: Flaky test resolution
+homeTitle: Know when a flaky test fix didn't hold
+description: Resolve a flaky test once it's fixed, from its page, the CLI or a Fixes line in the pull request, and Argos marks it as regressed and tells its followers and your webhooks if it flakes again.
+slug: flaky-test-resolution
+date: 2026-12-08
+image: /assets/changelogs/flaky-test-resolution/flaky-test-resolution.jpg
+---
+
+![A resolved test card with a green check, linked to the same test later, now flagged with a warning beside a highlighted change, and a notification](/assets/changelogs/flaky-test-resolution/flaky-test-resolution.jpg)
+
+Fixing a flaky test is half the work. The other half is knowing the fix held, and until now you found out the next time the test failed. You can now **resolve** a test once it's fixed: Argos watches the auto-approved builds that contain the fix and tells you if the test flakes again.
+
+- **Resolve from the test page**: select **Resolve**, or **Resolve in a commit…** when the fix hasn't reached your auto-approved branch yet.
+- **Or from the pull request**: write `Fixes WEB-XF23D` in the description of the GitHub pull request that fixes the test. When it merges, Argos resolves the test in the merge commit, so only builds with the fix can regress it.
+- **Flaky again, not just changed**: a test regresses on a change Argos already saw, or when it keeps changing as often as in the 30 days before the fix. A first-seen change, what an intentional UI change looks like, doesn't count.
+- **Told, with the evidence**: the test turns **Regressed**, its Activity feed links to the build that caught it, and its followers get an email. The Tests dashboard flags the fixes that didn't hold.
+- **In your tools**: subscribe a webhook to the new `test.regressed` event to post regressions to a chat or open an issue. MCP clients can poll the same event.
+
+## Built for agents
+
+An agent fixing a flaky test writes `Fixes <test ID>` in its pull request, so the test resolves itself when you merge. It can also resolve a test directly, and list the fixes to look at again:
+
+```bash
+argos test resolve WEB-XF23D --commit <merge-commit-sha> --project acme/web
+argos test list --resolution regressed --project acme/web --json
+```
+
+The same operations are `resolveTest` and `unresolveTest` in the REST API and on the MCP server. Update `@argos-ci/cli` to the latest version for `argos test resolve`.
+
+Learn more in [Resolve flaky tests](https://argos-ci.com/docs/learn/reliability-and-flakiness/resolve-flaky-tests) and the [webhooks documentation](https://argos-ci.com/docs/learn/integrations/webhooks).
