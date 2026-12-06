@@ -88,7 +88,7 @@ Machine-readable map: https://argos-ci.com/llms.txt
 GitHub, GitLab, Slack, Microsoft Teams and Discord. SDKs for Playwright,
 Storybook, Cypress, Vitest and Puppeteer, plus a CLI for any framework.
 Trusted by teams like Google, Meta, The Economist, Red Bull, Qonto,
-ClickHouse, GitBook, Khan Academy, Attio and Doctolib
+ClickHouse, GitBook, Pydantic, Attio and Doctolib
 ([customers](https://argos-ci.com/customers)).
 
 ## Pricing

@@ -3,8 +3,8 @@ import { clickhouse } from "@/app/assets/customers/library/clickhouse";
 import { doctolib } from "@/app/assets/customers/library/doctolib";
 import { gitbook } from "@/app/assets/customers/library/gitbook";
 import { google } from "@/app/assets/customers/library/google";
-import { khanAcademy } from "@/app/assets/customers/library/khan-academy";
 import { meta } from "@/app/assets/customers/library/meta";
+import { pydantic } from "@/app/assets/customers/library/pydantic";
 import { qonto } from "@/app/assets/customers/library/qonto";
 import { redBull } from "@/app/assets/customers/library/red-bull";
 import { theEconomist } from "@/app/assets/customers/library/the-economist";
@@ -21,7 +21,7 @@ const customers = [
   qonto,
   clickhouse,
   gitbook,
-  khanAcademy,
+  pydantic,
   attio,
   doctolib,
 ];

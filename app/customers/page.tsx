@@ -27,7 +27,7 @@ import { finvizGintnerQuote } from "../assets/customers/library/finviz";
 import { furtherAi } from "../assets/customers/library/further-ai";
 import { gitbookQuote } from "../assets/customers/library/gitbook";
 import { google } from "../assets/customers/library/google";
-import { khanAcademy } from "../assets/customers/library/khan-academy";
+import { harmonic } from "../assets/customers/library/harmonic";
 import { leMondeQuote } from "../assets/customers/library/le-monde";
 import { loancrate } from "../assets/customers/library/loancrate";
 import { mermaidQuote } from "../assets/customers/library/mermaid";
@@ -71,13 +71,13 @@ const CELLS: Cell[] = [
   { type: "logo", company: qonto },
   { type: "logo", company: redBull },
   { type: "logo", company: theEconomist },
-  { type: "logo", company: khanAcademy },
+  { type: "logo", company: xing },
   { type: "logo", company: clickhouse },
   { type: "logo", company: attio },
   { type: "quote", quote: mermaidQuote },
   { type: "quote", quote: leMondeQuote },
   { type: "logo", company: doctolib },
-  { type: "logo", company: xing },
+  { type: "logo", company: harmonic },
   { type: "logo", company: pydantic },
   { type: "logo", company: redVentures },
   { type: "quote", quote: pivotQuote },
