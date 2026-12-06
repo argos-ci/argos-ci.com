@@ -16,6 +16,7 @@ import {
   type LucideIcon,
   RocketIcon,
   ScanEyeIcon,
+  ScrollTextIcon,
   ShieldIcon,
   SlidersHorizontalIcon,
   UserCheckIcon,
@@ -197,6 +198,7 @@ export function PricingCards() {
             <Feature icon={HeartHandshakeIcon}>
               Team collaboration & reviews
             </Feature>
+            <Feature icon={ScrollTextIcon}>Team audit log</Feature>
             <Feature icon={ImageUpIcon}>
               Media sharing: team-scoped links, 1-year retention
             </Feature>

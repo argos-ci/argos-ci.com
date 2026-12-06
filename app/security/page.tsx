@@ -3,6 +3,7 @@ import {
   GavelIcon,
   LockKeyholeIcon,
   ScaleIcon,
+  ScrollTextIcon,
 } from "lucide-react";
 import { Metadata } from "next";
 import NextLink from "next/link";
@@ -22,7 +23,11 @@ import { getMetadata } from "@/lib/metadata";
 
 import { TrustedBy } from "../common/TrustedBy";
 import { GDPRFeatures, GDPR_FEATURES, GDPR_RIGHTS } from "./gdpr-features";
-import { SECURITY_HIGHLIGHTS, SecurityHighlights } from "./security-controls";
+import {
+  AUDIT_LOG_HIGHLIGHTS,
+  SECURITY_HIGHLIGHTS,
+  SecurityHighlights,
+} from "./security-controls";
 import { SECURITY_QUESTIONS } from "./security-faq";
 
 /** The hero heading, also the headline of the page's social image. */
@@ -33,7 +38,7 @@ export const metadata: Metadata = getMetadata({
   ogTitle: heroTitle,
   subtitle: "SOC 2 Type II, GDPR compliant, and fully open source.",
   description:
-    "Argos is SOC 2 Type II compliant, GDPR compliant, and fully open source. Encrypted tokens, screenshots on secure S3, and security you can audit line by line.",
+    "Argos is SOC 2 Type II compliant, GDPR compliant, and fully open source. A team audit log, encrypted tokens, screenshots on secure S3, and code you can audit line by line.",
   pathname: "/security",
 });
 
@@ -85,6 +90,28 @@ export default function SecurityPage() {
             </SectionHeaderTexts>
           </SectionHeader>
           <SecurityHighlights highlights={SECURITY_HIGHLIGHTS} />
+        </Container>
+      </section>
+
+      <section id="audit-log" className="scroll-mt-24 border-b px-4">
+        <Container noGutter className="border-x">
+          <SectionHeader className="container-gutter">
+            <SectionHeaderTexts>
+              <Chip icon={ScrollTextIcon}>Audit log</Chip>
+              <SectionTitle>Know who changed what, human or agent</SectionTitle>
+              <SectionDescription>
+                Team owners see every sensitive change in their team, who made
+                it and how they signed in, including the changes coding agents
+                make through the Argos CLI and MCP server.
+              </SectionDescription>
+            </SectionHeaderTexts>
+            <Button variant="outline" asChild>
+              <NextLink href="/docs/learn/account-and-access/audit-log">
+                Read the docs
+              </NextLink>
+            </Button>
+          </SectionHeader>
+          <SecurityHighlights highlights={AUDIT_LOG_HIGHLIGHTS} />
         </Container>
       </section>
 

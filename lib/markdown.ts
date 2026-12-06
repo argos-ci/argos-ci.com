@@ -24,7 +24,10 @@ import { MEDIA_SHARING_QUESTIONS } from "@/app/media-sharing/faq";
 import { PRICING_QUESTIONS } from "@/app/pricing/PricingFaq";
 import { REVIEW_QUESTIONS } from "@/app/review/faq";
 import { GDPR_FEATURES, GDPR_RIGHTS } from "@/app/security/gdpr-features";
-import { SECURITY_HIGHLIGHTS } from "@/app/security/security-controls";
+import {
+  AUDIT_LOG_HIGHLIGHTS,
+  SECURITY_HIGHLIGHTS,
+} from "@/app/security/security-controls";
 import { SECURITY_QUESTIONS } from "@/app/security/security-faq";
 import { STABILIZE_QUESTIONS } from "@/app/stabilize/faq";
 import type { FAQQuestion } from "@/components/FAQAccordion";
@@ -441,7 +444,7 @@ For teams. 14-day free trial.
 
 - Includes ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots per month
 - Extra screenshots: $${ARGOS_SCREENSHOT_PRICE} each ($${ARGOS_STORYBOOK_SCREENSHOT_PRICE} for Storybook screenshots)
-- Unlimited team members and projects, Slack notifications, priority support
+- Unlimited team members and projects, team audit log, Slack notifications, priority support
 - Media sharing: team-scoped or public share pages, 1-year retention, 500 MB per file
 - Add-ons: GitHub Single Sign-On ($${GITHUB_SSO_PRICE}/month), SAML SSO with SCIM provisioning ($${SAML_SSO_PRICE}/month)
 
@@ -727,6 +730,16 @@ function getSecurityMarkdown(): string {
     ...SECURITY_HIGHLIGHTS.map(
       (highlight) => `- **${highlight.title}** — ${highlight.description}`,
     ),
+    "",
+    "## Audit log",
+    "",
+    "Team owners see every sensitive change in their team, who made it and how they signed in, including the changes coding agents make through the Argos CLI and MCP server.",
+    "",
+    ...AUDIT_LOG_HIGHLIGHTS.map(
+      (highlight) => `- **${highlight.title}** — ${highlight.description}`,
+    ),
+    "",
+    `Documentation: ${SITE_URL}/docs/learn/account-and-access/audit-log`,
     "",
     "## SOC 2 Type II",
     "",

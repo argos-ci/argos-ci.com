@@ -34,7 +34,7 @@ image: /assets/changelogs/vitest-sdk/vitest-sdk.jpg
 
 1. `![alt text](/assets/changelogs/<slug>/<slug>.jpg)` — the image always comes first.
 2. **Opening paragraph** — 1–3 sentences. Linear-style: establish the problem or context first, then introduce the feature in bold on first mention. Example: "Analytics used to tell you how much you tested. Now it tells you how visual testing is going."
-3. **Bulleted capabilities** — 3–5 bullets, each starting with a **bold lead-in** naming the capability, followed by an em-dash or colon and a concrete explanation. This is the scannable core of the entry.
+3. **Bulleted capabilities** — 3–5 bullets, each starting with a **bold lead-in** naming the capability, followed by a colon and a concrete explanation. This is the scannable core of the entry.
 4. **Code block** when the feature has a CLI/API/config surface — show the real command or snippet a user would type. Keep it minimal and copy-pasteable.
 5. Optional `##` section for a secondary angle (e.g. "Built for humans and agents", "Analytics in the API and CLI"). One `##` max for most entries; never start with a heading.
 6. **Closing links** — end with links to the docs, and optionally the blog post. Pattern: "Learn more in the [X documentation](https://argos-ci.com/docs/...)." A `👉 [Get started in the docs](...)` line is a good closer for onboarding-heavy features.
@@ -48,7 +48,7 @@ Target length: 150–300 words. It's a changelog, not a blog post — if there's
 - **Present tense, active voice.** "Argos picks the baseline from your Git history", not "the baseline will be picked".
 - **Bold sparingly**: feature name on first mention, bullet lead-ins, UI element names (**Copy prompt**). Backticks for commands, packages, paths.
 - **Fact-check everything.** Never invent capabilities, limits, or pricing — verify against the docs repo (`/Users/gregberge/argos-projects/docs`) and the feature's PR. Every docs link must resolve (docs live under `https://argos-ci.com/docs/...`).
-- Em-dashes and short sentences are house style; avoid comma-spliced walls of text.
+- Short sentences, and no em dashes (AGENTS.md, Voice): use a colon, a period or parentheses. Avoid comma-spliced walls of text.
 
 ## Announce it on Typefully
 
