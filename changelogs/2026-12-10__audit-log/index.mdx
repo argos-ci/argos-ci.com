@@ -1,0 +1,29 @@
+---
+title: Audit log
+homeTitle: See who changed what in your team, human or agent
+description: Team owners now see every sensitive change in their team, who made it, how they signed in, and the CLI, MCP client or coding agent they went through, in the app, the API, the CLI and MCP.
+slug: audit-log
+date: 2026-12-10
+image: /assets/changelogs/audit-log/audit-log.jpg
+---
+
+![A team's activity log with filters, one entry made by a coding agent highlighted, and a shield with a check mark behind it](/assets/changelogs/audit-log/audit-log.jpg)
+
+A member left the team, or SAML SSO was turned off, and the first question is who did it. Now that coding agents act for your team through the Argos CLI and MCP, the second is what they did. The **audit log** answers both.
+
+- **Every sensitive change**: members, invites and roles, SSO, SCIM and the required sign-in method, project tokens, the spend limit and subscription, webhooks and integrations, project settings, transfers and deletions. A settings change shows the values before and after.
+- **Humans and agents**: each entry names who acted (a member, your identity provider, a project token or Argos itself), how they signed in, and the CLI, MCP client or coding agent they went through, such as Claude Code.
+- **Filters**: by action, by person, and by period, from the last 7 days to a custom range.
+- **Kept with the team**: entries stay as long as the team exists. When a project moves to another team, its history moves with it.
+
+Team owners find it in **Team Settings → Audit log**, on every team.
+
+## Ask your agent who did it
+
+The same log is in the REST API, the MCP server (`listAccountAuditLog`) and the CLI, so an agent can answer "who removed Jane from the team last week?":
+
+```bash
+argos account audit-log --account acme --actions member.removed,member.level_changed
+```
+
+Update `@argos-ci/cli` to the latest version to get `argos account audit-log`. Learn more in the [audit log documentation](https://argos-ci.com/docs/learn/account-and-access/audit-log).

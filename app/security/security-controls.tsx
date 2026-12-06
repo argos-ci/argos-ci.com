@@ -1,10 +1,13 @@
 import {
+  BotIcon,
   DatabaseIcon,
   EyeOffIcon,
   KeyRoundIcon,
+  ListChecksIcon,
   LockIcon,
   ScanEyeIcon,
   ShieldCheckIcon,
+  TerminalIcon,
   type LucideIcon,
 } from "lucide-react";
 
@@ -50,6 +53,27 @@ export const SECURITY_HIGHLIGHTS: SecurityHighlight[] = [
     title: "Least-privilege access",
     description:
       "Access to your data is role-based, logged, and monitored, and deleted when you leave.",
+  },
+];
+
+export const AUDIT_LOG_HIGHLIGHTS: SecurityHighlight[] = [
+  {
+    icon: ListChecksIcon,
+    title: "Every sensitive change",
+    description:
+      "Members, invites and roles, SSO, SCIM and sign-in rules, tokens, billing, webhooks and project settings, with the values before and after.",
+  },
+  {
+    icon: BotIcon,
+    title: "Humans and agents",
+    description:
+      "Each entry names who acted and how they signed in, and the CLI, MCP client or coding agent they went through.",
+  },
+  {
+    icon: TerminalIcon,
+    title: "In the app, API, CLI and MCP",
+    description:
+      "Filter by action, person and date in Team Settings, or ask your agent: the same log is in the REST API, the CLI and the MCP server.",
   },
 ];
 
