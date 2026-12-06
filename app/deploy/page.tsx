@@ -1,5 +1,6 @@
 import {
   CloudIcon,
+  ComponentIcon,
   FileStackIcon,
   GitBranchIcon,
   GitPullRequestIcon,
@@ -16,13 +17,16 @@ import {
   ZapIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { muiDeploymentsQuote } from "@/app/assets/customers/library/mui";
 import { TrustedBy } from "@/app/common/TrustedBy";
 import { AgentSection } from "@/components/AgentSection";
+import { Button } from "@/components/Button";
 import { CallToActionSection } from "@/components/CallToActionSection";
 import { Chip } from "@/components/Chip";
 import { Code } from "@/components/Code";
+import { CodeBlock } from "@/components/CodeBlock";
 import { Container } from "@/components/Container";
 import { FAQSection } from "@/components/FAQSection";
 import {
@@ -34,6 +38,7 @@ import { PillarHero } from "@/components/PillarHero";
 import { PillarLinks } from "@/components/PillarLinks";
 import { QuoteBlock } from "@/components/QuoteBlock";
 import { SectionHeader, SectionHeaderTexts } from "@/components/SectionHeader";
+import { Terminal } from "@/components/Terminal";
 import { SectionDescription, SectionTitle } from "@/components/Typography";
 import { getMetadata } from "@/lib/metadata";
 import { getPillar } from "@/lib/pillars";
@@ -69,6 +74,10 @@ argos deploy ./storybook-static
 argos deploy ./storybook-static --prod
 argos project deployments --project acme/storybook --json
 argos project domain get --project acme/storybook`;
+
+/** Real commands: docs/agents/storybook-mcp. */
+const STORYBOOK_MCP_COMMANDS = `argos deploy ./storybook-static
+claude mcp add --transport http storybook https://design-system-acme.argos-ci.live/mcp`;
 
 export default function Page() {
   return (
@@ -365,6 +374,92 @@ export default function Page() {
               }
               href="/docs/learn/integrations/github-actions-authentication"
               icon={KeyRoundIcon}
+            />
+          </Container>
+          <Container className="h-12 border-x border-b" />
+        </div>
+      </section>
+
+      <section>
+        <div className="border-b px-4">
+          <Container className="border-x bg-linear-to-b from-transparent to-(--neutral-2)">
+            <SectionHeader
+              align="center"
+              className="max-w-2xl container-gutter"
+            >
+              <Chip icon={ComponentIcon}>Storybook MCP</Chip>
+              <SectionHeaderTexts>
+                <SectionTitle>
+                  Your Storybook, readable by coding agents
+                </SectionTitle>
+                <SectionDescription>
+                  A Storybook deployed with its components manifest serves a
+                  Storybook MCP at its URL plus <Code>/mcp</Code>. Coding agents
+                  read your components, their props and their stories, and reuse
+                  your design system instead of inventing props.
+                </SectionDescription>
+              </SectionHeaderTexts>
+            </SectionHeader>
+          </Container>
+        </div>
+        <div className="px-4">
+          <Container className="flex flex-col items-center gap-8 border-x border-b py-12 md:py-18">
+            <Terminal
+              title="Terminal"
+              className="animate-slide-up-fade animate-duration-500 fill-mode-both motion-reduce:animate-fade-in"
+            >
+              <CodeBlock
+                code={STORYBOOK_MCP_COMMANDS}
+                lang="bash"
+                className="text-xs [&_pre]:overflow-x-auto"
+              />
+            </Terminal>
+            <Button variant="outline" asChild>
+              <Link href="/docs/agents/storybook-mcp">
+                Connect your Storybook
+              </Link>
+            </Button>
+          </Container>
+          <Container
+            noGutter
+            className="relative grid grid-cols-1 border-x border-b max-md:divide-y md:grid-cols-3 md:divide-x"
+          >
+            <FeatureGridFeatureSmall
+              title="Components, props and stories"
+              description={
+                <>
+                  Agents call <Code>docs-list</Code>, <Code>docs-show</Code> and{" "}
+                  <Code>docs-show-story</Code>, Storybook&apos;s own MCP tools.
+                  Turn on <Code>features.componentsManifest</Code> and deploy as
+                  usual.
+                </>
+              }
+              href="/docs/agents/storybook-mcp#what-agents-get"
+              icon={ComponentIcon}
+            />
+            <FeatureGridFeatureSmall
+              title="Private Storybooks, one sign-in"
+              description={
+                <>
+                  Behind access protection, the agent signs in with Argos the
+                  first time. The authorization reads every Storybook you can
+                  view, and nothing else.
+                </>
+              }
+              href="/docs/agents/storybook-mcp#private-storybooks"
+              icon={LockKeyholeIcon}
+            />
+            <FeatureGridFeatureSmall
+              title="Always your latest components"
+              description={
+                <>
+                  Connect the production domain or a branch URL. The agent reads
+                  the components of each new deployment, with nothing to set up
+                  again.
+                </>
+              }
+              href="/docs/agents/storybook-mcp#choose-a-url"
+              icon={GitBranchIcon}
             />
           </Container>
           <Container className="h-12 border-x border-b" />

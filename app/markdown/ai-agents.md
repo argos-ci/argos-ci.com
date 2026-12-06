@@ -66,6 +66,19 @@ The first command an agent reaches for on each:
 - Keep your client's approval prompts on for write actions, and prefer
   read-only scopes when the agent only inspects builds.
 
+## Storybook MCP
+
+- A Storybook deployed on Argos with its components manifest serves a
+  Storybook MCP at its URL plus `/mcp`. The agent reads your components, their
+  props and their stories (`docs-list`, `docs-show`, `docs-show-story`) before
+  it writes UI code.
+- Setup: turn on `features.componentsManifest` (Storybook 10.3 or later), run
+  `argos deploy ./storybook-static`, then
+  `claude mcp add --transport http storybook https://design-system-acme.argos-ci.live/mcp`.
+- A private Storybook asks the agent to sign in with Argos. The authorization
+  reads every Storybook the user can view, and nothing else in Argos.
+- Guide: https://argos-ci.com/docs/agents/storybook-mcp
+
 ## CLI and agent skills
 
 - Install the CLI: `npm i --save-dev @argos-ci/cli` (Node.js 22 or later). It

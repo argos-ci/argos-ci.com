@@ -87,6 +87,22 @@ export const DEPLOY_QUESTIONS: FAQQuestion[] = [
       "A preview is the default: it gets its own deployment URL and a branch URL, and it never replaces production. A deployment becomes production when its branch matches the project's production branch pattern (your repository's default branch unless you change it in Settings → Deployments) or when you pass `--prod`. A new production deployment is promoted immediately: the production domain, and your custom domain, start serving it, while earlier production builds stay reachable on their own URLs.",
   },
   {
+    name: "Can coding agents read my deployed Storybook?",
+    answer: (
+      <p>
+        Yes. Turn on <Code>features.componentsManifest</Code> in your Storybook
+        config (Storybook 10.3 or later) and deploy as usual: the deployment
+        serves a Storybook MCP at its URL plus <Code>/mcp</Code>. Add that URL
+        to Claude Code, Grok Build (formerly Cursor), VS Code or Codex, and the
+        agent reads your components, their props and their stories. A private
+        Storybook asks the agent to sign in with Argos. See{" "}
+        <Link href="/docs/agents/storybook-mcp">Storybook MCP</Link>.
+      </p>
+    ),
+    textAnswer:
+      "Yes. Turn on `features.componentsManifest` in your Storybook config (Storybook 10.3 or later) and deploy as usual: the deployment serves a Storybook MCP at its URL plus `/mcp`. Add that URL to Claude Code, Grok Build (formerly Cursor), VS Code or Codex, and the agent reads your components, their props and their stories. A private Storybook asks the agent to sign in with Argos. See https://argos-ci.com/docs/agents/storybook-mcp.",
+  },
+  {
     name: "Can I serve production from my own domain?",
     answer: (
       <p>

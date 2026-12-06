@@ -100,6 +100,32 @@ jobs:
 - On GitHub Actions, OIDC (`id-token: write`) or tokenless authentication
   replaces the secret; tokenless is the fallback on pull requests from forks.
 
+## Storybook MCP
+
+A Storybook deployed with its components manifest serves a Storybook MCP at
+its URL plus `/mcp`, for example
+`https://design-system-acme.argos-ci.live/mcp`. Coding agents read your
+components, their props and their stories, and reuse your design system
+instead of inventing props.
+
+```bash
+argos deploy ./storybook-static
+claude mcp add --transport http storybook https://design-system-acme.argos-ci.live/mcp
+```
+
+- Requirements: Storybook 10.3 or later with `features.componentsManifest`
+  turned on (on by default for React in Storybook 11), deployed with
+  `argos deploy`.
+- Tools: `docs-list`, `docs-show` and `docs-show-story`, Storybook's own MCP
+  tools, served from the manifest of the build.
+- Access follows the deployment's access protection. A private Storybook asks
+  the agent to sign in with Argos the first time; the authorization reads
+  every Storybook the user can view under `argos-ci.live`, and nothing else in
+  Argos. A personal access token works for headless agents.
+- Connect the production domain or a branch URL to keep the agent on your
+  latest components. The Deployments tab shows the MCP URL of each deployment.
+- Guide: https://argos-ci.com/docs/agents/storybook-mcp
+
 ## For AI agents
 
 ```bash

@@ -1,0 +1,36 @@
+---
+title: Storybook MCP
+homeTitle: Give coding agents your Storybook's components
+description: Every Storybook deployed on Argos can serve a Storybook MCP at its URL plus /mcp, so coding agents read your components, props and stories before they write UI code.
+slug: storybook-mcp
+date: 2026-12-09
+image: /assets/changelogs/storybook-mcp/storybook-mcp.jpg
+---
+
+![An agent's terminal connected to three Storybook components, a button, an input field and a card, each shown with its props](/assets/changelogs/storybook-mcp/storybook-mcp.jpg)
+
+Coding agents write UI without knowing your design system, so they invent props or copy patterns you deprecated. Every Storybook deployed on Argos can now serve a **Storybook MCP**: agents read your components, their props and their stories before they write a line.
+
+- **At your Storybook's URL**: add `/mcp` to any URL of the deployment and connect it to Claude Code, Grok Build (formerly Cursor), VS Code or Codex. The production domain or a branch URL keeps the agent on your latest components.
+- **Storybook's own tools**: `docs-list`, `docs-show` and `docs-show-story` come from Storybook's MCP library, served from the components manifest of your build.
+- **Private stays private**: the MCP follows the deployment's access protection. A private Storybook asks the agent to sign in with Argos once, and that authorization reads every Storybook you can view, and nothing else.
+- **One click away**: the **Storybook MCP** button in the Deployments tab shows the URL and the Claude Code command, and the REST API returns it as `storybookMcpUrl`.
+
+Turn on the components manifest in Storybook 10.3 or later (Storybook 11 does it by default for React), deploy as usual, and connect your agent:
+
+```ts
+// .storybook/main.ts
+const config = {
+  // ...
+  features: { componentsManifest: true },
+};
+```
+
+```bash
+argos deploy ./storybook-static
+claude mcp add --transport http storybook https://design-system-acme.argos-ci.live/mcp
+```
+
+It comes with every deployment, on every plan.
+
+Learn more in the [Storybook MCP documentation](https://argos-ci.com/docs/agents/storybook-mcp).
