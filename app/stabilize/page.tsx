@@ -321,7 +321,8 @@ export default function Page() {
                   Fixing a flaky test is half the work. Resolve it once the fix
                   lands and Argos keeps watching the auto-approved builds that
                   contain it. If the test flakes again, Argos marks it as
-                  regressed and emails everyone following it.
+                  regressed, emails everyone following it and sends a{" "}
+                  <Code>test.regressed</Code> event to your webhooks.
                 </SectionDescription>
               </SectionHeaderTexts>
             </SectionHeader>
@@ -629,10 +630,11 @@ export default function Page() {
             description: (
               <>
                 <Code>getTest</Code> and <Code>listTestChanges</Code> return the
-                same data at <Code>https://mcp.argos-ci.com</Code>, and{" "}
-                <Code>resolveTest</Code> marks the fix. Reading needs{" "}
-                <Code>projects:read</Code>; ignoring a change or resolving a
-                test needs <Code>reviews:write</Code>.
+                same data at <Code>https://mcp.argos-ci.com</Code>,{" "}
+                <Code>resolveTest</Code> marks the fix, and the{" "}
+                <Code>test.regressed</Code> event says when it didn&apos;t hold.
+                Reading needs <Code>projects:read</Code>; ignoring a change or
+                resolving a test needs <Code>reviews:write</Code>.
               </>
             ),
             href: "/docs/agents/mcp-server",

@@ -87,6 +87,10 @@ agent, starts from facts.
 - The **Tests dashboard** flags resolved and regressed tests, and
   `argos test list --resolution regressed` lists the fixes that didn't hold.
   Regression emails are a **Tests** notification category you can turn off.
+- **Webhooks**: subscribe a webhook to the `test.regressed` event to post
+  regressions to a chat or open an issue. It carries the test, its resolution,
+  the build that caught it, and the change rates when that is what regressed
+  it. The REST events feed returns the same event, and MCP clients can poll it.
 
 ## Test debugging
 
@@ -158,8 +162,9 @@ argos test comment create <testId> --project acme/app --body "Flaky since the ca
 - **Skills**: `npx skills add https://argos-ci.com` installs the `argos-cli`
   skill, which covers the flakiness commands, flags and token rules.
 - **MCP**: the `getTest` and `listTestChanges` tools of
-  https://mcp.argos-ci.com return the same data, and `resolveTest` and
-  `unresolveTest` mark the fix. Reading needs the `projects:read` scope;
+  https://mcp.argos-ci.com return the same data, `resolveTest` and
+  `unresolveTest` mark the fix, and the server's events extension delivers
+  `test.regressed` when a fix didn't hold. Reading needs the `projects:read` scope;
   ignoring a change or resolving a test needs `reviews:write`; commenting needs
   `comments:write`.
 - **REST API**: `GET /projects/{owner}/{project}/tests/{testId}` and
