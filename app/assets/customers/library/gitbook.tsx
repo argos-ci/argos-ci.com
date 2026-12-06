@@ -15,11 +15,10 @@ export const gitbook = {
   name: "GitBook",
   url: "https://gitbook.com",
   storyUrl: "/customers/gitbook",
-  about:
-    "GitBook is a modern documentation platform designed for teams to collaborate and share knowledge seamlessly.",
+  about: "GitBook is the docs platform for technical teams and AI agents.",
   industry: "Documentation Tools, SaaS",
   size: "10-50",
-  founded: "2015",
+  founded: "2014",
   argosPlan: "Enterprise",
 } satisfies CustomerCompany;
 
@@ -49,6 +48,32 @@ export const gitbookAgentQuote: CustomerQuote = {
       Our agents open pull requests all day. Argos shows us{" "}
       <strong>exactly what each one changed</strong>, so reviewing AI-written
       code went from <strong>stressful to routine</strong>.
+    </>
+  ),
+  author: samyPesse,
+};
+
+export const gitbookPreviewQuote: CustomerQuote = {
+  company: gitbook,
+  text: (
+    <>
+      Every pull request now comes with{" "}
+      <strong>a link to the real thing</strong>. When Argos flags a screenshot,
+      we open the preview it came from and{" "}
+      <strong>see the change in context in seconds</strong>.
+    </>
+  ),
+  author: samyPesse,
+};
+
+export const gitbookGrowthQuote: CustomerQuote = {
+  company: gitbook,
+  text: (
+    <>
+      We run <strong>ten times more visual tests than in 2024</strong>, and
+      reviewing them takes less of our time, not more. Argos clears out the
+      flaky noise, our agents do a first review, and{" "}
+      <strong>our engineers focus on the changes that matter</strong>.
     </>
   ),
   author: samyPesse,

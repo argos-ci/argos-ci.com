@@ -1,43 +1,72 @@
 ---
-title: Protecting Visual Integrity for Millions of GitBook Users
-description: "GitBook uses Argos to catch visual regressions across its docs platform, protecting millions of readers every day."
+title: How GitBook uses Argos for visual testing, agent reviews and previews
+description: "GitBook runs Argos visual regression tests on every pull request, reviews the diffs with its engineers and their AI agents, and previews each change."
 slug: gitbook
 date: 2024-09-12
+updatedAt: 2026-12-06
 author: Greg Bergé
 image: ./main.svg
 customer: gitbook
 ---
 
-## The Challenge
+[GitBook](https://www.gitbook.com) is the docs platform for technical teams and AI agents. Since December 2023, its team has run Argos, the open-source visual regression testing platform, on every pull request to the GitBook app and to the open-source frontend that renders published docs sites. Today GitBook also uses Argos to review changes with its AI agents and to preview each pull request.
 
-GitBook, a leading documentation platform trusted by teams and developers worldwide, serves millions of users daily through its robust editor and published documentation. With the platform being such a critical tool for sharing knowledge and building communities, maintaining the visual integrity of both the editor interface and the published documents is paramount.
+<StatsBlock
+  title="GitBook on Argos, last 90 days"
+  stats={[
+    { value: "~48k", label: "CI builds" },
+    { value: "13M+", label: "screenshots processed" },
+    { value: "2,800+", label: "build reviews" },
+    { value: "3,500+", label: "deployments" },
+  ]}
+/>
 
-As GitBook scaled, they faced the challenge of ensuring that new updates to their app wouldn’t inadvertently introduce visual regressions. Any small misalignment or UI change could disrupt the experience of millions of readers and creators. Given the sheer volume of users relying on GitBook to create and consume content seamlessly, a reliable solution was needed to catch potential issues before they reached production.
+## The challenge
 
-## The Solution
+GitBook ships two surfaces that have to look right. Teams write and organize their docs in the GitBook app, and readers visit the published docs sites. A misaligned block in the editor gets in the way of writers. A broken layout in the frontend shows up on every customer's site at once.
 
-To address this challenge, GitBook implemented **Argos**, an open-source visual testing tool designed to catch visual regressions before they cause disruption. With Argos seamlessly integrated into their CI/CD pipeline, GitBook now has full confidence in their ability to catch any visual changes introduced by updates.
+The number of changes to check keeps growing. GitBook's engineers now work with coding agents, which open pull requests of their own, and each of those pull requests can change what readers see.
+
+## Visual tests on every pull request
+
+GitBook's test suites run in GitHub Actions and upload their screenshots to Argos with the Argos JavaScript SDK. Each suite has its own [build name](https://argos-ci.com/docs/learn/how-to-guides/ci-pipelines/monorepos-setup), so it gets its own baseline and its own status check on the pull request. In the last 90 days, that came to about 48,000 builds and more than 13 million screenshots: roughly ten times the builds and fifteen times the screenshots of the 90 days before we first published this story, in September 2024.
 
 ![Screenshot of GitBook editor in Argos](/assets/customers/gitbook/cover-editor.jpg)
 
-From subtle UI tweaks in the editor to larger layout adjustments in the published documentation, Argos ensures that every change is visually vetted. This has been especially crucial for GitBook’s commitment to delivering an uninterrupted and flawless user experience to both creators and readers.
+The open-source frontend, [GitbookIO/gitbook](https://github.com/GitbookIO/gitbook), shows the setup in public. Its Playwright tests use the [Argos Playwright reporter](https://argos-ci.com/docs/sdks-reference/playwright) and run against the pull request's [preview deployments](https://argos-ci.com/docs/learn/how-to-guides/ci-pipelines/run-on-preview-deployments) on Vercel and on Cloudflare, with one build per host. A second suite renders real customers' docs sites with the new code, so a change that would break one of them shows up as a diff before it ships.
+
+The team also removed the usual sources of noise from its screenshots. The frontend's tests render text without subpixel antialiasing or font hinting and force software GPU rendering, so a screenshot taken on a developer's machine matches one taken in CI. On top of that, Argos [auto-ignores recurring flaky changes](https://argos-ci.com/docs/learn/reliability-and-flakiness/flaky-test-detection#automatically-ignore-recurring-flaky-changes): once the same diff on the same test appears three times in a week of auto-approved builds, it stops asking for review, and a different change to that screenshot still gets flagged.
 
 <CustomerBlockQuote quote={gitbookQuote} />
 
-## The Results
-
-Since adopting Argos, GitBook has streamlined its quality assurance process, allowing their team to focus on innovation rather than manual testing. Visual stability has been significantly improved across both the documentation editor and published content, minimizing the risk of UI bugs reaching production.
-
 ![Visual difference of GitBook UI in Argos](/assets/customers/gitbook/change-detection.jpg)
 
-By catching potential visual regressions early in the development cycle, GitBook has saved countless hours in testing and rework. This proactive approach has translated into faster deployment times and a consistent, reliable product that millions of users trust daily.
+## Reviews by people and their AI agents
 
-With Argos, GitBook has been able to:
+In the last 90 days, 18 people at GitBook made about 2,600 build reviews in Argos. Since October 2026, their coding agents review builds too: Claude Code first, then OpenAI Codex and Google Antigravity, for about 200 reviews so far.
 
-- **Accelerate their release cycles**, confident that visual regressions will be detected before they impact users.
-- **Reduce manual testing efforts**, saving time and improving team efficiency.
-- **Maintain a visually consistent product**, keeping the experience seamless for both creators and consumers.
+An agent reviews a build with the [Argos CLI and the Argos agent skills](https://argos-ci.com/docs/learn/review-workflow/review-builds-with-ai-agents). It reads the pull request and its Argos build, compares the screenshots with what the change was meant to do, then approves the build or requests changes and names the affected screenshots. Each review and comment carries an agent badge in Argos. It is attributed to the engineer who ran the agent and checked against that engineer's permissions on the project. Over the last 90 days, agents wrote more than half of the 343 comments on GitBook's builds.
 
-## The Future
+<CustomerBlockQuote quote={gitbookAgentQuote} />
 
-GitBook plans to continue leveraging Argos as their platform evolves, knowing that any visual inconsistencies will be caught early, allowing them to maintain the high standard their users expect.
+The comparison itself stays deterministic: Argos computes the diffs, and the agents use them as evidence for a decision the team still owns. See how [AI agents work with Argos](/ai-agents).
+
+## Previews on every pull request
+
+GitBook started using [Argos deployments](/deploy) in September 2026. Its newest project deploys its static build to Argos on every pull request, so each pull request gets its own preview URL, and the default branch publishes to production.
+
+On the open-source frontend, Argos [links each build to the Vercel or Cloudflare preview](https://argos-ci.com/docs/learn/deployments/report-external-deployments) its tests ran against. The build page and the pull request comment link to the preview the screenshots came from. Across both projects, that is more than 3,500 deployments in the last 90 days.
+
+<CustomerBlockQuote quote={gitbookPreviewQuote} />
+
+## Results
+
+- **Ten times the builds since 2024.** About 4,500 builds every 90 days when we first published this story, about 48,000 today, across three active projects.
+- **Visual changes caught before readers see them.** Every pull request to the app and the open-source frontend gets a visual check, and frontend changes are also tested against real customers' docs sites.
+- **Fewer interruptions from flakes.** Recurring flaky changes are ignored automatically, so reviews focus on real changes.
+- **Agents in the review loop.** About 200 agent reviews in the last 90 days, each attributed to an engineer.
+- **A preview for every pull request**, hosted on Argos or linked from Vercel and Cloudflare.
+
+<CustomerBlockQuote quote={gitbookGrowthQuote} />
+
+_We first published this story in September 2024 and updated it in December 2026 with GitBook's current setup. Figures cover the 90 days to December 6, 2026._

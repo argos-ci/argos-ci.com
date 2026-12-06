@@ -9,7 +9,13 @@ import {
   finvizGintnerQuote,
   finvizMarosQuote,
 } from "@/app/assets/customers/library/finviz";
-import { gitbook, gitbookQuote } from "@/app/assets/customers/library/gitbook";
+import {
+  gitbook,
+  gitbookAgentQuote,
+  gitbookGrowthQuote,
+  gitbookPreviewQuote,
+  gitbookQuote,
+} from "@/app/assets/customers/library/gitbook";
 import {
   leMonde,
   leMondeMariusQuote,
@@ -157,6 +163,9 @@ export async function getCustomerCaseMdxSource(customerCase: CustomerCase) {
       muiQuote,
       mermaidQuote,
       gitbookQuote,
+      gitbookAgentQuote,
+      gitbookPreviewQuote,
+      gitbookGrowthQuote,
       pivotQuote,
       pivotAlexQuote,
     },
