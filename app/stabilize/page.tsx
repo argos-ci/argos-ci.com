@@ -5,7 +5,9 @@ import {
   BotIcon,
   BracesIcon,
   BugPlayIcon,
+  CircleCheckIcon,
   FlagOffIcon,
+  GitCommitHorizontalIcon,
   FlaskConicalIcon,
   GitBranchIcon,
   ListIcon,
@@ -43,11 +45,13 @@ import { getMetadata } from "@/lib/metadata";
 import { STABILIZE_QUESTIONS } from "./faq";
 import { FailureScreenshotsLarge } from "./features/FailureScreenshotsLarge";
 import { FingerprintStack } from "./features/FingerprintStack";
+import { FixesKeyword } from "./features/FixesKeyword";
 import { FixWithAiCard } from "./features/FixWithAiCard";
 import { FlakyIndicatorScreenshotIllustration } from "./features/FlakyIndicatorScreenshot";
 import { IgnoreFromReviewIllustration } from "./features/IgnoreFromReview";
 import { OneClickReplayIllustration } from "./features/OneClickReplay";
 import { RecurringChanges } from "./features/RecurringChanges";
+import { ResolvedTestActivity } from "./features/ResolvedTestActivity";
 import { TestActivityThread } from "./features/TestActivityThread";
 import { TestPageMetrics } from "./features/TestPageMetrics";
 
@@ -79,7 +83,10 @@ argos test get <testId> --json
 argos test changes <testId> --json
 
 # Silence what cannot be fixed (personal access token)
-argos change ignore <changeId> --project acme/app`;
+argos change ignore <changeId> --project acme/app
+
+# Once the fix merges, hear about it if the test flakes again
+argos test resolve <testId> --commit <sha> --project acme/app`;
 
 export default function Page() {
   return (
@@ -92,9 +99,10 @@ export default function Page() {
           <>
             A flakiness score for every test, computed from your auto-approved
             builds. The history of each recurring change. A one-click ignore
-            that never hides a new regression. And when a test fails, the
-            Playwright trace and the failure screenshots are already in Argos,
-            for you or the agent fixing it.
+            that never hides a new regression. A resolve that tells you when a
+            fix didn&apos;t hold. And when a test fails, the Playwright trace
+            and the failure screenshots are already in Argos, for you or the
+            agent fixing it.
           </>
         }
       />
@@ -292,6 +300,104 @@ export default function Page() {
               }
               href="/docs/learn/review-workflow/pull-request-comments#what-the-comment-shows"
               icon={ToggleLeftIcon}
+            />
+          </Container>
+          <Container className="h-12 border-x border-b" />
+        </div>
+      </section>
+
+      {/* Resolve */}
+      <section id="resolve" className="scroll-mt-24">
+        <div className="border-b px-4">
+          <Container className="border-x bg-linear-to-b from-transparent to-(--neutral-2)">
+            <SectionHeader
+              align="center"
+              className="max-w-2xl container-gutter"
+            >
+              <Chip icon={CircleCheckIcon}>Resolve</Chip>
+              <SectionHeaderTexts>
+                <SectionTitle>Know when a fix didn&apos;t hold</SectionTitle>
+                <SectionDescription>
+                  Fixing a flaky test is half the work. Resolve it once the fix
+                  lands and Argos keeps watching the auto-approved builds that
+                  contain it. If the test flakes again, Argos marks it as
+                  regressed and emails everyone following it.
+                </SectionDescription>
+              </SectionHeaderTexts>
+            </SectionHeader>
+          </Container>
+        </div>
+        <div className="px-4">
+          <FeatureGrid>
+            <FeatureGridFeature
+              title={<>Resolved, then regressed, on the test page</>}
+              description={
+                <>
+                  A <strong>Resolved</strong> badge sits by the test&apos;s
+                  title. When a build containing the fix catches it flaking, it
+                  turns to <strong>Regressed</strong>, and the Activity feed
+                  links to that build, with how often the test changed since the
+                  fix and before.
+                </>
+              }
+              href="/docs/learn/reliability-and-flakiness/resolve-flaky-tests"
+              illustration={<ResolvedTestActivity />}
+            />
+            <FeatureGridFeature
+              title={<>Resolve it from the pull request</>}
+              description={
+                <>
+                  Write <Code>Fixes WEB-XF23D</Code> in the description of the
+                  GitHub pull request that fixes the test. When it merges, Argos
+                  resolves the test in the merge commit, so only builds with the
+                  fix can regress it. An agent fixing the test writes it too.
+                </>
+              }
+              href="/docs/learn/reliability-and-flakiness/resolve-flaky-tests#resolve-a-test-from-a-pull-request"
+              illustration={<FixesKeyword />}
+            />
+          </FeatureGrid>
+          <Container
+            noGutter
+            className="relative grid grid-cols-1 border-x border-b max-md:divide-y md:grid-cols-3 md:divide-x"
+          >
+            <FeatureGridFeatureSmall
+              title="Only builds with the fix count"
+              description={
+                <>
+                  Resolve in the commit carrying the fix, and builds still
+                  running without it can&apos;t raise a false alarm. The build
+                  that brings the fix in doesn&apos;t count either: its baseline
+                  may still show the flake.
+                </>
+              }
+              href="/docs/learn/reliability-and-flakiness/resolve-flaky-tests#how-argos-detects-a-regression"
+              icon={GitCommitHorizontalIcon}
+            />
+            <FeatureGridFeatureSmall
+              title="Flaky again, not just changed"
+              description={
+                <>
+                  A test regresses on a change Argos already saw, or when it
+                  keeps changing as often as in the 30 days before the fix. A
+                  first-seen change, what a UI change looks like once merged,
+                  doesn&apos;t count.
+                </>
+              }
+              href="/docs/learn/reliability-and-flakiness/resolve-flaky-tests#how-argos-detects-a-regression"
+              icon={RepeatIcon}
+            />
+            <FeatureGridFeatureSmall
+              title="The fixes that didn't hold"
+              description={
+                <>
+                  The Tests dashboard flags resolved and regressed tests. From
+                  the CLI, <Code>--resolution regressed</Code> lists the fixes
+                  to look at again, for you or an agent.
+                </>
+              }
+              href="/docs/learn/reliability-and-flakiness/tests-dashboard"
+              icon={ListIcon}
             />
           </Container>
           <Container className="h-12 border-x border-b" />
@@ -497,7 +603,7 @@ export default function Page() {
 
       <AgentSection
         title="Hand the flake to an agent"
-        description="Everything on the test page is readable from a terminal. An agent lists the flakiest tests, reads one test's metrics and its recurring changes with their screenshots, finds the non-determinism in your repository and fixes it. What it cannot fix, it ignores."
+        description="Everything on the test page is readable from a terminal. An agent lists the flakiest tests, reads one test's metrics and its recurring changes with their screenshots, finds the non-determinism in your repository and fixes it. What it cannot fix, it ignores. Once the fix merges, the test is resolved, so Argos flags it if it flakes again."
         code={AGENT_COMMANDS}
         badge="argos-cli"
         docsHref="/docs/learn/reliability-and-flakiness/fix-flaky-tests-with-ai-agents"
@@ -508,8 +614,8 @@ export default function Page() {
             title: "CLI",
             description: (
               <>
-                A project token reads tests and changes; ignoring a change needs
-                a personal access token.{" "}
+                A project token reads tests and changes; ignoring a change or
+                resolving a test needs a personal access token.{" "}
                 <Code>npx skills add https://argos-ci.com</Code> installs the{" "}
                 <Code>argos-cli</Code> skill, which covers the flakiness
                 commands and the token rules.
@@ -523,9 +629,10 @@ export default function Page() {
             description: (
               <>
                 <Code>getTest</Code> and <Code>listTestChanges</Code> return the
-                same data at <Code>https://mcp.argos-ci.com</Code>. Reading
-                needs <Code>projects:read</Code>; ignoring a change needs{" "}
-                <Code>reviews:write</Code>.
+                same data at <Code>https://mcp.argos-ci.com</Code>, and{" "}
+                <Code>resolveTest</Code> marks the fix. Reading needs{" "}
+                <Code>projects:read</Code>; ignoring a change or resolving a
+                test needs <Code>reviews:write</Code>.
               </>
             ),
             href: "/docs/agents/mcp-server",

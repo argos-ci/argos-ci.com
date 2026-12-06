@@ -81,6 +81,33 @@ export const STABILIZE_QUESTIONS: FAQQuestion[] = [
       "Yes, per project. In Project Settings → Flaky detection, turn on Auto-ignore flaky changes and set the minimum number of occurrences. A change counts as flaky once it has appeared that many times in auto-approved builds within the last 7 days; the default is 3. Auto-ignored changes are attributed to the Argos bot, carry an Auto badge on the Ignored page, and can be unignored like any other. The same settings page has a single toggle that turns the whole ignore feature off for a project.",
   },
   {
+    name: "How do I know my fix for a flaky test held?",
+    answer: (
+      <>
+        <p>
+          Resolve the test once the fix lands: from its page, with{" "}
+          <Code>argos test resolve</Code>, or by writing{" "}
+          <Code>Fixes WEB-XF23D</Code> in the description of the pull request
+          that fixes it, which resolves it in the merge commit. Argos then
+          watches the auto-approved builds that contain the fix.
+        </p>
+        <p>
+          If one of them captures a change Argos already saw on the test, or the
+          test keeps changing as often as in the 30 days before the fix, Argos
+          marks it as <strong>regressed</strong> and emails everyone following
+          it. A change seen for the first time doesn&apos;t count: that is what
+          an intentional UI change looks like once merged. See{" "}
+          <Link href="/docs/learn/reliability-and-flakiness/resolve-flaky-tests">
+            Resolve flaky tests
+          </Link>
+          .
+        </p>
+      </>
+    ),
+    textAnswer:
+      "Resolve the test once the fix lands: from its page, with argos test resolve, or by writing Fixes WEB-XF23D in the description of the pull request that fixes it, which resolves it in the merge commit. Argos then watches the auto-approved builds that contain the fix. If one of them captures a change Argos already saw on the test, or the test keeps changing as often as in the 30 days before the fix, Argos marks it as regressed and emails everyone following it. A change seen for the first time doesn't count: that is what an intentional UI change looks like once merged.",
+  },
+  {
     name: "How do I see a Playwright trace in Argos?",
     answer: (
       <>
