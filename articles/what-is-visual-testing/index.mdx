@@ -1,10 +1,10 @@
 ---
-title: "What is visual testing? A comprehensive guide to UI consistency"
-description: "A clear guide to visual testing: what it is, why it matters, and best practices to keep UIs consistent."
+title: "What is visual testing? Definition, examples and tools"
+description: "Visual testing checks that a UI looks right by comparing screenshots with approved baselines. How it works, what it catches, tools and best practices."
 category: guides
 author: greg
 date: 2024-09-14
-updatedAt: 2026-10-05
+updatedAt: 2026-12-06
 image: ./main.jpg
 imageAlt: "Abstract illustration of a lens examining a grid of screenshots with one highlighted difference"
 related:
@@ -13,82 +13,238 @@ related:
   - fix-flaky-visual-tests
 ---
 
-In software development, ensuring a smooth and visually consistent user interface (UI) is crucial. This is where **visual testing** comes into play. Visual testing involves examining the UI of an application to detect visual discrepancies, unexpected changes, or layout issues that may negatively impact the user experience.
+**Visual testing** is a software testing technique that checks how a user interface looks, not only how it behaves. An automated visual test captures a screenshot of a page or component, compares it with an approved baseline image, and flags every difference for a person to review. It catches the bugs functional tests miss: a button covered by a banner, a layout that collapses at one breakpoint, a font that silently fell back. Most teams run it as **visual regression testing** on every pull request, with screenshots taken by the Playwright, Storybook, Vitest or Cypress tests they already have.
 
 <MainImage />
 
-Unlike traditional testing methods that focus primarily on functionality, visual testing checks the appearance of elements on the screen, ensuring they render correctly across various browsers, devices, and screen resolutions.
+This guide covers what visual testing is, how it works, what it catches and what it misses, the main approaches and tools, and how to start. For the hands-on setup (capture levels, baseline management, CI wiring), read the companion [screenshot testing guide](/blog/screenshot-testing-guide).
 
-## Why is Visual Testing Important?
+## A visual testing example
 
-Visual aspects play a vital role in the user experience. When a user interacts with a web or mobile application, any unintended visual changes or inconsistencies can lead to confusion or frustration. Here’s why visual testing is essential:
+Here is a functional test for a cart page, written with Playwright:
 
-1. **Prevent Visual Regressions**: Code changes can unintentionally affect the appearance of an application. For example, a new CSS rule or a change in the DOM structure might break layouts or alter styles. Visual testing ensures these regressions are caught early.
+```ts
+test("checkout button is visible", async ({ page }) => {
+  await page.goto("/cart");
+  await expect(page.getByRole("button", { name: "Checkout" })).toBeVisible();
+});
+```
 
-2. **Cross-Browser Compatibility**: Different browsers and devices render UI elements differently. Visual testing helps ensure that the application looks consistent, whether viewed on Chrome, Firefox, Safari, or mobile devices.
+It keeps passing when a CSS change makes the button's label white on a white background, when a cookie banner covers half of it, or when a long product name pushes it off screen on mobile. The button exists, has a size and isn't hidden, which is all `toBeVisible()` checks. Nothing in the test asserts what the page looks like.
 
-3. **Enhanced User Experience**: A visually coherent and polished UI contributes to a positive user experience. Visual testing helps maintain this consistency, making users feel more comfortable and confident while using the application.
+A visual test asserts exactly that:
 
-4. **Automated Verification**: Visual testing can be automated, allowing developers to detect visual changes efficiently and integrate these checks into continuous integration (CI) pipelines. This automation reduces the need for time-consuming manual checks.
+```ts
+test("cart page", async ({ page }) => {
+  await page.goto("/cart");
+  await expect(page).toHaveScreenshot("cart.png");
+});
+```
 
-## How Visual Testing Works
+The first run writes `cart.png` as the baseline. Every later run takes a new screenshot and fails when it differs from the baseline, whatever caused the difference. One screenshot replaces the dozens of assertions about colors, positions and sizes that nobody would write by hand. Playwright's `toHaveScreenshot` keeps the baseline in your repository; a service like [Argos](/diff) does the same with `argosScreenshot(page, "cart")` and keeps baselines and review in the cloud.
 
-Visual testing tools take snapshots of the application's UI at different stages or states. These snapshots are then compared against a baseline (a known good state) to identify differences. The process generally involves the following steps:
+## Why does visual testing matter?
 
-1. **Capture**: The visual testing tool captures screenshots of the application's UI during different test scenarios. These scenarios could involve various user actions, page loads, or UI states.
+Functional tests check the DOM and the behavior. The rendered pixels, which are what users see, are checked by nobody unless someone opens the page. Three trends make that gap wider every year:
 
-2. **Comparison**: The tool compares the captured screenshots against baseline images. Any differences between the current and baseline images are flagged as potential visual bugs.
+- **CSS is global.** A selector changed in one component, a renamed design token, or an upgraded dependency (a component library, Tailwind, the browser in CI) can change pages nobody touched in the pull request. See [how to prove a refactor didn't change your UI](/blog/verify-refactor-ui-unchanged).
+- **The UI surface multiplies.** Each page exists at several viewports, in light and dark themes, in several languages, and in empty, loading and error states. Clicking through every combination before each release doesn't scale.
+- **More UI code is written by agents.** Coding agents open pull requests that change UI they never saw rendered. A screenshot diff on the pull request is the evidence a reviewer needs ([visual testing for AI coding agents](/blog/visual-testing-ai-coding-agents)).
 
-3. **Review**: Developers review the flagged differences to determine if they are expected changes (e.g., intentional UI updates) or unintended regressions.
+Visual testing turns "does this still look right?" from a manual check into a diff you review on every pull request.
 
-4. **Approval**: If the visual differences are valid changes, the new screenshots can be set as the updated baseline for future comparisons.
+## How does visual testing work?
 
-### Example of Visual Testing Process
+Every visual testing setup, from a shell script to an enterprise platform, follows the same loop:
 
-Suppose you have an e-commerce website with a "Buy Now" button. After a code update, a visual testing tool captures a screenshot of the button and compares it with the baseline. If the button’s size, color, or position has changed unexpectedly, the tool highlights these discrepancies for review.
+1. **Capture.** A test renders the UI (a page, a component, a mobile screen) in a known state and takes a screenshot.
+2. **Compare.** The screenshot is compared with its **baseline**, the last approved version of the same screenshot. Identical images pass.
+3. **Review.** Each difference is shown as a visual diff, usually the changed pixels highlighted over the image. A person, or an AI agent working for one, decides whether it is an intended change or a regression.
+4. **Approve.** Approved screenshots become the new baselines. Rejected ones send the pull request back for a fix.
 
-## Types of Visual Testing
+### What is a baseline?
 
-Visual testing can be broadly categorized into two types:
+A baseline is the reference image a new screenshot is compared against. Tools keep it in one of two places:
 
-1. **Pixel-by-Pixel Comparison**: This method involves comparing the images pixel by pixel. While highly accurate, it can sometimes flag minor, irrelevant changes, such as text rendering differences.
+- **In your Git repository.** Playwright's `toHaveScreenshot`, Vitest's `toMatchScreenshot` and BackstopJS commit baseline images next to your tests. It's free and simple, but a baseline only matches screenshots from the same OS and browser, the repository fills with binary files, and approving a change means committing new images. We weighed the trade-offs in [should you commit screenshot baselines to Git?](/blog/commit-screenshot-baselines-git)
+- **In a service, picked from Git history.** Argos compares a pull request with the latest approved build at or before its merge base with the base branch, so baselines follow branches, rebases and stacked pull requests without anyone updating them by hand. Chromatic and Percy also derive baselines from Git.
 
-2. **AI-Powered Visual Testing**: Advanced tools leverage AI and machine learning to identify meaningful visual changes. They can ignore irrelevant differences, like anti-aliasing or small shifts in positioning, focusing only on significant changes that affect the UI.
+### How are screenshots compared?
 
-## Manual vs. Automated Visual Testing
+Most tools compare pixels: each pixel of the new screenshot against the same pixel of the baseline, with a color tolerance so imperceptible shifts don't count and anti-aliasing (the smoothed edges of text and shapes) left out. The result is a diff mask of the pixels that changed, and a pass or fail against a threshold you can tune. A few tools use a computer-vision model instead, to decide which differences are "meaningful" (more on that below). We benchmarked the common algorithms in [pixelmatch vs odiff vs SSIM](/blog/screenshot-diff-algorithms-benchmark).
 
-### Manual Visual Testing
+## Visual testing vs functional testing
 
-Manual visual testing requires a human to examine the UI and identify any visual issues. Although this approach provides detailed feedback, it's time-consuming, prone to human error, and not scalable.
+|                    | Functional testing                                 | Visual testing                                     |
+| ------------------ | -------------------------------------------------- | -------------------------------------------------- |
+| What it checks     | Behavior: clicks, navigation, data, API responses  | Appearance: layout, colors, fonts, spacing, images |
+| How it asserts     | Assertions you write (`toHaveText`, `toBeVisible`) | A screenshot compared with an approved baseline    |
+| Typical bug caught | A form that doesn't submit                         | A submit button hidden behind the footer           |
+| Result             | Pass or fail                                       | A diff someone reviews: intended or not?           |
+| Upkeep             | Update assertions when behavior changes            | Approve new baselines when the design changes      |
 
-### Automated Visual Testing
+They answer different questions, so you need both. In practice, visual checks live inside the functional tests you already run: the Playwright or Cypress test that clicks through checkout takes screenshots along the way.
 
-Automated visual testing leverages tools to capture and compare screenshots. This approach is much more efficient, enabling rapid feedback and integration into CI/CD pipelines. By automating visual checks, teams can ensure visual consistency without the overhead of manual reviews.
+## Visual testing vs visual regression testing, screenshot testing and snapshot testing
 
-## Common Use Cases for Visual Testing
+The four terms overlap:
 
-1. **UI Component Testing**: Testing individual components, like buttons, forms, or modals, to ensure they render correctly.
-2. **Cross-Browser Testing**: Verifying the UI on different browsers and devices to ensure consistent appearance.
-3. **Responsive Design**: Checking how the application adapts to different screen sizes.
-4. **Dynamic Content**: Ensuring that content changes (e.g., user-generated content) do not break the layout.
+- **Visual testing** is the broad practice of verifying how a UI looks, by hand or with tools.
+- **Visual regression testing** is its most common form: comparing the UI with the last approved version to catch unintended changes. When developers say "visual testing" in a CI context, they almost always mean this.
+- **Screenshot testing** is the technique most visual regression tests use: capture an image, compare it with a baseline image.
+- **Snapshot testing** is broader still: store any output (a DOM tree, JSON, Markdown, an accessibility tree) and diff it against a reference. Jest snapshots are snapshot tests with no pixels involved. Argos [diffs screenshots and text files](/diff) in the same build.
 
-## Popular Visual Testing Tools
+The [screenshot testing guide](/blog/screenshot-testing-guide) goes deeper on where one ends and the next begins.
 
-Several tools are available to facilitate visual testing:
+## Manual vs automated visual testing
 
-- **Applitools**: Uses AI to perform advanced visual comparisons, focusing on meaningful differences.
-- **Percy (by BrowserStack)**: Offers visual testing with support for CI integration, focusing on snapshot comparisons.
-- **Argos**: An open-source visual testing tool that integrates seamlessly with development workflows to catch visual regressions early.
+**Manual visual testing** is a person looking at the UI: clicking through pages before a release, comparing a build with the design file, opening a few browsers. It's the right tool for new designs and exploratory testing, where nobody knows yet what "correct" looks like. It doesn't survive repetition: nobody re-checks 40 pages at three viewports in two themes on every pull request, and people miss small changes they aren't looking for.
 
-## Best Practices for Visual Testing
+**Automated visual testing** has a machine capture and compare on every change, and leaves only the judgment to a person: is this difference intended? It catches a one-pixel shift as reliably as a broken layout, runs in CI, and keeps a record of what changed and who approved it.
 
-1. **Define Clear Baselines**: Establish a solid baseline to ensure that future comparisons are meaningful.
-2. **Integrate into CI/CD**: Automate visual testing as part of the CI/CD pipeline to catch visual issues as early as possible.
-3. **Regularly Review Changes**: Regularly review flagged changes to ensure that intended updates are accurately reflected.
-4. **Stabilize before you compare**: Most false positives come from the capture, not the diff: fonts still loading, animations, carets, dates. Wait for the page to settle and mask what changes on every run, so a deterministic comparison only flags real changes. See [how to fix flaky visual tests](/blog/fix-flaky-visual-tests).
+Most teams combine the two: automate detection on every known screen, keep human eyes for new designs and final polish.
+
+## What does visual testing catch, and what does it miss?
+
+Visual testing catches anything that changes the pixels of a screen you capture:
+
+- Broken layouts: overflowing text, collapsed grids, elements overlapping or stacked under another one.
+- Style regressions from a refactor, a renamed design token or an upgraded dependency.
+- Missing or broken images, icons and fonts (a fallback font shifts every line of text).
+- Responsive bugs that appear at a single viewport.
+- Theme bugs: unreadable text in dark mode, a lost focus ring, a contrast drop ([testing light, dark and high contrast themes](/blog/dark-mode-visual-testing)).
+- Translations that overflow their container.
+- Rendering differences between browsers, if you capture in each browser.
+
+It misses:
+
+- **Behavior.** A screenshot of a button doesn't prove the button works. Keep your functional assertions.
+- **Screens and states you don't capture.** Visual tests only see what your tests render: a modal nobody opens, an error state nobody triggers, the bottom of a page when you take a viewport-sized screenshot.
+- **Accessibility semantics.** A missing label or a wrong role looks identical in pixels. [ARIA snapshots](/blog/aria-snapshots-vs-screenshots) catch those, and an axe-core scan checks the rules neither one covers.
+- **Speed.** A page that renders correctly after eight seconds still produces the right screenshot.
+
+## Types of visual testing
+
+Visual testing approaches differ on three axes: what you capture, where the screenshot is rendered, and how it's compared.
+
+### By scope: components, pages or apps
+
+- **Component visual testing** screenshots isolated components, usually Storybook stories or Vitest browser mode tests. It's deterministic and cheap, and coverage grows with your design system. See [where component screenshots should live](/blog/component-screenshots-storybook-vitest-playwright).
+- **Page and end-to-end visual testing** screenshots full pages inside Playwright or Cypress tests. It catches what components alone miss: page layout, global CSS, two widgets fighting for space.
+- **Cross-browser and responsive visual testing** repeats captures across browsers and viewports.
+- **Mobile app visual testing** takes screenshots with XCUITest, Espresso, Maestro or Appium and uploads them for comparison.
+
+### By capture model: local screenshots or cloud re-rendering
+
+Some tools keep the pixels your test browser drew (Playwright, Vitest, BackstopJS, Argos). Others record a DOM snapshot (HTML, CSS and assets) during your test and render it again in their own cloud browsers (Percy, Chromatic, the Applitools Ultrafast Grid). Re-rendering gives you Safari, Firefox and Edge from one capture; local capture gives you exactly what your test saw, including canvases, iframes and runtime state that a DOM snapshot can drop. Details in [DOM snapshots vs screenshots](/blog/dom-snapshots-vs-screenshots).
+
+### By comparison method: pixels or AI
+
+- **Pixel comparison** is deterministic: the same two images always give the same diff, and you can see every pixel that changed. Tolerance is a setting you control, ideally per screenshot.
+- **AI-powered comparison** (Applitools Visual AI is the best-known example) uses a computer-vision model to ignore the differences it judges irrelevant. It cuts noise on suites that are hard to stabilize, at the cost of results you can't reproduce or inspect.
+- **AI-assisted review** keeps the comparison deterministic and puts an AI agent one level up, reviewing each diff against the intent of the pull request.
+
+We compare the two kinds of AI in [AI visual testing: what the AI actually does](/blog/ai-visual-testing).
+
+## Visual testing tools
+
+Visual testing tools fall into three groups: hosted platforms with a team review workflow, assertions built into test runners, and self-hosted open source projects.
+
+| Tool                                                 | Type                       | Capture                               | Baselines                         | Review UI   |
+| ---------------------------------------------------- | -------------------------- | ------------------------------------- | --------------------------------- | ----------- |
+| [Argos](/diff)                                       | Open source platform       | Local, in your test browser           | Picked from Git history           | Yes         |
+| [Chromatic](/compare/chromatic)                      | Platform                   | Cloud rendering of stories or DOM     | Picked from Git history           | Yes         |
+| [Percy](/compare/percy)                              | Platform (BrowserStack)    | DOM snapshot re-rendered in the cloud | Picked from Git history           | Yes         |
+| [Applitools Eyes](/compare/applitools)               | Enterprise platform        | Cloud or local, compared by Visual AI | Managed in the cloud              | Yes         |
+| [Playwright `toHaveScreenshot`](/compare/playwright) | Built into the test runner | Local                                 | Committed to Git                  | No          |
+| Vitest `toMatchScreenshot`                           | Built into the test runner | Local, in browser mode                | Committed to Git                  | No          |
+| [BackstopJS](/compare/backstopjs)                    | Self-hosted, open source   | Local (Puppeteer or Playwright)       | Committed to Git                  | HTML report |
+| reg-suit                                             | Self-hosted, open source   | Bring your own images                 | Stored in S3 or GCS, keyed to Git | HTML report |
+
+Cypress has no built-in comparison: `cy.screenshot()` saves an image, and the comparison comes from a plugin or a service ([Cypress visual regression testing](/blog/cypress-visual-regression-testing)).
+
+How to choose, in short: a solo developer can start with the assertion built into their test runner. A team that reviews visual changes on every pull request needs a platform with a review UI and baselines outside Git. Storybook-only teams look at Chromatic or Argos, teams that need browsers they don't run in CI look at Percy, and large enterprises with suites they can't stabilize look at Applitools. We rank them with sources in [the best visual regression testing tools](/blog/best-visual-regression-testing-tools) and compare their bills in [visual testing pricing](/blog/visual-testing-pricing).
+
+## How to start visual testing
+
+1. **Pick one capture point.** If you have Storybook, start with your stories: one story, one screenshot. If you have end-to-end tests, add screenshots to the 5 to 10 pages that matter most. Setup guides: [Playwright](/integrations/playwright), [Storybook](/integrations/storybook), [Vitest](/integrations/vitest), [Cypress](/integrations/cypress).
+2. **Start with 10 to 30 screenshots.** A small suite people trust beats 500 screenshots everybody approves without looking.
+3. **Stabilize before you scale.** Wait for fonts and images, disable animations, freeze dates and random data, mask what changes on every run. Most false positives come from the capture, not the comparison: [how to fix flaky visual tests](/blog/fix-flaky-visual-tests) covers each root cause.
+4. **Run it in CI, in one environment.** Fonts and anti-aliasing differ between macOS, Linux and Docker, so baselines and new screenshots must come from the same OS and browser ([why screenshots differ between macOS and Linux](/blog/playwright-screenshots-differ-macos-linux)).
+5. **Make the check required.** A visual change should block the merge until someone approves it, like a code review. Here is [the GitHub setup](/blog/github-actions-visual-approval).
+6. **Grow coverage with the product.** Add states (empty, error, loading), viewports and themes once the suite has proven stable.
+
+With Argos and Playwright, a screenshot is one function call:
+
+```ts
+import { argosScreenshot } from "@argos-ci/playwright";
+import { test } from "@playwright/test";
+
+test("cart page", async ({ page }) => {
+  await page.goto("/cart");
+  await argosScreenshot(page, "cart");
+});
+```
+
+Before capturing, the SDK waits for fonts, images and `aria-busy` loaders and hides carets and scrollbars. The Argos reporter uploads the screenshots at the end of the run, and Argos posts a status on the pull request with the diffs to review. The [quickstart](/docs/quickstart) covers every framework.
+
+## Visual testing with AI coding agents
+
+Coding agents such as Claude Code, Codex and Cursor now open pull requests that change UI, often without seeing the result rendered. An agent with a browser can look, but only at the pages it decides to check. Visual tests in CI add two things:
+
+- **The same evidence on every pull request.** Same screenshots, same viewports, every time, whatever the agent thought to check. The reviewer sees exactly what the change did to the UI.
+- **A loop the agent can read.** Argos exposes builds through a CLI, an MCP server and a REST API with JSON output, so an agent can list the diffs that need review and fix its own regressions before a human looks ([how agents review Argos builds](/blog/review-builds-ai-agents)).
+
+One rule matters: the agent that wrote the change shouldn't approve its own diffs or regenerate baselines to turn a test green. [Stop your AI agent from rewriting screenshot baselines](/blog/stop-ai-agents-updating-baselines) shows how to enforce it.
+
+## Visual testing best practices
+
+1. **Stabilize first, tune tolerance second.** Fonts still loading, animations, carets and dates cause most false positives. Fix them at capture so a strict comparison only flags real changes.
+2. **Capture states, not only pages.** Hover and focus, open menus, empty and error states, very long text. Bugs hide in the states nobody screenshots.
+3. **Keep the comparison strict, loosen it per screenshot.** A global tolerance is how real one-pixel regressions slip through. Give the noisy screenshot (a chart, a map) a looser setting and keep the rest strict ([Playwright's threshold options explained](/blog/playwright-screenshot-threshold)).
+4. **Name screenshots after what they show.** `checkout-empty-cart-mobile` reads well in a review, `test-3` doesn't, and stable names keep baselines matched when tests move.
+5. **Review visual diffs as part of code review.** The author or the reviewer of the pull request owns the approval. A diff nobody looks at catches nothing.
+6. **Watch the multipliers.** Viewports times browsers times themes multiplies screenshot count, CI time and, on most platforms, the bill. Add a dimension when it catches bugs the others don't.
+7. **Move baselines out of Git when a team starts reviewing.** Committed baselines work for one developer. For a team, merge conflicts on PNG files and approve-by-commit become the bottleneck ([why Playwright visual testing doesn't scale](/blog/playwright-visual-testing-limits)).
+
+## FAQ
+
+### What is visual testing in software testing?
+
+Visual testing is a type of software testing that verifies the visual appearance of a user interface: layout, colors, fonts, images and spacing. Automated visual testing captures screenshots and compares them with approved baselines, flagging differences for review. It complements functional testing, which checks behavior.
+
+### What is the difference between visual testing and visual regression testing?
+
+Visual testing is the broad practice of checking how a UI looks, manually or with tools. Visual regression testing is the automated form that compares the current UI with the last approved version to catch unintended changes. In CI, the two terms are used interchangeably.
+
+### What is a baseline in visual testing?
+
+A baseline is the approved reference screenshot a new screenshot is compared against. It is created the first time a screenshot is captured and replaced whenever someone approves a change. Baselines are either committed to Git (Playwright, Vitest, BackstopJS) or stored by a service that picks the right one from Git history (Argos, Chromatic, Percy).
+
+### Can visual testing be fully automated?
+
+Capture and comparison can, and should, run automatically on every pull request. Deciding whether a difference is intended still takes judgment, because a tool can't know whether a new button color was the goal of the change. A person makes that call, or an AI agent whose verdict a person can overrule.
+
+### Does visual testing replace unit or end-to-end tests?
+
+No. Unit and end-to-end tests check that the app works; visual tests check that it looks right. Visual checks are usually added to existing end-to-end or component tests, so they reuse the same setup instead of replacing it.
+
+### Is visual testing free?
+
+It can be. Playwright's `toHaveScreenshot`, Vitest browser mode and BackstopJS are free and open source, with baselines in your repository. Hosted platforms charge for baseline storage and team review: Argos is free for individual developers up to 5,000 screenshots a month, and its Pro plan is $100 a month flat with 35,000 screenshots included. [Visual testing pricing](/blog/visual-testing-pricing) compares the main platforms.
+
+### What are the main challenges of visual testing?
+
+Flaky screenshots (fonts, animations, dynamic data), rendering differences between operating systems, review fatigue when diffs are noisy, and screenshot counts that multiply with viewports and browsers. Each has a known fix: stabilization before capture, one CI environment, per-screenshot sensitivity, and coverage added on purpose.
+
+### Does visual testing use AI?
+
+Some tools do. Applitools uses a computer-vision model to decide which differences matter, and Percy adds AI noise reduction to its pixel comparison. Playwright, Vitest, Chromatic and Argos compare pixels deterministically. Argos puts AI on top instead: agents review the deterministic diffs through its CLI, MCP server and API.
+
+### Can visual testing check accessibility?
+
+Partly. Screenshots catch visible accessibility regressions such as a contrast drop or a missing focus ring, but not roles, labels or states. ARIA snapshots record the accessibility tree and catch those. Use both, plus an automated rule scan like axe-core.
 
 ## Conclusion
 
-Visual testing is an essential part of modern software development. By ensuring that applications look and function as intended across various environments, it safeguards the user experience and maintains brand consistency. Automated visual testing tools make it feasible to integrate visual checks into development workflows, providing quick feedback and preventing costly visual regressions.
-
-Incorporating visual testing into your testing strategy helps create a more reliable and user-friendly product, ultimately leading to higher user satisfaction and trust.
+Visual testing checks the part of your app the other tests skip: what it looks like. Capture a screenshot, compare it with an approved baseline, review the difference, then approve it or fix it. Start with a handful of screenshots on the screens that matter most, stabilize them until every diff means something, make the check required on pull requests, and grow from there. [Argos](/docs/quickstart) is free for individual developers and works with the Playwright, Storybook, Vitest or Cypress tests you already have.
