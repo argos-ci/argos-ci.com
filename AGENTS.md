@@ -155,7 +155,8 @@ Authoring conventions live in skills — follow them, don't improvise:
 
 **Scheduling:** content is published by dating it. Future-dated changelog
 folders (`YYYY-MM-DD__slug/`) and articles are hidden from production builds
-and go live automatically once the date passes (a daily cron redeploys).
+and go live automatically once the date passes (a cron redeploys four times
+a day).
 Preview scheduled content with `SHOW_SCHEDULED_ARTICLES=true corepack pnpm
 build`. Note: `/changelog` 500s in the dev server (known bug) — check
 changelog work against the production build.
