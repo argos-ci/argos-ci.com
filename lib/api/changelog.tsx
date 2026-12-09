@@ -61,7 +61,7 @@ async function getChangelogFromPath(
         return (
           <Zoom>
             <Image
-              className="rounded-md"
+              className="rounded-xl border-[0.5px] shadow-xs"
               src={src as string}
               height={height as number}
               width={width as number}
@@ -169,7 +169,8 @@ export async function getChangelogFeed(input: { limit: number }) {
 }
 
 /**
- * Get the paginated changelogs.
+ * Get the paginated changelogs, with what the listing says about the whole
+ * changelog: how many entries, how many pages, and since when.
  */
 export async function getPaginatedChangelogs(input: { page: number }) {
   const allFiles = await getChangelogFiles();
@@ -183,6 +184,25 @@ export async function getPaginatedChangelogs(input: { page: number }) {
     entries: await getChangelogEntries(files),
     next: hasMore ? input.page + 1 : null,
     previous: hasLess ? input.page - 1 : null,
+    page: input.page,
+    pageCount: getChangelogPagesCount(allFiles.length),
+    total: allFiles.length,
+    /** The date of the first entry, from its folder name. */
+    since: allFiles.at(-1)?.match(/\/(\d{4}-\d{2}-\d{2})__/)?.[1] ?? null,
+  };
+}
+
+export type ChangelogSummary = Awaited<
+  ReturnType<typeof getChangelogSummaries>
+>[number];
+
+/** The published entries just before and after an entry, by URL slug. */
+export async function getAdjacentChangelogs(urlSlug: string) {
+  const summaries = await getChangelogSummaries();
+  const index = summaries.findIndex((entry) => entry.slug === urlSlug);
+  return {
+    newer: index > 0 ? summaries[index - 1] : null,
+    older: index >= 0 ? (summaries[index + 1] ?? null) : null,
   };
 }
 
