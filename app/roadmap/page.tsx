@@ -5,7 +5,12 @@ import NextLink from "next/link";
 import { CallToActionSection } from "@/components/CallToActionSection";
 import { Container } from "@/components/Container";
 import { FullPageGrid } from "@/components/FullPageGrid";
-import { Hero, HeroDescription, HeroHeading } from "@/components/Hero";
+import {
+  Hero,
+  HeroBadge,
+  HeroDescription,
+  HeroHeading,
+} from "@/components/Hero";
 import { getMetadata } from "@/lib/metadata";
 import { getRoadmap } from "@/lib/roadmap";
 import {
@@ -55,13 +60,11 @@ export default async function Page() {
   return (
     <RoadmapProvider>
       <section className="overflow-hidden border-b px-4">
-        <Container className="relative py-16 md:min-h-110 md:py-24">
-          <FullPageGrid height="h-200 md:h-110" />
+        {/* 8 rows of the 60px grid, so the border below sits on a line. */}
+        <Container className="relative flex flex-col justify-center py-16 md:h-120 md:py-0">
+          <FullPageGrid height="h-200 md:h-120" />
           <Hero align="center" className="relative">
-            <div className="flex items-center gap-2 rounded-full border bg-app px-3 py-1.5 text-xs font-medium">
-              <MapIcon aria-hidden className="size-3.5 text-(--primary-11)" />
-              Roadmap
-            </div>
+            <HeroBadge icon={MapIcon}>Roadmap</HeroBadge>
             <HeroHeading>{HERO_TITLE}</HeroHeading>
             <HeroDescription>
               See what we&apos;re building next, browse every update we&apos;ve

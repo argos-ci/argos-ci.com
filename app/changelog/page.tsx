@@ -16,11 +16,5 @@ export const metadata: Metadata = getMetadata({
 
 export default async function Page() {
   const result = await getPaginatedChangelogs({ page: 1 });
-  return (
-    <Changelogs
-      changelogs={result.entries}
-      next={result.next}
-      previous={result.previous}
-    />
-  );
+  return <Changelogs result={result} />;
 }
