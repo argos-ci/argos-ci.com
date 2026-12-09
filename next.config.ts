@@ -12,9 +12,11 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@takumi-rs/core"],
   // The markdown-for-agents route reads MDX sources and curated markdown from
   // disk at request time; make sure they ship with the serverless function.
-  // So does the social image route with its font and logos.
+  // So does the social image route with its font and logos. Keys are
+  // picomatch globs: escape the brackets of a dynamic segment, or they read
+  // as a character class and match nothing.
   outputFileTracingIncludes: {
-    "/md/[[...slug]]": [
+    "/md/\\[\\[\\.\\.\\.slug\\]\\]": [
       "./articles/**/*.mdx",
       "./changelogs/**/*.mdx",
       "./app/markdown/**",
