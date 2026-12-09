@@ -607,6 +607,20 @@ export const WEBMCP_TOOLS: WebMcpTool[] = [
       ),
   },
   {
+    name: "get_roadmap",
+    description:
+      "What the Argos team is planning and building next (with target dates and progress) and every update shipped, as markdown. Use it to answer whether a feature is coming.",
+    inputSchema: NO_ARGS_SCHEMA,
+    annotations: READ_ONLY,
+    execute: async (_input, options) =>
+      text(
+        await fetchText("/roadmap", {
+          accept: "text/markdown",
+          signal: options?.signal,
+        }),
+      ),
+  },
+  {
     name: "get_service_status",
     description:
       "Current operational status of the Argos service (live, from the status page).",

@@ -40,9 +40,8 @@ import {
   getArticles,
 } from "./api/blog";
 import {
-  getChangelogEntries,
   getChangelogEntryBySlug,
-  getChangelogFiles,
+  getChangelogSummaries,
 } from "./api/changelog";
 import {
   ARGOS_HOBBY_SCREENSHOT_COUNT,
@@ -62,6 +61,12 @@ import {
   getArgosProPricing,
   getCompetitorPrice,
 } from "./pricing";
+import { getRoadmap } from "./roadmap";
+import {
+  FEEDBACK_SECTION_ID,
+  ROADMAP_STATUS_LABELS,
+  UPCOMING_STATUSES,
+} from "./roadmap-shared";
 
 /**
  * Markdown representations of the site's pages, served when a request prefers
@@ -400,26 +405,80 @@ async function getBlogIndexMarkdown(category?: string): Promise<string | null> {
   return lines.join("\n");
 }
 
+/**
+ * Changelog entries as a markdown list, newest first: a link and its date,
+ * then the entry's summary.
+ */
+function changelogList(
+  entries: { title: string; description: string; slug: string; date: string }[],
+): string[] {
+  return entries.flatMap((entry) => [
+    // The slug already starts with the date: `YYYY-MM-DD-slug`.
+    `- [${entry.title}](${SITE_URL}/changelog/${entry.slug}) — ${entry.date.split("T")[0]}`,
+    `  ${entry.description}`,
+  ]);
+}
+
 async function getChangelogIndexMarkdown(): Promise<string> {
-  const files = await getChangelogFiles();
-  const entries = await getChangelogEntries(files);
-  const lines = [
+  return [
     docHeader({
       title: "Argos Changelog",
       description:
         "New features and improvements shipped in Argos, most recent first. Every entry is available as markdown: request it with `Accept: text/markdown`.",
       canonical: `${SITE_URL}/changelog`,
     }),
+    ...changelogList(await getChangelogSummaries()),
+    "",
+  ].join("\n");
+}
+
+/**
+ * The roadmap: the upcoming projects from Linear by status, then every
+ * shipped changelog entry, built from the same data as the page.
+ */
+async function getRoadmapMarkdown(): Promise<string> {
+  const roadmap = await getRoadmap();
+  const lines = [
+    docHeader({
+      title: "Argos Roadmap",
+      description:
+        "What the Argos team is planning and building next, and every update shipped. Planned and in-progress projects are synced hourly from the team's Linear workspace; dates are estimates and can move.",
+      canonical: `${SITE_URL}/roadmap`,
+    }),
   ];
-  for (const entry of entries) {
-    const date = entry.date.split("T")[0];
-    lines.push(
-      // The slug already starts with the date: `YYYY-MM-DD-slug`.
-      `- [${entry.title}](${SITE_URL}/changelog/${entry.slug}) — ${date}`,
-      `  ${entry.description}`,
-    );
+  for (const status of UPCOMING_STATUSES) {
+    const items = roadmap.upcoming.filter((item) => item.status === status);
+    if (items.length === 0) {
+      continue;
+    }
+    lines.push(`## ${ROADMAP_STATUS_LABELS[status]}`, "");
+    for (const item of items) {
+      const details = [
+        item.when ? `target: ${item.when.label}` : "not scheduled yet",
+        item.progress ? `${item.progress}% done` : null,
+      ].filter(Boolean);
+      lines.push(
+        `- **${item.title}** (${details.join(", ")}): ${item.description}`,
+      );
+    }
+    lines.push("");
   }
-  lines.push("");
+  lines.push(
+    `## ${ROADMAP_STATUS_LABELS.shipped}`,
+    "",
+    ...changelogList(
+      roadmap.shipped.map((item) => ({
+        ...item,
+        slug: item.id,
+        date: item.when?.date ?? "",
+      })),
+    ),
+    "",
+    "## Share feedback",
+    "",
+    `Request a feature or tell the team which project matters to you with the form at ${SITE_URL}/roadmap#${FEEDBACK_SECTION_ID}, or email contact@argos-ci.com.`,
+    "",
+  );
   return lines.join("\n");
 }
 
@@ -849,6 +908,7 @@ const resolvers: Record<
     }
     return getChangelogMarkdown(rest.join("/"));
   },
+  "/roadmap": (rest) => (rest.length === 0 ? getRoadmapMarkdown() : null),
 };
 
 /**

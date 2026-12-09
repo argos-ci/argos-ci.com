@@ -118,6 +118,7 @@ const SECTIONS: Record<string, OgTheme> = {
   pricing: violet("Pricing", "tag"),
   blog: violet("Blog", "feather"),
   changelog: violet("Changelog", "logs"),
+  roadmap: violet("Roadmap", "map"),
   security: violet("Security", "shieldCheck"),
   about: violet("About", "users"),
   community: violet("Community", "messageCircle"),

@@ -23,12 +23,14 @@ description: Capture screenshots in Vitest browser tests and snapshot any value 
 slug: vitest-sdk # must match the folder slug (after the __)
 date: 2026-07-09 # must match the folder date prefix
 image: /assets/changelogs/vitest-sdk/vitest-sdk.jpg
+icon: zap # lucide.dev name from lib/content-icon-names.ts, shown on /roadmap
 ---
 ```
 
 - `title`: 1–4 words, names the feature ("Deployments", "Vitest SDK", "SAML SSO"). No verbs, no hype.
 - `homeTitle`: a fuller headline stating the benefit, Vercel-style plain and specific ("Deploy Storybook and static builds on every pull request"). Skip it only if `title` already reads well as a headline.
 - `description`: one sentence, concrete and self-contained — it doubles as the meta description and social preview text.
+- `icon`: the feature's icon on the roadmap's shipped cards, a lucide.dev name listed in `lib/content-icon-names.ts` (if none fits, add the name there and its icon in `components/content-icons.ts`). Optional, but set it: without one the card falls back to a generic sparkles icon.
 
 ## Body structure
 

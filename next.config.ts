@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       "./app/markdown/**",
     ],
     "/api/og": ["./app/api/og/assets/**", "./app/assets/brands/*.svg"],
+    // The roadmap revalidates hourly and lists the changelog entries.
+    "/roadmap": ["./changelogs/**/*.mdx"],
   },
   headers: async () => {
     const markdownAlternate = (path: string) =>

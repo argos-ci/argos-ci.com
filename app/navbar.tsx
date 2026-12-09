@@ -10,6 +10,7 @@ import {
   LogsIcon,
   type LucideIcon,
   MailIcon,
+  MapIcon,
   MessageCircleIcon,
   PlugIcon,
   ShieldCheckIcon,
@@ -259,6 +260,14 @@ function SecondaryNavbar() {
                       icon={LogsIcon}
                       title="Changelog"
                       description="Releases and updates"
+                    />
+                  </li>
+                  <li>
+                    <LinkCard
+                      href="/roadmap"
+                      icon={MapIcon}
+                      title="Roadmap"
+                      description="What we're building next"
                     />
                   </li>
                   <li>

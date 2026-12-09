@@ -4,6 +4,7 @@ import * as React from "react";
 import { z } from "zod";
 
 import { Zoom } from "@/components/Zoom";
+import { CONTENT_ICON_NAMES } from "@/lib/content-icon-names";
 
 import { assertAllItems, getDocMdxSource, readMatterData } from "./common";
 import { checkIsPublished, showScheduledContent } from "./schedule";
@@ -26,6 +27,11 @@ const FrontmatterSchema = z.object({
     .optional()
     .transform((d) => d?.toISOString() ?? null),
   image: z.string(),
+  /**
+   * A lucide.dev icon name from `lib/content-icon-names.ts`, shown next to
+   * the entry on the roadmap.
+   */
+  icon: z.enum(CONTENT_ICON_NAMES).optional(),
 });
 
 export type Frontmatter = z.infer<typeof FrontmatterSchema>;
@@ -49,7 +55,6 @@ async function getChangelogFromPath(
   if (!frontmatter) {
     return null;
   }
-  const YYYY_MM_DD = frontmatter.date.split("T")[0];
   const source = await getDocMdxSource(filepath, {
     components: {
       img: ({ src, height, width, alt }) => {
@@ -73,10 +78,11 @@ async function getChangelogFromPath(
     homeTitle: frontmatter.homeTitle,
     title: frontmatter.title,
     description: frontmatter.description,
-    slug: `${YYYY_MM_DD}-${frontmatter.slug}`,
+    slug: getUrlSlug(frontmatter),
     date: frontmatter.date,
     updatedAt: frontmatter.updatedAt,
     image: frontmatter.image,
+    icon: frontmatter.icon,
     source,
   };
 }
@@ -114,29 +120,43 @@ export async function getChangelogEntries(files: string[]) {
 
 const SITE_URL = "https://argos-ci.com";
 
+/** The URL slug of an entry: its date, then its slug (`2026-07-09-vitest-sdk`). */
+function getUrlSlug(frontmatter: Frontmatter): string {
+  return `${frontmatter.date.split("T")[0]}-${frontmatter.slug}`;
+}
+
+/**
+ * Every published entry's frontmatter, newest first, read without compiling
+ * the MDX: what lists of entries need.
+ */
+export async function getChangelogSummaries(input?: { limit?: number }) {
+  const files = (await getChangelogFiles()).slice(0, input?.limit);
+  return files.map((filepath) => {
+    const frontmatter = readMatterData(filepath, FrontmatterSchema);
+    if (!frontmatter) {
+      throw new Error(`Changelog entry not found: ${filepath}`);
+    }
+    return { ...frontmatter, slug: getUrlSlug(frontmatter) };
+  });
+}
+
 /**
  * The latest published changelog entries as a JSON Feed
  * (https://jsonfeed.org/version/1.1), newest first. Read from the frontmatter
  * alone: the feed tells what shipped and links to it, it carries no body.
  */
 export async function getChangelogFeed(input: { limit: number }) {
-  const files = (await getChangelogFiles()).slice(0, input.limit);
-  const items = files.map((filepath) => {
-    const frontmatter = readMatterData(filepath, FrontmatterSchema);
-    if (!frontmatter) {
-      throw new Error(`Changelog entry not found: ${filepath}`);
-    }
-    const url = `${SITE_URL}/changelog/${frontmatter.date.split("T")[0]}-${frontmatter.slug}`;
+  const entries = await getChangelogSummaries({ limit: input.limit });
+  const items = entries.map((entry) => {
+    const url = `${SITE_URL}/changelog/${entry.slug}`;
     return {
       id: url,
       url,
-      title: frontmatter.title,
-      summary: frontmatter.description,
-      image: new URL(frontmatter.image, SITE_URL).href,
-      date_published: frontmatter.date,
-      ...(frontmatter.updatedAt
-        ? { date_modified: frontmatter.updatedAt }
-        : {}),
+      title: entry.title,
+      summary: entry.description,
+      image: new URL(entry.image, SITE_URL).href,
+      date_published: entry.date,
+      ...(entry.updatedAt ? { date_modified: entry.updatedAt } : {}),
     };
   });
   return {
