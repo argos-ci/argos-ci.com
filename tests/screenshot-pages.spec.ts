@@ -11,6 +11,7 @@ const FOOTER_LINKS = {
   pricing: "Pricing",
   "oss-friends": "OSS Friends",
   about: "About",
+  roadmap: "Roadmap",
   security: "Security",
   contact: "Contact",
   privacy: "Privacy",

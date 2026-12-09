@@ -101,6 +101,7 @@ export const AppFooter: React.FC = () => (
             <FooterLink href="/about">About</FooterLink>
             <FooterLink href="/community">Community</FooterLink>
             <FooterLink href="/changelog">Changelog</FooterLink>
+            <FooterLink href="/roadmap">Roadmap</FooterLink>
             <FooterLink href="/blog">Blog</FooterLink>
             <FooterLink href="/security">Security</FooterLink>
             <FooterLink href="/contact">Contact</FooterLink>

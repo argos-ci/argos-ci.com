@@ -48,6 +48,7 @@ export const MARKDOWN_PAGES = [
   { path: "/terms", section: false },
   { path: "/blog", section: true },
   { path: "/changelog", section: true },
+  { path: "/roadmap", section: false },
 ] as const satisfies readonly MarkdownPage[];
 
 /** Path of a page that has a markdown representation. */

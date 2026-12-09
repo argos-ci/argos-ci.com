@@ -115,6 +115,7 @@ ${pillarBullets}
 ${guidesSection}## News
 
 - [Changelog](https://argos-ci.com/changelog): product updates
+- [Roadmap](https://argos-ci.com/roadmap): what the team is planning and building next, plus everything shipped; send feature requests from it
 
 ## Company
 
