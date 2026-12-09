@@ -174,8 +174,9 @@ export function Changelogs(props: {
   return (
     <>
       <section className="overflow-hidden border-b px-4">
-        <Container className="relative py-16 md:min-h-128 md:py-24">
-          <FullPageGrid height="h-200 md:h-128" />
+        {/* 9 rows of the 60px grid, so the border below sits on a line. */}
+        <Container className="relative flex flex-col justify-center py-16 md:h-135 md:py-0">
+          <FullPageGrid height="h-200 md:h-135" />
           <Hero align="center" className="relative">
             <div className="flex items-center gap-2 rounded-full border bg-app px-3 py-1.5 text-xs font-medium">
               <LogsIcon aria-hidden className="size-3.5 text-(--primary-11)" />
@@ -195,7 +196,7 @@ export function Changelogs(props: {
                 </span>
               </p>
             ) : null}
-            <HeroActions className="mt-2 flex-wrap justify-center">
+            <HeroActions className="flex-wrap justify-center">
               <Button size="large" asChild>
                 <NextLink href="/roadmap">
                   <MapIcon />
