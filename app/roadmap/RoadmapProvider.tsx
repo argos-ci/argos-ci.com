@@ -1,7 +1,9 @@
 "use client";
 
+import clsx from "clsx";
 import { createContext, use, useState } from "react";
 
+import { HERO_STAT_CLASS_NAME } from "@/components/Hero";
 import { usePrefersReducedMotion } from "@/components/usePrefersReducedMotion";
 import {
   FEEDBACK_SECTION_ID,
@@ -101,7 +103,10 @@ export function StatusCounter(props: {
     <button
       type="button"
       onClick={() => showUpdates(props.status)}
-      className="inline-flex items-center gap-1.5 rounded-full border-[0.5px] bg-app/80 px-2.5 py-1 text-xs font-medium shadow-xs backdrop-blur-sm transition hover:border-(--neutral-8) hover:bg-app focus-visible:ring-4 focus-visible:ring-(--primary-a7) focus-visible:outline-hidden sm:gap-2 sm:px-3 sm:py-1.5 sm:text-sm"
+      className={clsx(
+        HERO_STAT_CLASS_NAME,
+        "transition hover:border-(--neutral-8) hover:bg-app focus-visible:ring-4 focus-visible:ring-(--primary-a7) focus-visible:outline-hidden",
+      )}
     >
       {props.children}
     </button>

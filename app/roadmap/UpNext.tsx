@@ -5,6 +5,8 @@ import {
   TelescopeIcon,
 } from "lucide-react";
 
+import { DOTTED_CARD_CLASS_NAME, DotPattern } from "@/components/DottedCard";
+import { IconTile } from "@/components/IconTile";
 import type { RoadmapItem } from "@/lib/roadmap";
 import { ROADMAP_STATUS_LABELS } from "@/lib/roadmap-shared";
 
@@ -147,19 +149,17 @@ function RequestCard() {
   return (
     <FeedbackButton
       itemId=""
-      className="group relative flex w-full flex-col items-start justify-end gap-2 overflow-hidden rounded-xl border-[0.5px] border-dashed border-(--neutral-7) p-5 text-left transition hover:border-(--primary-8) hover:bg-(--primary-2) focus-visible:ring-4 focus-visible:ring-(--primary-a7) focus-visible:outline-hidden max-sm:min-h-44"
+      className={clsx(
+        DOTTED_CARD_CLASS_NAME,
+        "flex w-full flex-col items-start justify-end gap-2 p-5 text-left max-sm:min-h-44",
+      )}
     >
-      <span
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(var(--neutral-6)_1px,transparent_1px)] mask-[radial-gradient(circle_at_70%_25%,black,transparent_70%)] bg-size-[12px_12px] transition group-hover:bg-[radial-gradient(var(--primary-7)_1px,transparent_1px)]"
+      <DotPattern className="mask-[radial-gradient(circle_at_70%_25%,black,transparent_70%)]" />
+      <IconTile
+        icon={MessageSquarePlusIcon}
+        size="large"
+        className="transition group-hover:-translate-y-0.5"
       />
-      <span className="relative grid size-10 place-content-center rounded-lg border-[0.5px] bg-app text-(--primary-11) shadow-xs transition group-hover:-translate-y-0.5">
-        <MessageSquarePlusIcon
-          aria-hidden
-          strokeWidth={1.75}
-          className="size-5"
-        />
-      </span>
       <span className="relative mt-2 font-semibold">
         Don&apos;t see what you need?
       </span>

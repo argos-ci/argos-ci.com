@@ -499,6 +499,8 @@
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Inline code in prose: code outside a block. */
+@custom-variant inline-code (& :not(pre) > code);
 
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,

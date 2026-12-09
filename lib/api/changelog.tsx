@@ -93,8 +93,13 @@ async function getChangelogFromPath(
  * (see schedule.ts). The date is read from the folder name (YYYY-MM-DD__slug).
  */
 function checkIsEntryPublished(filepath: string): boolean {
-  const match = filepath.match(/\/(\d{4}-\d{2}-\d{2})__/);
-  return !match || checkIsPublished(match[1]);
+  const date = getEntryDate(filepath);
+  return !date || checkIsPublished(date);
+}
+
+/** The date of an entry, from its folder name (`YYYY-MM-DD__slug`). */
+function getEntryDate(filepath: string): string | null {
+  return filepath.match(/\/(\d{4}-\d{2}-\d{2})__/)?.[1] ?? null;
 }
 
 /**
@@ -131,13 +136,16 @@ function getUrlSlug(frontmatter: Frontmatter): string {
  */
 export async function getChangelogSummaries(input?: { limit?: number }) {
   const files = (await getChangelogFiles()).slice(0, input?.limit);
-  return files.map((filepath) => {
-    const frontmatter = readMatterData(filepath, FrontmatterSchema);
-    if (!frontmatter) {
-      throw new Error(`Changelog entry not found: ${filepath}`);
-    }
-    return { ...frontmatter, slug: getUrlSlug(frontmatter) };
-  });
+  return files.map(readChangelogSummary);
+}
+
+/** An entry's frontmatter, with its URL slug. */
+function readChangelogSummary(filepath: string): Frontmatter {
+  const frontmatter = readMatterData(filepath, FrontmatterSchema);
+  if (!frontmatter) {
+    throw new Error(`Changelog entry not found: ${filepath}`);
+  }
+  return { ...frontmatter, slug: getUrlSlug(frontmatter) };
 }
 
 /**
@@ -178,32 +186,26 @@ export async function getPaginatedChangelogs(input: { page: number }) {
     (input.page - 1) * PAGE_SIZE,
     input.page * PAGE_SIZE,
   );
-  const hasMore = allFiles.length > input.page * PAGE_SIZE;
-  const hasLess = input.page > 1;
+  const oldest = allFiles.at(-1);
   return {
     entries: await getChangelogEntries(files),
-    next: hasMore ? input.page + 1 : null,
-    previous: hasLess ? input.page - 1 : null,
     page: input.page,
     pageCount: getChangelogPagesCount(allFiles.length),
     total: allFiles.length,
-    /** The date of the first entry, from its folder name. */
-    since: allFiles.at(-1)?.match(/\/(\d{4}-\d{2}-\d{2})__/)?.[1] ?? null,
+    since: oldest ? getEntryDate(oldest) : null,
   };
 }
 
-export type ChangelogSummary = Awaited<
-  ReturnType<typeof getChangelogSummaries>
->[number];
-
-/** The published entries just before and after an entry, by URL slug. */
-export async function getAdjacentChangelogs(urlSlug: string) {
-  const summaries = await getChangelogSummaries();
-  const index = summaries.findIndex((entry) => entry.slug === urlSlug);
-  return {
-    newer: index > 0 ? summaries[index - 1] : null,
-    older: index >= 0 ? (summaries[index + 1] ?? null) : null,
-  };
+/**
+ * The published entries just before and after an entry: two frontmatter
+ * reads, whatever the size of the changelog.
+ */
+export async function getAdjacentChangelogs(filepath: string) {
+  const files = await getChangelogFiles();
+  const index = files.indexOf(filepath);
+  const read = (file: string | undefined) =>
+    index >= 0 && file ? readChangelogSummary(file) : null;
+  return { newer: read(files[index - 1]), older: read(files[index + 1]) };
 }
 
 /**

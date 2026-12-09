@@ -70,7 +70,7 @@ export default async function Page(props: Props) {
   if (!changelog) {
     notFound();
   }
-  const { newer, older } = await getAdjacentChangelogs(changelog.slug);
+  const { newer, older } = await getAdjacentChangelogs(changelog.filepath);
   return (
     <ChangelogEntryView changelog={changelog} newer={newer} older={older} />
   );
