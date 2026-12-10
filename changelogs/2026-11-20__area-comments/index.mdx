@@ -30,7 +30,7 @@ Update `@argos-ci/cli` to the latest version to get `--anchor-area`. Learn more 
 
 ## Also new
 
-- **Several project tokens per project**: each token has its own permissions and an expiration (90 days by default), so you [rotate one without downtime](https://argos-ci.com/docs/learn/account-and-access/project-tokens#rotate-a-token-without-downtime). Account admins get an email a week before a token expires, and `argos project token create`, `list` and `revoke` manage them from the CLI.
+- **Several project tokens per project**: each token has its own permissions and an expiration (90 days by default), so you [rotate one without downtime](https://argos-ci.com/docs/learn/account-and-access/project-api-keys#rotate-an-api-key-without-downtime). Account admins get an email a week before a token expires, and `argos project token create`, `list` and `revoke` manage them from the CLI.
 - **Billing role**: a [team member with the Billing role](https://argos-ci.com/docs/learn/account-and-access/team-members-and-roles#billing-role) manages the plan, invoices and spend limit and receives the billing emails, without being an owner.
 - **GitHub deployments**: Argos reports each deployment to GitHub, so the pull request shows **View deployment** and `deployment_status` workflows run once the preview is live. [Turn it off per project](https://argos-ci.com/docs/learn/integrations/github-integration#github-deployments) if you don't need it.
 - **Pending while awaiting review**: a project can [report changes awaiting review as pending](https://argos-ci.com/docs/learn/integrations/github-integration#status-while-awaiting-review) (`running` on GitLab) instead of failed, so visual changes stop reading as a broken build.

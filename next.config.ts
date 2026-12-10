@@ -167,8 +167,21 @@ const nextConfig: NextConfig = {
       },
       {
         source:
-          "/docs/api-reference/reference/:tag(projects|tokens|accounts|members|analytics)",
+          "/docs/api-reference/reference/:tag(projects|accounts|members|analytics)",
         destination: "/docs/api-reference/reference/projects-and-teams/:tag",
+        permanent: true,
+      },
+      // The "Tokens" tag became "API keys".
+      {
+        source: "/docs/api-reference/reference/tokens",
+        destination:
+          "/docs/api-reference/reference/projects-and-teams/api-keys",
+        permanent: true,
+      },
+      {
+        source: "/docs/api-reference/reference/projects-and-teams/tokens",
+        destination:
+          "/docs/api-reference/reference/projects-and-teams/api-keys",
         permanent: true,
       },
       {
