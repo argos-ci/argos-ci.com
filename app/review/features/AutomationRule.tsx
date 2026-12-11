@@ -1,16 +1,24 @@
-import { WorkflowIcon } from "lucide-react";
+import clsx from "clsx";
+import {
+  HourglassIcon,
+  ThumbsDownIcon,
+  ThumbsUpIcon,
+  TimerOffIcon,
+  WorkflowIcon,
+  ZapIcon,
+} from "lucide-react";
 
 import { slack } from "@/app/assets/brands/library";
-import msteams from "@/app/home/integrations/assets/msteams.svg";
 import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
-import { ThemeImage, type ThemeImageProps } from "@/components/ThemeImage";
+import { ThemeImage } from "@/components/ThemeImage";
 import { SmallTitle } from "@/components/Typography";
 
 /**
- * One automation as the docs describe it (when, if, then) with the real
- * labels from the Automations tab: the "Build Completed" event, a build
- * conclusion condition, and the two channel actions most teams pair.
+ * The "Remind reviewers after a day" recipe as the automation canvas draws
+ * it, with the real labels: a Build Completed trigger, a Wait for review
+ * that splits into Approved, Rejected and Timed out, and a Slack post on
+ * Timed out.
  */
 export function AutomationRule() {
   return (
@@ -26,69 +34,95 @@ export function AutomationRule() {
         <div className="flex items-center justify-between gap-2 border-b-[0.5px] px-3 py-2">
           <SmallTitle className="min-w-0">
             <WorkflowIcon className="size-3 shrink-0" />
-            <span className="truncate">Notify the review channel</span>
+            <span className="truncate">Remind reviewers after a day</span>
           </SmallTitle>
           <Chip variant="success" className="shrink-0 text-xxs">
             Active
           </Chip>
         </div>
 
-        <div className="space-y-2.5 p-3 text-xs">
-          <Step label="When">
-            <Chip variant="primary">Build Completed</Chip>
-          </Step>
-          <Step label="If">
-            <Chip>Build conclusion</Chip>
-            <span className="text-low">is</span>
-            <Chip variant="warning">changes detected</Chip>
-          </Step>
-          <Step label="Then">
-            <div className="w-full space-y-2">
-              <ActionRow
-                logo={slack.logo}
-                title="Post in Slack channel"
-                target="#frontend-reviews"
-              />
-              <ActionRow
-                logo={msteams}
-                title="Post in Microsoft Teams channel"
-                target="Design review"
+        <div className="flex flex-col items-center bg-subtle p-3 text-xs">
+          <Node
+            icon={<ZapIcon className="size-3.5 text-(--primary-11)" />}
+            kind="Trigger"
+            title="Build Completed"
+            detail="Build conclusion is Changes detected"
+          />
+          <Connector />
+          <Node
+            icon={<HourglassIcon className="size-3.5" />}
+            kind="Wait"
+            title="Wait for review"
+            detail="At most 1 day"
+          />
+          <Connector />
+          <div className="relative grid w-full grid-cols-[1fr_1fr_2fr]">
+            <div
+              aria-hidden
+              className="absolute top-0 right-1/4 left-[12.5%] h-px bg-(--neutral-7)"
+            />
+            <Outcome icon={ThumbsUpIcon} label="Approved" />
+            <Outcome icon={ThumbsDownIcon} label="Rejected" />
+            <div className="flex min-w-0 flex-col items-center">
+              <Outcome icon={TimerOffIcon} label="Timed out" active />
+              <Connector />
+              <Node
+                icon={
+                  <ThemeImage src={slack.logo} className="size-3.5" alt="" />
+                }
+                kind="Action"
+                title="Post in Slack"
+                detail="#frontend-reviews"
               />
             </div>
-          </Step>
+          </div>
         </div>
       </Card>
     </div>
   );
 }
 
-function Step(props: { label: string; children: React.ReactNode }) {
-  const { label, children } = props;
+function Connector() {
+  return <div aria-hidden className="h-3 w-px shrink-0 bg-(--neutral-7)" />;
+}
+
+function Node(props: {
+  icon: React.ReactNode;
+  kind: string;
+  title: string;
+  detail: string;
+}) {
+  const { icon, kind, title, detail } = props;
   return (
-    <div className="flex items-start gap-3">
-      <span className="w-9 shrink-0 pt-1 text-xxs font-semibold tracking-wide text-low uppercase">
-        {label}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-        {children}
+    <div className="flex w-full max-w-64 min-w-0 items-center gap-2.5 rounded-lg border-[0.5px] bg-app px-2.5 py-2 shadow-xs">
+      <div className="grid size-6 shrink-0 place-items-center rounded border-[0.5px] bg-app">
+        {icon}
+      </div>
+      <div className="min-w-0 flex-1 leading-tight">
+        <div className="text-xxs text-low">{kind}</div>
+        <div className="truncate font-medium">{title}</div>
+        <div className="truncate text-xxs text-low">{detail}</div>
       </div>
     </div>
   );
 }
 
-function ActionRow(props: {
-  logo: ThemeImageProps["src"];
-  title: string;
-  target: string;
+function Outcome(props: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  active?: boolean;
 }) {
-  const { logo, title, target } = props;
+  const { icon: Icon, label, active } = props;
   return (
-    <div className="flex items-center gap-2.5 rounded-lg border-[0.5px] bg-app px-2.5 py-2 shadow-xs">
-      <div className="grid size-6 shrink-0 place-items-center rounded border-[0.5px] bg-app">
-        <ThemeImage src={logo} className="size-3.5" alt="" />
-      </div>
-      <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
-      <Chip className="shrink-0 text-xxs max-sm:hidden">{target}</Chip>
+    <div className="flex min-w-0 flex-col items-center">
+      <Connector />
+      <Chip
+        variant={active ? "primary" : "neutral"}
+        className={clsx("text-xxs", !active && "opacity-70")}
+      >
+        <Icon className="size-3 shrink-0" />
+        <span className="max-sm:sr-only">{label}</span>
+      </Chip>
     </div>
   );
 }

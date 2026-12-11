@@ -1,0 +1,37 @@
+---
+title: Automation workflows
+homeTitle: Automations that wait for a review, follow up and branch
+description: Automations are now workflows on a canvas. Trigger on a build, a review, a test regression or a schedule, then post, email, request a review or call a webhook, with Paths, Delay and Wait for review in between.
+slug: automation-workflows
+date: 2026-12-14
+image: /assets/changelogs/automation-workflows/automation-workflows.jpg
+icon: workflow
+---
+
+![An automation drawn as a flowchart: a trigger, a wait for review splitting into approved, rejected and timed out, and on timed out a message and an email, with a calendar behind it](/assets/changelogs/automation-workflows/automation-workflows.jpg)
+
+An automation used to be one sentence: when a build completes, if it matches, post in a channel. It told the team a build needed review, and nobody followed up when the review never came. **Automations** are now workflows: a trigger and the steps after it, drawn on a canvas, so a rule can wait for a review, chase it and take a different path for each outcome.
+
+- **Triggers**: **Build Completed**, **Build Reviewed** and **Test Regressed**, narrowed by conditions on the build's conclusion, type, mode, name, branch (`release/*`), reviews and screenshot counts, flaky changes included. Match all or any, and negate any of them. Or run on a **Schedule**, every day, weekday or week, with a summary of the project's activity.
+- **Actions**: post in Slack, Microsoft Teams or Discord, call a webhook, request a review, or send an email to project members and to outside addresses once they confirm.
+- **Steps that shape the run**: **Paths** branch on conditions, with **Otherwise** for the rest. **Delay** holds the run from 1 minute to 30 days. **Wait for review** goes on with **Approved**, **Rejected** or **Timed out**.
+- **Check before you save**: start from one of four recipes, such as **Remind reviewers after a day**, and send a test from any Slack, Teams, Discord or email step. Recent runs show on the canvas with the path each one took and why an action failed. Pause, resume or delete any rule.
+
+![The automation editor: a trigger on Build Completed when changes are detected, a Post in Slack step, and Paths that post in Discord for release branches, with the trigger's panel open](/assets/changelogs/automation-workflows/automation-workflows-editor.webp)
+
+Automations run on team projects on the Pro and Enterprise plans, and project administrators manage them in the **Automations** tab.
+
+## Built for agents
+
+Describe the rule and an agent builds it: it lists the channels and people the rule can reach, writes it, sends a test and reads its runs. The new `argos-automation` skill teaches it the rule format, through the MCP tools, the REST API or the new `argos automation` commands:
+
+```bash
+npx skills add https://argos-ci.com
+argos automation targets --project acme/web
+argos automation create --definition-file remind-reviewers.json --project acme/web
+argos automation runs <ruleId> --project acme/web
+```
+
+Update `@argos-ci/cli` to the latest version for `argos automation pause`, `resume`, `delete`, `runs`, `targets` and `test`.
+
+Learn more in the [Automations documentation](https://argos-ci.com/docs/learn/automations): [triggers and conditions](https://argos-ci.com/docs/learn/automations/triggers-and-conditions), [steps](https://argos-ci.com/docs/learn/automations/steps), [scheduled summaries](https://argos-ci.com/docs/learn/automations/scheduled-summaries), [automation emails](https://argos-ci.com/docs/learn/automations/automation-emails), [testing and runs](https://argos-ci.com/docs/learn/automations/testing-and-runs) and [building automations with AI agents](https://argos-ci.com/docs/learn/automations/build-automations-with-ai-agents).

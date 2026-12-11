@@ -85,6 +85,7 @@ export const CONTENT_ICON_NAMES = [
   "wallet",
   "waves",
   "webhook",
+  "workflow",
   "wrench",
   "zap",
 ] as const;

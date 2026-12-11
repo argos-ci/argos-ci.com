@@ -31,9 +31,9 @@ export const AI_AGENTS_QUESTIONS: FAQQuestion[] = [
           a user can call is a tool with the same name, parameters, and
           permissions. An agent can list builds and inspect diffs, approve or
           reject a build, request reviewers, read and post comments, investigate
-          flaky tests and ignore their changes, configure projects and
-          automations, administer a team, upload media, and read analytics and
-          usage.
+          flaky tests and ignore their changes, configure projects, build and
+          test automations, administer a team, upload media, and read analytics
+          and usage.
         </p>
         <p>
           What it may actually do is decided by the OAuth scopes you grant, such
@@ -48,7 +48,7 @@ export const AI_AGENTS_QUESTIONS: FAQQuestion[] = [
       </>
     ),
     textAnswer:
-      'The MCP server generates its tools from the REST API: every operation a user can call is a tool with the same name, parameters, and permissions. An agent can list builds and inspect diffs, approve or reject a build, request reviewers, read and post comments, investigate flaky tests and ignore their changes, configure projects and automations, administer a team, upload media, and read analytics and usage. What it may actually do is decided by the OAuth scopes you grant, such as projects:read, reviews:write, comments:write, or account:admin, and by your client\'s approval prompt on write actions. See <a href="/docs/agents/mcp-server#available-tools">the available tools</a>.',
+      'The MCP server generates its tools from the REST API: every operation a user can call is a tool with the same name, parameters, and permissions. An agent can list builds and inspect diffs, approve or reject a build, request reviewers, read and post comments, investigate flaky tests and ignore their changes, configure projects, build and test automations, administer a team, upload media, and read analytics and usage. What it may actually do is decided by the OAuth scopes you grant, such as projects:read, reviews:write, comments:write, or account:admin, and by your client\'s approval prompt on write actions. See <a href="/docs/agents/mcp-server#available-tools">the available tools</a>.',
   },
   {
     name: "Which token does my agent need?",
