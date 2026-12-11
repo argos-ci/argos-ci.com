@@ -37,7 +37,10 @@ Machine-readable map: https://argos-ci.com/llms.txt
   (`argos review create`), the MCP server or the REST API, with a personal
   access token so every verdict is attributed to a user.
 - The result lands on the pull request as a check you can require and one
-  comment kept current; Automations post to Slack, Microsoft Teams or Discord.
+  comment kept current. Automations follow up: on a build, a review, a
+  regressed test or a schedule, they post to Slack, Microsoft Teams or
+  Discord, send an email, request a review, or wait for a review and remind
+  the reviewers.
 - Review from your phone: on a phone, the build page switches to a review
   screen made for touch (step through the changes, hold to see the baseline,
   accept or reject), and the rest of the app is laid out for phones too.
@@ -76,8 +79,8 @@ Machine-readable map: https://argos-ci.com/llms.txt
   https://mcp.argos-ci.com (OAuth or personal access token) and the REST API
   at https://api.argos-ci.com/v2.
 - `npx skills add https://argos-ci.com` installs the argos-cli,
-  argos-pr-review and argos-upload skills for Claude Code, Codex, Grok Build (formerly Cursor) and
-  other skill-compatible agents.
+  argos-pr-review, argos-upload and argos-automation skills for Claude Code,
+  Codex, Grok Build (formerly Cursor) and other skill-compatible agents.
 - Agents show their work: `argos media upload` puts a screenshot or a
   recording on the pull request
   ([media sharing](https://argos-ci.com/media-sharing)).

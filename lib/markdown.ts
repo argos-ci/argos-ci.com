@@ -503,7 +503,7 @@ For teams. 14-day free trial.
 
 - Includes ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots per month
 - Extra screenshots: $${ARGOS_SCREENSHOT_PRICE} each ($${ARGOS_STORYBOOK_SCREENSHOT_PRICE} for Storybook screenshots)
-- Unlimited team members and projects, team audit log, Slack notifications, priority support
+- Unlimited team members and projects, team audit log, automations (Slack, Microsoft Teams, Discord, email), priority support
 - Media sharing: team-scoped or public share pages, 1-year retention, 500 MB per file
 - Add-ons: GitHub Single Sign-On ($${GITHUB_SSO_PRICE}/month), SAML SSO with SCIM provisioning ($${SAML_SSO_PRICE}/month)
 

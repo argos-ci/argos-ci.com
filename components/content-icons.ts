@@ -79,6 +79,7 @@ import {
   WalletIcon,
   WavesIcon,
   WebhookIcon,
+  WorkflowIcon,
   WrenchIcon,
   ZapIcon,
 } from "lucide-react";
@@ -166,6 +167,7 @@ export const CONTENT_ICONS = {
   wallet: WalletIcon,
   waves: WavesIcon,
   webhook: WebhookIcon,
+  workflow: WorkflowIcon,
   wrench: WrenchIcon,
   zap: ZapIcon,
 } satisfies Record<ContentIconName, LucideIcon>;

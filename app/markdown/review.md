@@ -119,13 +119,25 @@ given from a computer.
   approved automatically so they can serve as baselines without a manual
   review. Turn auto-approval off and every build needs a review, base branch
   included. A build with an active rejection can never be a baseline.
-- Automations: **when** a build event happens (Build Completed, Build
-  Reviewed), **if** conditions match (build conclusion, type, mode, name,
-  branch, combined with AND, each negatable), **then** post in a Slack,
-  Microsoft Teams, or Discord channel. Rules are per project.
+- Automations: workflows on a project, built on a canvas. A trigger starts
+  them: Build Completed, Build Reviewed or Test Regressed, narrowed by
+  conditions (build conclusion, type, mode, name, branch glob, review state,
+  reviewer, screenshot counts including flaky changes, test name; all or any,
+  each negatable), or a Schedule (every day, weekday or week, at a time, in a
+  time zone) that sends a summary of the project's activity. Steps: post in
+  Slack, Microsoft Teams or Discord, call a webhook, request a review, send an
+  email (to members, and to outside addresses once they confirm); **Paths**
+  that branch on conditions, with Otherwise; **Delay** (1 minute to 30 days);
+  **Wait for review**, which goes on with Approved, Rejected or Timed out.
+  Four recipes to start from, a test send on Slack, Teams, Discord and email
+  steps, recent runs drawn on the canvas, pause, resume and delete. Pro and
+  Enterprise plans, managed by project administrators. Agents build rules
+  through the REST API, the MCP tools, `argos automation` CLI commands and
+  the `argos-automation` skill.
 - Webhooks: Argos posts a signed request to your endpoint when a build
-  completes or is reviewed, or when a deployment is created or ready. Set them
-  up in your account settings, for every project or only some.
+  completes or is reviewed, a deployment is created or ready, a test
+  regresses, or a scheduled automation sums up the project's activity. Set
+  them up in your account settings, for every project or only some.
 
 ## Agents show their work
 
@@ -190,7 +202,8 @@ argos comment list <build> --json
 - Media sharing: https://argos-ci.com/media-sharing
 - Pull request comments: https://argos-ci.com/docs/learn/review-workflow/pull-request-comments
 - Summary checks: https://argos-ci.com/docs/learn/review-workflow/summary-checks
-- Automations: https://argos-ci.com/docs/learn/review-workflow/automations
+- Automations: https://argos-ci.com/docs/learn/automations
+- Build automations with AI agents: https://argos-ci.com/docs/learn/automations/build-automations-with-ai-agents
 - Webhooks: https://argos-ci.com/docs/learn/integrations/webhooks
 - GitHub integration: https://argos-ci.com/docs/learn/integrations/github-integration
 - GitLab integration: https://argos-ci.com/docs/learn/integrations/gitlab-integration

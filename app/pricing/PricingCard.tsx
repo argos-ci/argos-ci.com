@@ -205,7 +205,7 @@ export function PricingCards() {
             <Feature icon={ShieldIcon}>Private deployment protection</Feature>
             <Feature icon={GlobeIcon}>Custom domains for deployments</Feature>
             <Feature icon={BellIcon}>
-              Slack & Microsoft Teams notifications
+              Automations: Slack, Teams, Discord & email
             </Feature>
             <Feature icon={HeadsetIcon}>Pro support</Feature>
             <div className="mt-4 text-sm font-medium">Optional</div>

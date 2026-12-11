@@ -445,7 +445,7 @@ export default function Page() {
               <SectionDescription>
                 Argos reports each build as a commit status you can require in
                 branch protection, keeps one comment on the pull request
-                current, and tells the channel that needs to know.
+                current, and tells the people who need to know.
               </SectionDescription>
             </SectionHeaderTexts>
           </SectionHeader>
@@ -473,10 +473,10 @@ export default function Page() {
               {
                 key: "automations",
                 icon: <WorkflowIcon />,
-                title: "Tell the channel that needs to know",
-                text: "When a build completes or is reviewed, if it matches your conditions, then post in Slack, Microsoft Teams, or Discord. Rules are per project, so nobody has to watch Argos.",
+                title: "Tell the people who need to know",
+                text: "Automations react to a build, a review, a regressed test, or a schedule: post in Slack, Microsoft Teams, or Discord, send an email, request a review, or wait a day and remind the reviewers.",
                 main: <AutomationRule />,
-                href: "/docs/learn/review-workflow/automations",
+                href: "/docs/learn/automations",
               },
             ]}
           />

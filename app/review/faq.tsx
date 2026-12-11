@@ -136,22 +136,25 @@ export const REVIEW_QUESTIONS: FAQQuestion[] = [
     answer: (
       <>
         <p>
-          Yes, through <strong>Automations</strong>, a rule on a project:{" "}
-          <em>when</em> a build completes or is reviewed, <em>if</em> it matches
-          your conditions (build conclusion, type, mode, name, or branch),{" "}
-          <em>then</em> post in a Slack, Microsoft Teams, or Discord channel.
-          Rules are per project, and you can send a test notification before
-          saving.
+          Yes, through <strong>Automations</strong>, a workflow on a project. A
+          trigger starts it: a build completes or is reviewed, or a test
+          regresses, when it matches your conditions (build conclusion, type,
+          mode, name, branch, reviews, or screenshot counts), or a schedule
+          every day, weekday, or week. Its steps post in a Slack, Microsoft
+          Teams, or Discord channel, send an email, request a review, or call a
+          webhook, with <strong>Paths</strong> to branch on conditions, a{" "}
+          <strong>Delay</strong>, and <strong>Wait for review</strong> to follow
+          up when nobody reviews in time. Start from a recipe, and send a test
+          before saving.
         </p>
         <p>
           To send events to your own systems, add a <strong>webhook</strong> in
           your account settings. Argos posts a signed request to your endpoint
-          when a build completes or is reviewed, or when a deployment is created
-          or ready. See{" "}
-          <Link href="/docs/learn/review-workflow/automations">
-            Automations
-          </Link>
-          , <Link href="/docs/learn/integrations/webhooks">webhooks</Link>, and
+          when a build completes or is reviewed, a deployment is created or
+          ready, a test regresses, or a scheduled automation sums up the
+          project&apos;s activity. See{" "}
+          <Link href="/docs/learn/automations">Automations</Link>,{" "}
+          <Link href="/docs/learn/integrations/webhooks">webhooks</Link>, and
           the{" "}
           <Link href="/docs/api-reference/reference/integrations/webhooks">
             webhooks API reference
@@ -161,7 +164,7 @@ export const REVIEW_QUESTIONS: FAQQuestion[] = [
       </>
     ),
     textAnswer:
-      'Yes, through Automations, a rule on a project: when a build completes or is reviewed, if it matches your conditions (build conclusion, type, mode, name, or branch), then post in a Slack, Microsoft Teams, or Discord channel. Rules are per project, and you can send a test notification before saving. To send events to your own systems, add a webhook in your account settings. Argos posts a signed request to your endpoint when a build completes or is reviewed, or when a deployment is created or ready. See <a href="/docs/learn/review-workflow/automations">Automations</a>, <a href="/docs/learn/integrations/webhooks">webhooks</a>, and the <a href="/docs/api-reference/reference/integrations/webhooks">webhooks API reference</a>.',
+      'Yes, through Automations, a workflow on a project. A trigger starts it: a build completes or is reviewed, or a test regresses, when it matches your conditions (build conclusion, type, mode, name, branch, reviews, or screenshot counts), or a schedule every day, weekday, or week. Its steps post in a Slack, Microsoft Teams, or Discord channel, send an email, request a review, or call a webhook, with Paths to branch on conditions, a Delay, and Wait for review to follow up when nobody reviews in time. Start from a recipe, and send a test before saving. To send events to your own systems, add a webhook in your account settings. Argos posts a signed request to your endpoint when a build completes or is reviewed, a deployment is created or ready, a test regresses, or a scheduled automation sums up the project\'s activity. See <a href="/docs/learn/automations">Automations</a>, <a href="/docs/learn/integrations/webhooks">webhooks</a>, and the <a href="/docs/api-reference/reference/integrations/webhooks">webhooks API reference</a>.',
   },
   {
     name: "Who can review a build?",
