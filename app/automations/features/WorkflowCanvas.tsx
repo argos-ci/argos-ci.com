@@ -3,25 +3,18 @@ import {
   BanIcon,
   CheckCircle2Icon,
   CirclePauseIcon,
-  HourglassIcon,
-  MailIcon,
-  ThumbsDownIcon,
-  ThumbsUpIcon,
-  TimerOffIcon,
-  UserPlusIcon,
-  WorkflowIcon,
-  ZapIcon,
+  type LucideIcon,
 } from "lucide-react";
 
-import { slack } from "@/app/assets/brands/library";
 import { Card } from "@/components/Card";
-import { Chip } from "@/components/Chip";
-import { ThemeImage } from "@/components/ThemeImage";
-import { SmallTitle } from "@/components/Typography";
 
-import { WorkflowConnector, WorkflowNode } from "./WorkflowNode";
-
-const slackIcon = <ThemeImage src={slack.logo} alt="" />;
+import {
+  ReviewOutcomes,
+  RuleCardHeader,
+  STEP_ICONS,
+  WorkflowConnector,
+  WorkflowNode,
+} from "./WorkflowParts";
 
 /**
  * One rule as the editor's canvas draws it, with a run selected: a build with
@@ -40,19 +33,11 @@ export function WorkflowCanvas() {
         shadow="high"
         className="animate-slide-up-fade overflow-hidden animate-duration-500 fill-mode-both motion-reduce:animate-fade-in"
       >
-        <div className="flex items-center justify-between gap-2 border-b-[0.5px] px-3 py-2">
-          <SmallTitle className="min-w-0">
-            <WorkflowIcon className="size-3 shrink-0" />
-            <span className="truncate">Follow up on visual changes</span>
-          </SmallTitle>
-          <Chip variant="success" className="shrink-0 text-xxs">
-            Active
-          </Chip>
-        </div>
+        <RuleCardHeader title="Follow up on visual changes" status="Active" />
         <div className="flex flex-col items-center bg-subtle bg-[radial-gradient(var(--neutral-6)_1px,transparent_1px)] bg-size-[16px_16px] px-3 py-6 sm:px-8 sm:py-10">
           <WorkflowNode
             visited
-            icon={<ZapIcon className="text-(--primary-11)" />}
+            icon={STEP_ICONS.trigger}
             kind="Trigger"
             title="Build Completed"
             detail="Build conclusion is Changes detected"
@@ -60,7 +45,7 @@ export function WorkflowCanvas() {
           <WorkflowConnector visited />
           <WorkflowNode
             visited
-            icon={slackIcon}
+            icon={STEP_ICONS.slack}
             kind="Action"
             title="Post in Slack"
             detail="#frontend-reviews"
@@ -68,51 +53,44 @@ export function WorkflowCanvas() {
           <WorkflowConnector visited />
           <WorkflowNode
             visited
-            icon={<HourglassIcon />}
+            icon={STEP_ICONS.waitForReview}
             kind="Wait"
             title="Wait for review"
             detail="At most 1 day"
           />
           <WorkflowConnector visited />
-          <div className="relative grid w-full max-w-2xl grid-cols-3">
-            <div
-              aria-hidden
-              className="absolute top-0 left-1/6 h-px w-1/3 bg-(--neutral-7)"
-            />
-            <div
-              aria-hidden
-              className="absolute top-0 left-1/2 h-px w-1/3 bg-(--orange-9)"
-            />
-            <Path icon={ThumbsUpIcon} label="Approved" />
-            <Path icon={ThumbsDownIcon} label="Rejected">
+          <ReviewOutcomes
+            rejected={
               <WorkflowNode
-                icon={<MailIcon />}
+                compact
+                icon={STEP_ICONS.email}
                 kind="Action"
                 title="Send an email"
                 detail="3 members"
-                className={compactNode}
               />
-            </Path>
-            <Path icon={TimerOffIcon} label="Timed out" visited>
-              <WorkflowNode
-                visited
-                icon={<UserPlusIcon />}
-                kind="Action"
-                title="Request a review"
-                detail="Nina"
-                className={compactNode}
-              />
-              <WorkflowConnector visited />
-              <WorkflowNode
-                visited
-                icon={slackIcon}
-                kind="Action"
-                title="Post in Slack"
-                detail="#frontend-reviews"
-                className={compactNode}
-              />
-            </Path>
-          </div>
+            }
+            timedOut={
+              <>
+                <WorkflowNode
+                  compact
+                  visited
+                  icon={STEP_ICONS.requestReview}
+                  kind="Action"
+                  title="Request a review"
+                  detail="Nina"
+                />
+                <WorkflowConnector visited />
+                <WorkflowNode
+                  compact
+                  visited
+                  icon={STEP_ICONS.slack}
+                  kind="Action"
+                  title="Post in Slack"
+                  detail="#frontend-reviews"
+                />
+              </>
+            }
+          />
         </div>
       </Card>
       <RecentRuns />
@@ -120,42 +98,17 @@ export function WorkflowCanvas() {
   );
 }
 
-/** Too narrow for words on a phone: the icon alone, as on a zoomed-out canvas. */
-const compactNode =
-  "max-sm:w-auto max-sm:px-2 max-sm:[&>div:last-child]:hidden";
+type Run = {
+  build: string;
+  status: string;
+  detail: string;
+  icon: LucideIcon;
+  className: string;
+  /** The run the canvas draws. */
+  selected?: boolean;
+};
 
-function Path(props: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  visited?: boolean;
-  children?: React.ReactNode;
-}) {
-  const { icon: Icon, label, visited, children } = props;
-  return (
-    <div className="flex min-w-0 flex-col items-center px-1 sm:px-2">
-      <WorkflowConnector visited={visited} />
-      <Chip
-        className={clsx(
-          "text-xxs whitespace-nowrap",
-          visited
-            ? "border-(--orange-8) bg-(--orange-2) text-(--orange-11)"
-            : "text-low",
-        )}
-      >
-        <Icon className="size-3 shrink-0" />
-        {label}
-      </Chip>
-      {children ? (
-        <>
-          <WorkflowConnector visited={visited} />
-          {children}
-        </>
-      ) : null}
-    </div>
-  );
-}
-
-const RUNS = [
+const RUNS: Run[] = [
   {
     build: "Build #484",
     status: "Waiting",
@@ -178,7 +131,7 @@ const RUNS = [
     icon: BanIcon,
     className: "text-low",
   },
-] as const;
+];
 
 /**
  * The editor's recent runs, the selected one drawn on the canvas. On the
@@ -199,7 +152,7 @@ function RecentRuns() {
             key={run.build}
             className={clsx(
               "flex items-start gap-2 px-3 py-2",
-              "selected" in run && "bg-(--orange-2)",
+              run.selected && "bg-(--orange-2)",
             )}
           >
             <run.icon

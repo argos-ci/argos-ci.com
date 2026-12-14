@@ -4,6 +4,8 @@ import { CheckIcon, ChevronDownIcon, ZapIcon } from "lucide-react";
 import { Card } from "@/components/Card";
 import { SmallTitle } from "@/components/Typography";
 
+import { Glow } from "./WorkflowParts";
+
 /**
  * The trigger's side panel in the editor, in its own words: "Runs" picks
  * events or a schedule, "Events" the build events, and "Only when" the
@@ -12,10 +14,7 @@ import { SmallTitle } from "@/components/Typography";
 export function TriggerPanel() {
   return (
     <div className="relative mx-auto w-full max-w-sm px-3">
-      <div
-        aria-hidden
-        className="absolute top-16 -right-12 -left-12 -z-10 h-28 rounded-full bg-[radial-gradient(circle_at_center,var(--orange-3),transparent_60%)] blur-3xl"
-      />
+      <Glow />
       <Card
         shadow="high"
         className="animate-slide-up-fade overflow-hidden mask-b-from-80% animate-duration-500 fill-mode-both motion-reduce:animate-fade-in"

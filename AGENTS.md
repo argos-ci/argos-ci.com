@@ -119,7 +119,8 @@ Every pillar page follows the same skeleton, built from shared blocks:
 `PillarLinks` → `CallToActionSection`. `/ai-agents` is a lean hub (no
 `TrustedBy`, no `PillarLinks`) that deep-links into each pillar's `#agents`.
 The homepage has one `FeatureSection` per pillar (`app/home/<pillar>/`), which
-imports illustrations from the pillar's `features/` folder.
+imports illustrations from the pillar's `features/` folder, plus one for
+Automations (`app/home/automations/`) right after Review, which it extends.
 
 Old routes (`/visual-testing`, `/deployments`, `/collaborative-reviews`,
 `/flaky-management`, `/test-debugging`, `/playwright`) redirect permanently in

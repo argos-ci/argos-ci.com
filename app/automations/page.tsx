@@ -2,12 +2,10 @@ import {
   BotIcon,
   HistoryIcon,
   LayoutTemplateIcon,
-  MessagesSquareIcon,
   PlugIcon,
   SendIcon,
   SparklesIcon,
   SquareTerminalIcon,
-  WavesIcon,
   WorkflowIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -25,10 +23,12 @@ import {
   FeatureGridFeature,
   FeatureGridFeatureSmall,
 } from "@/components/FeatureGrid";
+import { PILLAR_ICONS } from "@/components/pillar-icons";
 import { PillarHero } from "@/components/PillarHero";
 import { SectionHeader, SectionHeaderTexts } from "@/components/SectionHeader";
 import { SectionDescription, SectionTitle } from "@/components/Typography";
 import { getMetadata } from "@/lib/metadata";
+import { getPillar, type PillarSlug } from "@/lib/pillars";
 
 import { AUTOMATIONS_QUESTIONS } from "./faq";
 import { ActivitySummary } from "./features/ActivitySummary";
@@ -256,19 +256,13 @@ export default function Page() {
           noGutter
           className="relative grid grid-cols-1 border-x border-b max-md:divide-y md:grid-cols-3 md:divide-x"
         >
-          <FeatureGridFeatureSmall
-            title="Review"
+          <PillarLink
+            slug="review"
             description="Automations act on what happens in a review: a verdict, a reviewer, a build nobody looked at."
-            href="/review"
-            icon={MessagesSquareIcon}
-            iconClassName={TEXT_COLORS.pink}
           />
-          <FeatureGridFeatureSmall
-            title="Stabilize"
+          <PillarLink
+            slug="stabilize"
             description="When a test you resolved changes again, Test Regressed tells the people who own it."
-            href="/stabilize"
-            icon={WavesIcon}
-            iconClassName={TEXT_COLORS.amber}
           />
           <FeatureGridFeatureSmall
             title="For AI agents"
@@ -282,5 +276,20 @@ export default function Page() {
       </section>
       <CallToActionSection />
     </>
+  );
+}
+
+/** A pillar this page leads to, named, drawn and colored as everywhere else. */
+function PillarLink(props: { slug: PillarSlug; description: string }) {
+  const { slug, description } = props;
+  const pillar = getPillar(slug);
+  return (
+    <FeatureGridFeatureSmall
+      title={pillar.name}
+      description={description}
+      href={pillar.href}
+      icon={PILLAR_ICONS[slug]}
+      iconClassName={TEXT_COLORS[pillar.color]}
+    />
   );
 }

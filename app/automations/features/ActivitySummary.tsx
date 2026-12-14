@@ -4,6 +4,8 @@ import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
 import { SmallTitle } from "@/components/Typography";
 
+import { Glow } from "./WorkflowParts";
+
 /** The counts a summary lists, in the order and the words Argos sends. */
 const COUNTS = [
   { label: "Builds", value: 48 },
@@ -19,10 +21,7 @@ const COUNTS = [
 export function ActivitySummary() {
   return (
     <div className="relative mx-auto flex w-full max-w-sm flex-col items-center gap-3 px-3">
-      <div
-        aria-hidden
-        className="absolute top-16 -right-12 -left-12 -z-10 h-28 rounded-full bg-[radial-gradient(circle_at_center,var(--orange-3),transparent_60%)] blur-3xl"
-      />
+      <Glow />
       <Chip className="animate-slide-up-fade bg-app text-xs animate-duration-500 fill-mode-both motion-reduce:animate-fade-in">
         <CalendarClockIcon className="size-3.5 shrink-0" />
         Every Monday at 9:00 AM

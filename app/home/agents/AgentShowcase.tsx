@@ -19,8 +19,9 @@ import { getPillar, type PillarSlug } from "@/lib/pillars";
 /**
  * The part of Argos a step exercises, shown as the same coloured indicator the
  * pillar sections above open with. Tagging the rows is what ties this section
- * to the four before it: the reader has just been told what Deploy, Diff,
- * Review and Stabilize are, and here sees an agent working each one.
+ * to the four pillar sections before it: the reader has just been told what
+ * Deploy, Diff, Review and Stabilize are, and here sees an agent working each
+ * one.
  */
 type Tag = { color: FeatureColor; label: string };
 
