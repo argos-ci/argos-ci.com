@@ -17,6 +17,7 @@ import {
 
 import { TrustedBy } from "./common/TrustedBy";
 import { Agents } from "./home/agents/Agents";
+import { Automations } from "./home/automations/Automations";
 import { Cost } from "./home/cost/Cost";
 import { Customers } from "./home/customers/Customers";
 import { Deploy } from "./home/deploy/Deploy";
@@ -42,6 +43,7 @@ export default function Page() {
       <TrustedBy />
       <Diff />
       <Review />
+      <Automations />
       <Stabilize />
       <Deploy />
       <Agents />

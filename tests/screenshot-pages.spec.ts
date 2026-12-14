@@ -8,6 +8,7 @@ const FOOTER_LINKS = {
   stabilize: "Stabilize",
   "ai-agents": "For AI Agents",
   "media-sharing": "Media Sharing",
+  automations: "Automations",
   pricing: "Pricing",
   "oss-friends": "OSS Friends",
   about: "About",

@@ -33,6 +33,7 @@ export const MARKDOWN_PAGES = [
   { path: "/stabilize", section: false },
   { path: "/ai-agents", section: false },
   { path: "/media-sharing", section: false },
+  { path: "/automations", section: false },
   { path: "/pricing", section: false },
   { path: "/security", section: false },
   { path: "/compare/applitools", section: false },

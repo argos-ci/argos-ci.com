@@ -69,6 +69,7 @@ Pages on argos-ci.com are also available as markdown: send \`Accept: text/markdo
 - [Homepage](https://argos-ci.com/): product overview
 ${pillarBullets}
 - [For AI agents](https://argos-ci.com/ai-agents): MCP server, CLI, agent skills, REST API, and how agents use each pillar
+- [Automations](https://argos-ci.com/automations): workflows on a project. On a build, a review, a regressed test or a schedule, post in Slack, Microsoft Teams or Discord, email, request a review, call a webhook, and follow up when nobody reviews in time
 - [Media sharing](https://argos-ci.com/media-sharing): standalone image and video upload with share links, ready-to-paste Markdown, and automatic pull request comments
 - [Pricing](https://argos-ci.com/pricing): Hobby (free) and Pro plans
 

@@ -3,6 +3,7 @@ import {
   blueDark,
   greenDark,
   mauveDark,
+  orangeDark,
   pinkDark,
   plumDark,
   tealDark,
@@ -68,6 +69,7 @@ export const OG_PALETTE: Record<OgColor, Swatch> = {
   teal: swatch(tealDark, "teal"),
   plum: swatch(plumDark, "plum"),
   green: swatch(greenDark, "green"),
+  orange: swatch(orangeDark, "orange"),
   mauve: swatch(mauveDark, "mauve"),
 };
 
@@ -108,6 +110,11 @@ const SECTIONS: Record<string, OgTheme> = {
     eyebrow: "Media Sharing",
     color: "plum",
     visual: { type: "icon", icon: "imageUp" },
+  },
+  automations: {
+    eyebrow: "Automations",
+    color: "orange",
+    visual: { type: "icon", icon: "workflow" },
   },
   integrations: {
     eyebrow: "Integrations",

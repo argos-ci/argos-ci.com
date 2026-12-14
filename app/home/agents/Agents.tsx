@@ -18,7 +18,7 @@ export function Agents() {
                 page and the hub's hero pill: agents are one thread through the
                 four pillars above, not a fifth pillar, and the label says so. */}
             <FeatureIndicator color="violet">For AI agents</FeatureIndicator>
-            {/* The four sections above each sold one pillar to a team; this
+            {/* The sections above each sold a part of Argos to a team; this
                 one says the same flow is open to an agent. A verb-led benefit,
                 like every title above it: "Built for agents" read as a spec,
                 and "agent-ready" arrived as old news once Review had already

@@ -37,10 +37,8 @@ Machine-readable map: https://argos-ci.com/llms.txt
   (`argos review create`), the MCP server or the REST API, with a personal
   access token so every verdict is attributed to a user.
 - The result lands on the pull request as a check you can require and one
-  comment kept current. Automations follow up: on a build, a review, a
-  regressed test or a schedule, they post to Slack, Microsoft Teams or
-  Discord, send an email, request a review, or wait for a review and remind
-  the reviewers.
+  comment kept current, and [automations](https://argos-ci.com/automations)
+  tell the right people and follow up when a review stalls.
 - Review from your phone: on a phone, the build page switches to a review
   screen made for touch (step through the changes, hold to see the baseline,
   accept or reject), and the rest of the app is laid out for phones too.
@@ -71,6 +69,22 @@ Machine-readable map: https://argos-ci.com/llms.txt
   protection. Deployments never expire and don't count toward the screenshot
   quota.
 - Learn more: https://argos-ci.com/deploy
+
+## Automations: keep every review moving
+
+- Workflows on a project, built on a canvas. A trigger starts them (Build
+  Completed, Build Reviewed, Test Regressed, or a schedule every day, weekday
+  or week), narrowed by conditions such as the branch, the review state or the
+  screenshot counts.
+- Steps post in Slack, Microsoft Teams or Discord, send an email, request a
+  review or call a webhook. Paths branch on conditions, Delay holds a run up
+  to 30 days, and Wait for review goes on with Approved, Rejected or Timed
+  out, so a review that sits for a day gets a follow-up.
+- A schedule sends a summary of the project's activity: builds, approvals,
+  rejections and regressed tests.
+- Agents build rules through the MCP server, the REST API, `argos automation`
+  and the argos-automation skill.
+- Learn more: https://argos-ci.com/automations
 
 ## Built for AI agents
 

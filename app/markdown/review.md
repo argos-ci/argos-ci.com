@@ -202,7 +202,8 @@ argos comment list <build> --json
 - Media sharing: https://argos-ci.com/media-sharing
 - Pull request comments: https://argos-ci.com/docs/learn/review-workflow/pull-request-comments
 - Summary checks: https://argos-ci.com/docs/learn/review-workflow/summary-checks
-- Automations: https://argos-ci.com/docs/learn/automations
+- Automations: https://argos-ci.com/automations
+- Automations documentation: https://argos-ci.com/docs/learn/automations
 - Build automations with AI agents: https://argos-ci.com/docs/learn/automations/build-automations-with-ai-agents
 - Webhooks: https://argos-ci.com/docs/learn/integrations/webhooks
 - GitHub integration: https://argos-ci.com/docs/learn/integrations/github-integration

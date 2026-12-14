@@ -476,7 +476,7 @@ export default function Page() {
                 title: "Tell the people who need to know",
                 text: "Automations react to a build, a review, a regressed test, or a schedule: post in Slack, Microsoft Teams, or Discord, send an email, request a review, or wait a day and remind the reviewers.",
                 main: <AutomationRule />,
-                href: "/docs/learn/automations",
+                href: "/automations",
               },
             ]}
           />

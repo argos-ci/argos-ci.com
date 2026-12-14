@@ -6,6 +6,7 @@ import * as matter from "gray-matter";
 import remarkGfm from "remark-gfm";
 
 import { AI_AGENTS_QUESTIONS } from "@/app/ai-agents/faq";
+import { AUTOMATIONS_QUESTIONS } from "@/app/automations/faq";
 import { COMPARISONS } from "@/app/compare/comparisons";
 import {
   ADDITIONAL_FEATURES_AFTER,
@@ -864,6 +865,10 @@ const resolvers: Record<
   "/media-sharing": (rest) =>
     rest.length === 0
       ? getCuratedPageMarkdown("media-sharing.md", MEDIA_SHARING_QUESTIONS)
+      : null,
+  "/automations": (rest) =>
+    rest.length === 0
+      ? getCuratedPageMarkdown("automations.md", AUTOMATIONS_QUESTIONS)
       : null,
   "/pricing": (rest) => (rest.length === 0 ? getPricingMarkdown() : null),
   "/security": (rest) => (rest.length === 0 ? getSecurityMarkdown() : null),

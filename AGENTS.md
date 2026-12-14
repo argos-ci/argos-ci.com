@@ -111,7 +111,7 @@ the registry (slug, href, name, one-liners, color) read by the navbar, the
 footer, the homepage, `PillarLinks` and `llms.txt`; icons are in
 `components/pillar-icons.ts`. Claimed colors: deploy=teal, diff=blue,
 review=pink, stabilize=amber, `/ai-agents`=violet (agents everywhere),
-`/media-sharing`=plum, `/integrations/*`=green.
+`/media-sharing`=plum, `/automations`=orange, `/integrations/*`=green.
 
 Every pillar page follows the same skeleton, built from shared blocks:
 `PillarHero` → `TrustedBy` → feature sections → `AgentSection` (the
