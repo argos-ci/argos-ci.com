@@ -76,6 +76,7 @@ export const AppFooter: React.FC = () => (
                 {pillar.name}
               </FooterLink>
             ))}
+            <FooterLink href="/automations">Automations</FooterLink>
             <FooterLink href="/ai-agents">For AI Agents</FooterLink>
             <FooterLink href="/media-sharing">Media Sharing</FooterLink>
           </FooterSection>

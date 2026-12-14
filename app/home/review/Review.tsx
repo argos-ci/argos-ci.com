@@ -37,7 +37,7 @@ export function Review() {
           key: "pr-check",
           icon: <GitPullRequestIcon />,
           title: "Lands on the pull request",
-          text: "A commit status you can require in branch protection, one PR comment kept current, and a Slack, Teams, or Discord message when it matters.",
+          text: "A commit status you can require in branch protection, one PR comment kept current, and automations that post in Slack, Teams, or Discord, email, or remind reviewers when it matters.",
           main: <GitHubChecks />,
           href: "/review#ship",
         },
