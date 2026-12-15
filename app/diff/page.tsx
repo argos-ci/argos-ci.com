@@ -523,7 +523,7 @@ export default function Page() {
                 awaiting a decision.
               </>
             ),
-            href: "/docs/reference/argos-command-line-interface-cli#project-tokens-and-personal-access-tokens",
+            href: "/docs/reference/argos-command-line-interface-cli#project-api-keys-and-personal-api-keys",
           },
           {
             icon: PlugIcon,

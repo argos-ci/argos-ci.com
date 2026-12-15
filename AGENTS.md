@@ -37,6 +37,7 @@ in the same commit.** The twins:
 | `/compare/*` (`app/compare/*/page.tsx`)                                                       | derived from `app/compare/*/comparison.ts` + `faq.tsx` by `getCompareMarkdown()` in `lib/markdown.ts`, keep hero copy in the data module                             |
 | `/integrations/*` (`app/integrations/**`)                                                     | derived from `app/integrations/data/*.tsx` by `getIntegrationMarkdown()` in `lib/markdown.ts`: setup steps, the comparison table and the FAQ live in the data module |
 | `/security` (`app/security/page.tsx`)                                                         | `getSecurityMarkdown()` in `lib/markdown.ts`: prose hand-written, lists from the page's data modules                                                                 |
+| `/roadmap` (`app/roadmap/**`)                                                                 | `getRoadmapMarkdown()` in `lib/markdown.ts`, from the same data as the page (Linear projects + changelog)                                                            |
 | Site overview for agents                                                                      | `app/llms.txt/route.ts` (curated link map)                                                                                                                           |
 
 Three more lockstep spots:
@@ -65,6 +66,28 @@ consumers must agree; the file's doc comment explains them. Adding a page:
 Verify with `curl -H "Accept: text/markdown" http://localhost:3100/<path>` and
 `curl http://localhost:3100/md/<path>`.
 
+## Roadmap and Linear
+
+`/roadmap` lists what is planned and in progress, read from Linear, then
+every changelog entry as shipped (`lib/roadmap.ts`). A Linear project shows up
+while its status is Planned or In Progress **and** it carries the `Roadmap`
+project label (opt-in, so internal projects never leak). Visitors see its
+name, its short summary (Linear's `description`, not the long overview), its
+target date rounded to a quarter unless set to a month, its progress once
+above 0%, its color and its icon. Linear icons map to the lucide names in
+`lib/content-icon-names.ts` (emoji through `EMOJI_ICONS` in
+`lib/roadmap.ts`), drawn by `components/content-icons.ts`; an unknown one logs
+a warning and falls back to sparkles. Changelog entries name their icon in
+the `icon` frontmatter, from the same list. Adding an icon takes both files.
+
+`lib/linear.ts` holds the API calls, authenticated with `LINEAR_API_KEY` (a
+personal API key with Read and Create issues, set in Vercel). Without it the
+page shows the changelog alone and the feedback form answers that it can't
+send. The page revalidates hourly, Linear's answers are cached ten minutes,
+and a Linear outage leaves the last cached projects in place. The feedback form (`app/roadmap/actions.ts`)
+files an issue in team ARG, in the project it is about, with the `Feedback`
+label when it exists, behind a honeypot field.
+
 ## WebMCP tools for browser agents
 
 `components/WebMcp.tsx` registers the read-only tools defined in
@@ -88,7 +111,7 @@ the registry (slug, href, name, one-liners, color) read by the navbar, the
 footer, the homepage, `PillarLinks` and `llms.txt`; icons are in
 `components/pillar-icons.ts`. Claimed colors: deploy=teal, diff=blue,
 review=pink, stabilize=amber, `/ai-agents`=violet (agents everywhere),
-`/media-sharing`=plum, `/integrations/*`=green.
+`/media-sharing`=plum, `/automations`=orange, `/integrations/*`=green.
 
 Every pillar page follows the same skeleton, built from shared blocks:
 `PillarHero` → `TrustedBy` → feature sections → `AgentSection` (the
@@ -96,7 +119,8 @@ Every pillar page follows the same skeleton, built from shared blocks:
 `PillarLinks` → `CallToActionSection`. `/ai-agents` is a lean hub (no
 `TrustedBy`, no `PillarLinks`) that deep-links into each pillar's `#agents`.
 The homepage has one `FeatureSection` per pillar (`app/home/<pillar>/`), which
-imports illustrations from the pillar's `features/` folder.
+imports illustrations from the pillar's `features/` folder, plus one for
+Automations (`app/home/automations/`) right after Review, which it extends.
 
 Old routes (`/visual-testing`, `/deployments`, `/collaborative-reviews`,
 `/flaky-management`, `/test-debugging`, `/playwright`) redirect permanently in
@@ -155,7 +179,8 @@ Authoring conventions live in skills — follow them, don't improvise:
 
 **Scheduling:** content is published by dating it. Future-dated changelog
 folders (`YYYY-MM-DD__slug/`) and articles are hidden from production builds
-and go live automatically once the date passes (a daily cron redeploys).
+and go live automatically once the date passes (a cron redeploys four times
+a day).
 Preview scheduled content with `SHOW_SCHEDULED_ARTICLES=true corepack pnpm
 build`. Note: `/changelog` 500s in the dev server (known bug) — check
 changelog work against the production build.
@@ -246,7 +271,7 @@ Never invent product capabilities, limits, or prices. Ground truth:
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 

@@ -139,7 +139,7 @@ Use OAuth. The token is limited to the organizations and scopes you approve, and
 | Post comments on screenshots      | add `comments:write`       |
 | Approve, reject or ignore changes | add `reviews:write`        |
 
-A [personal access token](/docs/agents/mcp-server#personal-access-token), sent as `Authorization: Bearer <token>`, works where OAuth can't, but it isn't scope-restricted: the agent can do anything your user can, including approving builds. Project tokens, the ones CI uses to upload screenshots, are rejected by the MCP server because they identify a project, not a person.
+A [personal access token](/docs/agents/mcp-server#personal-api-key), sent as `Authorization: Bearer <token>`, works where OAuth can't, but it isn't scope-restricted: the agent can do anything your user can, including approving builds. Project tokens, the ones CI uses to upload screenshots, are rejected by the MCP server because they identify a project, not a person.
 
 ## What prompt makes the agent sort intended changes, regressions and flakes?
 

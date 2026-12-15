@@ -37,7 +37,8 @@ Machine-readable map: https://argos-ci.com/llms.txt
   (`argos review create`), the MCP server or the REST API, with a personal
   access token so every verdict is attributed to a user.
 - The result lands on the pull request as a check you can require and one
-  comment kept current; Automations post to Slack, Microsoft Teams or Discord.
+  comment kept current, and [automations](https://argos-ci.com/automations)
+  tell the right people and follow up when a review stalls.
 - Review from your phone: on a phone, the build page switches to a review
   screen made for touch (step through the changes, hold to see the baseline,
   accept or reject), and the rest of the app is laid out for phones too.
@@ -69,6 +70,22 @@ Machine-readable map: https://argos-ci.com/llms.txt
   quota.
 - Learn more: https://argos-ci.com/deploy
 
+## Automations: keep every review moving
+
+- Workflows on a project, built on a canvas. A trigger starts them (Build
+  Completed, Build Reviewed, Test Regressed, or a schedule every day, weekday
+  or week), narrowed by conditions such as the branch, the review state or the
+  screenshot counts.
+- Steps post in Slack, Microsoft Teams or Discord, send an email, request a
+  review or call a webhook. Paths branch on conditions, Delay holds a run up
+  to 30 days, and Wait for review goes on with Approved, Rejected or Timed
+  out, so a review that sits for a day gets a follow-up.
+- A schedule sends a summary of the project's activity: builds, approvals,
+  rejections and regressed tests.
+- Agents build rules through the MCP server, the REST API, `argos automation`
+  and the argos-automation skill.
+- Learn more: https://argos-ci.com/automations
+
 ## Built for AI agents
 
 - Every pillar is reachable from the CLI (`@argos-ci/cli`), the
@@ -76,8 +93,8 @@ Machine-readable map: https://argos-ci.com/llms.txt
   https://mcp.argos-ci.com (OAuth or personal access token) and the REST API
   at https://api.argos-ci.com/v2.
 - `npx skills add https://argos-ci.com` installs the argos-cli,
-  argos-pr-review and argos-upload skills for Claude Code, Codex, Grok Build (formerly Cursor) and
-  other skill-compatible agents.
+  argos-pr-review, argos-upload and argos-automation skills for Claude Code,
+  Codex, Grok Build (formerly Cursor) and other skill-compatible agents.
 - Agents show their work: `argos media upload` puts a screenshot or a
   recording on the pull request
   ([media sharing](https://argos-ci.com/media-sharing)).

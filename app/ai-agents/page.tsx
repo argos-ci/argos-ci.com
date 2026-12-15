@@ -244,8 +244,8 @@ export default function Page() {
                 <SectionDescription>
                   The CLI runs wherever the agent has a terminal: your machine,
                   CI, a sandbox. The skills teach it the commands, the flags,
-                  the token rules and a complete pull-request review, so you
-                  don&apos;t write the prompt.
+                  the token rules, a complete pull-request review and how to
+                  build an automation, so you don&apos;t write the prompt.
                 </SectionDescription>
               </SectionHeaderTexts>
             </SectionHeader>
@@ -255,7 +255,7 @@ export default function Page() {
           <Container className="flex flex-col items-center gap-8 border-x border-b py-12 md:py-18">
             <Terminal
               title="Terminal"
-              right={<Badge>3 skills</Badge>}
+              right={<Badge>4 skills</Badge>}
               className="animate-slide-up-fade animate-duration-500 fill-mode-both motion-reduce:animate-fade-in"
             >
               <CodeBlock
@@ -281,7 +281,7 @@ export default function Page() {
           </Container>
           <Container
             noGutter
-            className="relative grid grid-cols-1 border-x border-b max-md:divide-y md:grid-cols-3 md:divide-x"
+            className="relative grid grid-cols-1 border-x border-b max-lg:divide-y lg:grid-cols-4 lg:divide-x"
           >
             <FeatureGridFeatureSmall
               title={<Code>argos-cli</Code>}
@@ -320,6 +320,18 @@ export default function Page() {
               }
               href="/media-sharing"
               icon={ImageUpIcon}
+            />
+            <FeatureGridFeatureSmall
+              title={<Code>argos-automation</Code>}
+              description={
+                <>
+                  How to build an automation from a description of what should
+                  happen: the rule&apos;s trigger, conditions and steps, the
+                  channels and people it can reach, and a test before saving.
+                </>
+              }
+              href="/docs/learn/automations/build-automations-with-ai-agents"
+              icon={WorkflowIcon}
             />
           </Container>
           <Container className="h-12 border-x border-b" />

@@ -82,6 +82,7 @@ export const MAIN_SITEMAP_PAGES: readonly MainSitemapPage[] = [
   pillarPage("stabilize"),
   pillarPage("ai-agents"),
   pillarPage("media-sharing"),
+  pillarPage("automations"),
   {
     path: "/integrations",
     sources: ["app/integrations/page.tsx", "app/integrations/integrations.ts"],
@@ -105,6 +106,17 @@ export const MAIN_SITEMAP_PAGES: readonly MainSitemapPage[] = [
   {
     path: "/changelog",
     sources: ["app/changelog/page.tsx", "app/changelog/changelogs.tsx"],
+    listing: "changelog",
+  },
+  {
+    path: "/roadmap",
+    sources: [
+      "app/roadmap",
+      "components/content-icons.ts",
+      "lib/linear.ts",
+      "lib/roadmap.ts",
+      "lib/roadmap-shared.ts",
+    ],
     listing: "changelog",
   },
   { path: "/about", sources: ["app/about"] },

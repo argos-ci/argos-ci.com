@@ -4,8 +4,8 @@ import * as matter from "gray-matter";
 /**
  * Scheduled content (publish date in the future) is hidden from the production
  * build. It stays visible in dev and on Vercel preview deployments so it can be
- * reviewed before its release. A daily GitHub Actions cron redeploys the site to
- * reveal content whose publish date has elapsed
+ * reviewed before its release. A GitHub Actions cron (four times a day)
+ * redeploys the site to reveal content whose publish date has elapsed
  * (see .github/workflows/publish-scheduled-articles.yml).
  */
 export const showScheduledContent =

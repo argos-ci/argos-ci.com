@@ -46,11 +46,5 @@ export default async function Page(props: Props) {
   if (result.entries.length === 0) {
     notFound();
   }
-  return (
-    <Changelogs
-      changelogs={result.entries}
-      next={result.next}
-      previous={result.previous}
-    />
-  );
+  return <Changelogs result={result} />;
 }

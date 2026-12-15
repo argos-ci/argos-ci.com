@@ -52,7 +52,7 @@ The first command an agent reaches for on each:
   accepted by the MCP server.
 - Scopes: `projects:read` (projects, builds, tests), `reviews:write` (reviews,
   review requests, ignoring changes), `comments:write` (comments, notification
-  subscriptions), `projects:write` (project configuration, automation rules),
+  subscriptions), `projects:write` (project configuration, automations),
   `media:read` and `media:write` (shared media), `account:admin` (team
   administration).
 - Tools are generated from the REST API: every operation a user can call is a
@@ -61,8 +61,8 @@ The first command an agent reaches for on each:
   (https://argos-ci.com/changelog/2026-08-10-management-api). Agents list
   builds and inspect diffs, approve or reject builds, request reviewers, read
   and post comments, investigate flaky tests and ignore their changes,
-  configure projects and automation rules, administer a team, upload media,
-  and read analytics and usage.
+  configure projects, build and test automations, administer a team, upload
+  media, and read analytics and usage.
 - Keep your client's approval prompts on for write actions, and prefer
   read-only scopes when the agent only inspects builds.
 
@@ -95,6 +95,11 @@ The first command an agent reaches for on each:
 - `argos-upload`: when and how to share a screenshot or a screen recording by
   link, how to embed it so a pull request renders it, and how to read back the
   comments a human pinned on it.
+- `argos-automation`: how to build an automation from a description of what
+  should happen: the rule's trigger, conditions and steps (Paths, Delay, Wait
+  for review, Schedule), the channels and people it can reach, and a test
+  before saving. It drives the MCP tools or the `argos automation` commands.
+  https://argos-ci.com/docs/learn/automations/build-automations-with-ai-agents
 - Tokens: uploads, deployments and read-only commands (`build get`,
   `build snapshots`, `test list`, `test get`, `test changes`, `change list`,
   `project get`, `project deployments`, `media list`) work with a project

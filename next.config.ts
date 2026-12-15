@@ -12,14 +12,18 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@takumi-rs/core"],
   // The markdown-for-agents route reads MDX sources and curated markdown from
   // disk at request time; make sure they ship with the serverless function.
-  // So does the social image route with its font and logos.
+  // So does the social image route with its font and logos. Keys are
+  // picomatch globs: escape the brackets of a dynamic segment, or they read
+  // as a character class and match nothing.
   outputFileTracingIncludes: {
-    "/md/[[...slug]]": [
+    "/md/\\[\\[\\.\\.\\.slug\\]\\]": [
       "./articles/**/*.mdx",
       "./changelogs/**/*.mdx",
       "./app/markdown/**",
     ],
     "/api/og": ["./app/api/og/assets/**", "./app/assets/brands/*.svg"],
+    // The roadmap revalidates hourly and lists the changelog entries.
+    "/roadmap": ["./changelogs/**/*.mdx"],
   },
   headers: async () => {
     const markdownAlternate = (path: string) =>
@@ -163,8 +167,21 @@ const nextConfig: NextConfig = {
       },
       {
         source:
-          "/docs/api-reference/reference/:tag(projects|tokens|accounts|members|analytics)",
+          "/docs/api-reference/reference/:tag(projects|accounts|members|analytics)",
         destination: "/docs/api-reference/reference/projects-and-teams/:tag",
+        permanent: true,
+      },
+      // The "Tokens" tag became "API keys".
+      {
+        source: "/docs/api-reference/reference/tokens",
+        destination:
+          "/docs/api-reference/reference/projects-and-teams/api-keys",
+        permanent: true,
+      },
+      {
+        source: "/docs/api-reference/reference/projects-and-teams/tokens",
+        destination:
+          "/docs/api-reference/reference/projects-and-teams/api-keys",
         permanent: true,
       },
       {

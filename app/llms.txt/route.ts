@@ -69,6 +69,7 @@ Pages on argos-ci.com are also available as markdown: send \`Accept: text/markdo
 - [Homepage](https://argos-ci.com/): product overview
 ${pillarBullets}
 - [For AI agents](https://argos-ci.com/ai-agents): MCP server, CLI, agent skills, REST API, and how agents use each pillar
+- [Automations](https://argos-ci.com/automations): workflows on a project. On a build, a review, a regressed test or a schedule, post in Slack, Microsoft Teams or Discord, email, request a review, call a webhook, and follow up when nobody reviews in time
 - [Media sharing](https://argos-ci.com/media-sharing): standalone image and video upload with share links, ready-to-paste Markdown, and automatic pull request comments
 - [Pricing](https://argos-ci.com/pricing): Hobby (free) and Pro plans
 
@@ -94,7 +95,7 @@ ${pillarBullets}
 - [Argos for AI agents](https://argos-ci.com/ai-agents): the entry point for agents, with the commands for each pillar
 - [MCP server](https://argos-ci.com/docs/agents/mcp-server): official remote MCP server at https://mcp.argos-ci.com (Streamable HTTP, OAuth or personal access token)
 - [Storybook MCP](https://argos-ci.com/docs/agents/storybook-mcp): a Storybook deployed on Argos serves its components, props and stories to coding agents at its URL plus \`/mcp\`
-- [Agent skills](https://argos-ci.com/docs/agents/agent-skills): \`npx skills add https://argos-ci.com\` installs the argos-cli, argos-pr-review and argos-upload skills
+- [Agent skills](https://argos-ci.com/docs/agents/agent-skills): \`npx skills add https://argos-ci.com\` installs the argos-cli, argos-pr-review, argos-upload and argos-automation skills
 - [Media sharing](https://argos-ci.com/media-sharing): upload screenshots and recordings from the CLI/SDK/API/MCP, get a share link + Markdown, and let Argos post them on the pull request
 - [MCP server card](https://argos-ci.com/.well-known/mcp/server-card.json): machine-readable server description
 - [API catalog](https://argos-ci.com/.well-known/api-catalog): RFC 9727 linkset of Argos APIs
@@ -115,6 +116,7 @@ ${pillarBullets}
 ${guidesSection}## News
 
 - [Changelog](https://argos-ci.com/changelog): product updates
+- [Roadmap](https://argos-ci.com/roadmap): what the team is planning and building next, plus everything shipped; send feature requests from it
 
 ## Company
 

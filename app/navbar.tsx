@@ -10,11 +10,13 @@ import {
   LogsIcon,
   type LucideIcon,
   MailIcon,
+  MapIcon,
   MessageCircleIcon,
   PlugIcon,
   ShieldCheckIcon,
   SparklesIcon,
   UsersIcon,
+  WorkflowIcon,
 } from "lucide-react";
 import NextLink from "next/link";
 import * as React from "react";
@@ -98,7 +100,8 @@ function SecondaryNavbar() {
                 <SectionTitle>Platform</SectionTitle>
                 <SectionList>
                   {/* The four pillars, in the order visitors come for them
-                      (see lib/pillars.ts). */}
+                      (see lib/pillars.ts), then Automations, which follows a
+                      pull request across them. */}
                   {PILLARS.map((pillar) => (
                     <li key={pillar.slug}>
                       <LinkCard
@@ -110,6 +113,15 @@ function SecondaryNavbar() {
                       />
                     </li>
                   ))}
+                  <li>
+                    <LinkCard
+                      href="/automations"
+                      icon={WorkflowIcon}
+                      color="orange"
+                      title="Automations"
+                      description="Workflows that keep reviews moving"
+                    />
+                  </li>
                 </SectionList>
               </Section>
               <Section>
@@ -263,6 +275,14 @@ function SecondaryNavbar() {
                   </li>
                   <li>
                     <LinkCard
+                      href="/roadmap"
+                      icon={MapIcon}
+                      title="Roadmap"
+                      description="What we're building next"
+                    />
+                  </li>
+                  <li>
+                    <LinkCard
                       href="/blog"
                       icon={FeatherIcon}
                       title="Blog"
@@ -387,6 +407,8 @@ function LinkCard(props: {
                 pink: "group-hover:border-(--pink-10) group-hover:bg-(--pink-10)",
                 green:
                   "group-hover:border-(--green-10) group-hover:bg-(--green-10)",
+                orange:
+                  "group-hover:border-(--orange-10) group-hover:bg-(--orange-10)",
               }[color]
             : "src" in Icon
               ? "group-hover:bg-(--neutral-2)"

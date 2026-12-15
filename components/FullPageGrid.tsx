@@ -32,6 +32,7 @@ export function FullPageGrid(props: {
               plum: "bg-linear-to-t from-(--plum-3)/20",
               pink: "bg-linear-to-t from-(--pink-3)/20",
               green: "bg-linear-to-t from-(--green-3)/20",
+              orange: "bg-linear-to-t from-(--orange-3)/20",
             }[props.tint],
           )}
         />

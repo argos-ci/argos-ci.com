@@ -76,6 +76,7 @@ export const AppFooter: React.FC = () => (
                 {pillar.name}
               </FooterLink>
             ))}
+            <FooterLink href="/automations">Automations</FooterLink>
             <FooterLink href="/ai-agents">For AI Agents</FooterLink>
             <FooterLink href="/media-sharing">Media Sharing</FooterLink>
           </FooterSection>
@@ -101,6 +102,7 @@ export const AppFooter: React.FC = () => (
             <FooterLink href="/about">About</FooterLink>
             <FooterLink href="/community">Community</FooterLink>
             <FooterLink href="/changelog">Changelog</FooterLink>
+            <FooterLink href="/roadmap">Roadmap</FooterLink>
             <FooterLink href="/blog">Blog</FooterLink>
             <FooterLink href="/security">Security</FooterLink>
             <FooterLink href="/contact">Contact</FooterLink>

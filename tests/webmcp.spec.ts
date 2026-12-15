@@ -36,6 +36,7 @@ const EXPECTED_TOOLS = [
   "get_page",
   "get_pricing",
   "get_quickstart",
+  "get_roadmap",
   "get_security_compliance",
   "get_service_status",
   "search_docs",

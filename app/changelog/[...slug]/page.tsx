@@ -2,13 +2,14 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import {
+  getAdjacentChangelogs,
   getChangelogEntries,
   getChangelogEntryBySlug,
   getChangelogFiles,
 } from "@/lib/api/changelog";
 import { getAlternates } from "@/lib/metadata";
 
-import { Changelogs } from "../changelogs";
+import { ChangelogEntryView } from "../changelogs";
 
 type Params = { slug: string[] };
 type Props = { params: Promise<Params> };
@@ -69,5 +70,8 @@ export default async function Page(props: Props) {
   if (!changelog) {
     notFound();
   }
-  return <Changelogs changelogs={[changelog]} single />;
+  const { newer, older } = await getAdjacentChangelogs(changelog.filepath);
+  return (
+    <ChangelogEntryView changelog={changelog} newer={newer} older={older} />
+  );
 }

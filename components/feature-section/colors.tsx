@@ -5,7 +5,8 @@ export type FeatureColor =
   | "violet"
   | "plum"
   | "pink"
-  | "green";
+  | "green"
+  | "orange";
 
 export const BORDER_BG_COLORS: Record<FeatureColor, string> = {
   blue: "bg-(--blue-9)",
@@ -15,6 +16,7 @@ export const BORDER_BG_COLORS: Record<FeatureColor, string> = {
   plum: "bg-(--plum-9)",
   pink: "bg-(--pink-9)",
   green: "bg-(--green-9)",
+  orange: "bg-(--orange-9)",
 };
 
 export const TEXT_COLORS: Record<FeatureColor, string> = {
@@ -25,6 +27,7 @@ export const TEXT_COLORS: Record<FeatureColor, string> = {
   plum: "text-(--plum-11)",
   pink: "text-(--pink-11)",
   green: "text-(--green-11)",
+  orange: "text-(--orange-11)",
 };
 
 export const INDICATOR_BG_COLORS: Record<FeatureColor, string> = {
@@ -35,6 +38,7 @@ export const INDICATOR_BG_COLORS: Record<FeatureColor, string> = {
   plum: "bg-(--plum-10)",
   pink: "bg-(--pink-10)",
   green: "bg-(--green-10)",
+  orange: "bg-(--orange-10)",
 };
 
 export const FROM_COLORS: Record<FeatureColor, string> = {
@@ -45,4 +49,5 @@ export const FROM_COLORS: Record<FeatureColor, string> = {
   plum: "from-(--plum-2)",
   pink: "from-(--pink-2)",
   green: "from-(--green-2)",
+  orange: "from-(--orange-2)",
 };
