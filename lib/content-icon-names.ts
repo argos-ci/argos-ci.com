@@ -39,6 +39,7 @@ export const CONTENT_ICON_NAMES = [
   "image-plus",
   "image-up",
   "key-round",
+  "languages",
   "layers",
   "layout-dashboard",
   "lightbulb",
