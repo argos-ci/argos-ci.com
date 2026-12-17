@@ -36,12 +36,14 @@ https://app.argos-ci.com/argos-ci/snkr-shop/builds/11
   [odiff](https://github.com/dmtrKovalenko/odiff) library, and Argos's own
   [diff implementation](https://github.com/argos-ci/argos/blob/main/apps/backend/src/screenshot-diff/diff/image/index.ts)
   is public.
-- **Layout shifts, set apart.** When an element grows or a banner pushes the
+- **Layout shifts, lined up.** When an element grows or a banner pushes the
   page down, iris finds the blocks of the screenshot that moved rather than
-  changed. The overlay then shows only what changed, and each moved block is
-  outlined in both panes with the direction and distance it moved. The score,
-  the fingerprint and the snapshot's status still count every changed pixel.
-  Vertical moves only; content that moved and changed counts as a change. See
+  changed. The build page then lines up the two screenshots, with a blank where
+  one has rows the other lacks, and the overlay shows only what changed. Blocks
+  that moved sideways, and those no cut can line up, are outlined in both panes
+  with the direction and distance they moved. The score, the fingerprint and
+  the snapshot's status still count every changed pixel, and content that moved
+  and changed counts as a change. See
   [layout shifts](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#layout-shifts).
 - **Sensitivity you choose.** Five presets, from the most sensitive to the
   least: `strict` reports every changed pixel except anti-aliasing,

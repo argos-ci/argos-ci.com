@@ -156,12 +156,12 @@ export default function Page() {
             className="relative grid grid-cols-1 border-x border-b max-lg:divide-y lg:grid-cols-4 lg:divide-x"
           >
             <FeatureGridFeatureSmall
-              title="Layout shifts, set apart"
+              title="Layout shifts, lined up"
               description={
                 <>
-                  When a banner pushes the page down, the overlay shows only
-                  what changed, and each block that moved is outlined with how
-                  far it went.
+                  When a banner pushes the page down, the baseline and the
+                  changes are lined up so what moved sits side by side, and the
+                  overlay shows only what changed.
                 </>
               }
               href="/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#layout-shifts"

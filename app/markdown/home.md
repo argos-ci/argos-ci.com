@@ -12,7 +12,8 @@ Machine-readable map: https://argos-ci.com/llms.txt
 - Deterministic pixel diffing with iris, Argos's open-source diff engine (not AI), with
   capture defaults that wait for fonts and images, hide carets and scrollbars
   and pause GIFs, so a diff is a real change. Content that only moved, such as
-  a page pushed down by a banner, is outlined apart from what changed.
+  a page pushed down by a banner, is lined up side by side and left out of the
+  changes.
 - Diff sensitivity you choose: five presets from `strict` to `relaxed`
   (`standard` by default), or your own detectors, for the project or per
   screenshot with the SDK's `diff` option.

@@ -1,0 +1,24 @@
+---
+title: Layout shifts, lined up
+homeTitle: Compare a page that moved, side by side
+description: When content is added to or removed from a page, Argos now lines up the baseline and the changes, so what moved sits side by side and what changed stands out.
+slug: layout-shifts-lined-up
+date: 2026-12-18
+image: /assets/changelogs/layout-shifts-lined-up/layout-shifts-lined-up.jpg
+icon: move
+---
+
+![Two screenshots of the same page, a hatched blank in the first one beside a block added in the second, and the rest of the page at the same height in both](/assets/changelogs/layout-shifts-lined-up/layout-shifts-lined-up.jpg)
+
+Argos already told [content that moved](/changelog/2026-11-18-layout-shifts) apart from content that changed, and outlined each moved block. But add a banner to a page and the two screenshots still sat at different heights, so you had to find the matching block yourself. Argos now **lines them up**, as a code review lines up two versions of a file.
+
+- **Moved content sits side by side**: where one screenshot has rows the other lacks, the other is left blank, hatched and labelled with the height, such as **88 px added**. Everything below is at the same height in both.
+- **What was added or removed shows as a change**: those rows are tinted in your overlay color, light enough to read through, and the change navigation and the markers beside the screenshot stop on them.
+- **One key to go back**: `Shift`+`D`, or the **Layout shift** button in the toolbar, shows the screenshots as they were captured.
+- **Outlines where they still help**: blocks that moved sideways keep their outline. So do all moved blocks when the screenshots can't be lined up, for example when two columns moved by different amounts.
+
+![The two panes of the build page: a banner added 88 px, the baseline is left blank beside it, and only the banner and a button label are marked as changes](/assets/changelogs/layout-shifts-lined-up/layout-shifts-build-page.webp)
+
+Scores, fingerprints and ignore rules work as before, and a snapshot whose content only moved still needs review. Screenshots compared before December 7, 2026 keep the outlines.
+
+Learn more in the [layout shifts documentation](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#layout-shifts).
