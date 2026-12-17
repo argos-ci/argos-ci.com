@@ -1,0 +1,25 @@
+---
+title: Language filter
+homeTitle: Review a multilingual site one language at a time
+description: Argos records the language of each screenshot, so you can filter a build by language and review one at a time.
+slug: language-filter
+date: 2026-12-19
+image: /assets/changelogs/language-filter/language-filter.jpg
+icon: languages
+---
+
+![Three screenshots of the same page in different languages, the middle one highlighted, with a filter menu in front where one language is checked](/assets/changelogs/language-filter/language-filter.jpg)
+
+On a multilingual site, every page comes back once per language, and a build mixes them all. The new **Language** filter shows one language at a time, so you can read every German page in a row or hand the French ones to the person who speaks it.
+
+- **No tags to add**: Argos reads the language from the `lang` attribute of your page's `<html>` element.
+- **Set it yourself**: if your site keeps the same `lang` everywhere, pass the `locale` option in Playwright, Puppeteer or Cypress.
+- **In the filter menu**: the filter appears as soon as a build has two languages, and combines with the others, such as **Viewport** or **Browser**.
+
+```ts
+await argosScreenshot(page, "homepage", { locale: "de" });
+```
+
+Update your Argos SDK to the latest version to get it, with Playwright, Puppeteer, Cypress, Storybook or Vitest. In Storybook, [a small decorator](https://argos-ci.com/docs/learn/how-to-guides/visual-coverage/storybook-story-modes#filter-modes-by-language) sets the language of each mode.
+
+Learn more in the [language filter documentation](https://argos-ci.com/docs/learn/review-workflow/tags#filter-by-language).
