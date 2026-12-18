@@ -46,7 +46,7 @@ Each factor deserves a hard look:
 4. **Builds per month.** Every push to an open PR triggers a build. An active team easily runs 20–40 visual builds per month per project. Force-pushes and CI re-runs count too.
 5. **Retries.** Flaky tests that retry can re-capture screenshots. Argos shows [Playwright retries separately](/stabilize#debug) so they don't pollute your review, and [stabilizing your screenshots](/blog/fix-flaky-visual-tests) keeps retry volume down on any platform.
 
-Caps and overage matter just as much. When you exceed a paid plan's allowance, Chromatic charges $0.008 per extra snapshot, Percy $0.036 per extra screenshot on its Desktop plan ($0.048 on Desktop & Mobile), and Argos $0.004 per extra screenshot ($0.0015 for Storybook screenshots). All three let you keep shipping; on the Argos and Chromatic free plans, testing pauses at the limit. Argos additionally lets you set a budget limit so a runaway CI loop can't surprise you at the end of the month.
+Caps and overage matter just as much. When you exceed a paid plan's allowance, Chromatic charges $0.008 per extra snapshot, Percy $0.036 per extra screenshot on its Desktop plan ($0.048 on Desktop & Mobile), and Argos $0.003 per extra screenshot ($0.0015 for Storybook screenshots). All three let you keep shipping; on the Argos and Chromatic free plans, testing pauses at the limit. Argos additionally lets you set a budget limit so a runaway CI loop can't surprise you at the end of the month.
 
 ## Visual testing pricing compared (as of October 2026)
 
@@ -54,7 +54,7 @@ All numbers below were checked on each vendor's official pricing page or billing
 
 | Vendor                                                                     | Free tier                        | Cheapest paid plan        | Included volume               | Overage                               | Parallelization           |
 | -------------------------------------------------------------------------- | -------------------------------- | ------------------------- | ----------------------------- | ------------------------------------- | ------------------------- |
-| [Argos](/pricing)                                                          | 5,000 screenshots/mo             | $100/mo flat              | 35,000 screenshots            | $0.004/screenshot ($0.0015 Storybook) | Unlimited, included       |
+| [Argos](/pricing)                                                          | 5,000 screenshots/mo             | $100/mo flat              | 35,000 screenshots            | $0.003/screenshot ($0.0015 Storybook) | Unlimited, included       |
 | [Chromatic](https://www.chromatic.com/pricing)                             | 5,000 snapshots/mo (Chrome only) | $179/mo (Starter)         | 35,000 snapshots              | $0.008/snapshot                       | Unlimited parallel runs   |
 | [Percy (BrowserStack)](https://www.browserstack.com/pricing?product=percy) | 5,000 screenshots/mo             | $199/mo (Desktop, annual) | 10,000 screenshots            | $0.036/screenshot                     | Parallel builds supported |
 | [Applitools](https://applitools.com/pricing/)                              | None listed                      | $667/mo (Starter)         | 100,000 component checkpoints | Not published                         | Not published             |
@@ -105,7 +105,7 @@ Percy:     $449 + (11,000 × $0.036) = $845.00  (Desktop's 25,000 tier, billed a
 Argos:     $100 + (1,000 × $0.0015) = $101.50  (Storybook screenshot rate)
 ```
 
-The gap widens as volume grows, because Argos overage runs at half Chromatic's rate for regular screenshots, under a fifth for Storybook screenshots, and a ninth of Percy's Desktop rate. And under 5,000 captures a month, a solo developer pays $0 on Argos, Chromatic, or Percy. Teams are where the free tiers differ: Chromatic's free plan allows unlimited collaborators but is Chrome-only, Percy's has unlimited users and keeps builds for one month, while Argos's free Hobby plan is for individual developers (commercial work and private organization repositories included), so a team that reviews builds together needs Pro.
+The gap widens as volume grows, because Argos overage runs at three eighths of Chromatic's rate for regular screenshots, under a fifth for Storybook screenshots, and a twelfth of Percy's Desktop rate. And under 5,000 captures a month, a solo developer pays $0 on Argos, Chromatic, or Percy. Teams are where the free tiers differ: Chromatic's free plan allows unlimited collaborators but is Chrome-only, Percy's has unlimited users and keeps builds for one month, while Argos's free Hobby plan is for individual developers (commercial work and private organization repositories included), so a team that reviews builds together needs Pro.
 
 One more line item that's easy to miss: **parallelization**. Sharding Playwright across 4 CI machines is the standard way to keep pipelines fast. Argos and Chromatic include unlimited parallel runs, and Percy supports parallel builds as well. If you shard your suite, check that your plan doesn't limit it.
 
@@ -121,7 +121,7 @@ Whatever platform you choose:
 
 ## Verdict
 
-As of October 2026, Argos is the cheapest of the four for serious visual testing: free up to 5,000 screenshots per month for individual developers, then [$100/month flat with 35,000 included](/pricing), the lowest published overage rates of the four, and unlimited parallelization at no extra charge. Chromatic is a fair, transparently priced second choice at $179/month, especially if your workflow is deeply Storybook-centric, as long as you do the viewport × browser math first. Applitools starts at $667/month billed annually, and Percy's Desktop plan at $199/month billed annually for 10,000 screenshots, with extra screenshots at nine times Argos's rate.
+As of October 2026, Argos is the cheapest of the four for serious visual testing: free up to 5,000 screenshots per month for individual developers, then [$100/month flat with 35,000 included](/pricing), the lowest published overage rates of the four, and unlimited parallelization at no extra charge. Chromatic is a fair, transparently priced second choice at $179/month, especially if your workflow is deeply Storybook-centric, as long as you do the viewport × browser math first. Applitools starts at $667/month billed annually, and Percy's Desktop plan at $199/month billed annually for 10,000 screenshots, with extra screenshots at twelve times Argos's rate.
 
 If you're currently on Percy and the renewal quote stung, the [migration to Argos](/docs/learn/how-to-guides/migrate-to-argos/from-percy) is mostly a find-and-replace: `percySnapshot` becomes `argosScreenshot`, and your `.percy.yml` widths become Playwright viewports. For a broader feature comparison beyond price, see [Percy vs Chromatic vs Argos](/blog/percy-vs-chromatic-vs-argos).
 
@@ -133,7 +133,7 @@ For a typical team (a few hundred components, two viewports, ~30 CI builds per m
 
 ### What counts as a snapshot in visual testing pricing?
 
-It depends on the vendor, and it's the most important fine print. On every tool, viewports and browsers multiply the count; what differs is who does the multiplying. Argos counts each file you upload (a video shared with media sharing counts as 25), so every viewport you capture is a file you can see. Chromatic and Percy multiply server-side: 200 tests at 2 viewports in 2 browsers is 800 billed captures per build (Chromatic calls them snapshots, Percy screenshots), not 200. Always compute `tests × viewports × browsers × builds per month` before comparing plans.
+It depends on the vendor, and it's the most important fine print. On every tool, viewports and browsers multiply the count; what differs is who does the multiplying. Argos counts each file you upload (a video shared with media sharing counts as 25, and an ARIA snapshot taken with its screenshot is free), so every viewport you capture is a file you can see. Chromatic and Percy multiply server-side: 200 tests at 2 viewports in 2 browsers is 800 billed captures per build (Chromatic calls them snapshots, Percy screenshots), not 200. Always compute `tests × viewports × browsers × builds per month` before comparing plans.
 
 ### How much does Percy cost?
 

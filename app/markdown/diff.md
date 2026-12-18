@@ -88,7 +88,8 @@ https://argos-ci.com/docs/learn/reliability-and-flakiness/flaky-tests/argos-help
   `ariaSnapshot: true` to `argosScreenshot`, or call `argosAriaSnapshot`, to
   capture the page's accessibility tree next to the screenshot. A renamed
   heading or a lost landmark shows up as a text diff even when the pixels don't
-  move. Each ARIA snapshot counts as one screenshot.
+  move. An ARIA snapshot taken with its screenshot (`ariaSnapshot: true`) is
+  free; one taken on its own (`argosAriaSnapshot`) counts as one screenshot.
 - **Snapshot any value from Vitest.** `argosSnapshot(value, { extension:
   ".json" })` serializes any value in a browser or Node test (strings verbatim,
   anything else with `@vitest/pretty-format`) and diffs it across builds. No
@@ -97,7 +98,8 @@ https://argos-ci.com/docs/learn/reliability-and-flakiness/flaky-tests/argos-help
   and images and text files land in the same build, review and check:
   `argos upload -f "**/*.{png,jpg,jpeg,webp,avif,gif}" "**/*.{txt,json,yaml,yml,xml,html,md,css,js}" ./snapshots`
 - **One file, one screenshot.** Every snapshot stored for a build counts as one
-  screenshot toward the plan, image or not. Each snapshot is limited to 50 MB;
+  screenshot toward the plan, image or not, except an ARIA snapshot taken with
+  its screenshot, which is free. Each snapshot is limited to 50 MB;
   a build to 5,000 screenshots (use parallel mode beyond that).
 - Non-image comparisons go through the CLI; the Vitest SDK covers
   `argosSnapshot`.

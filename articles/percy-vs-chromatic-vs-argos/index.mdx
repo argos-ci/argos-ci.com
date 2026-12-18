@@ -23,7 +23,7 @@ Percy, Chromatic, and Argos all catch visual regressions, but they work very dif
 | -------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------ |
 | **Entry paid plan**                          | $100/mo flat (35,000 screenshots)                                                        | $199/mo billed annually (10,000 screenshots)       | $179/mo (35,000 snapshots)                       |
 | **Free tier**                                | 5,000 screenshots/mo                                                                     | 5,000 screenshots/mo                               | 5,000 snapshots/mo (Chrome only)                 |
-| **Extra screenshots**                        | $0.004 each ($0.0015 for Storybook)                                                      | $0.036 each ($0.048 on Desktop & Mobile)           | $0.008 each                                      |
+| **Extra screenshots**                        | $0.003 each ($0.0015 for Storybook)                                                      | $0.036 each ($0.048 on Desktop & Mobile)           | $0.008 each                                      |
 | **Capture model**                            | Local, in your real test browser                                                         | DOM upload, re-rendered in Percy's cloud           | Rendered in Chromatic's cloud                    |
 | **Integrations**                             | Playwright, Cypress, Puppeteer, WebdriverIO, Storybook, Node.js SDK, CLI (any framework) | Playwright, Cypress, Selenium, Storybook, and more | Storybook (deepest), Playwright, Cypress, Vitest |
 | **Snapshot any file (JSON, Markdown, HTML)** | ✔️                                                                                       | ❌                                                 | ❌                                               |
@@ -71,11 +71,11 @@ What you see in your test is exactly what gets diffed. There is no cloud re-rend
 
 Here is what each platform costs as of October 2026:
 
-- **Argos**: Hobby is free with 5,000 screenshots/month. Pro is **$100/month flat with 35,000 screenshots included**, then $0.004 per extra screenshot ($0.0015 per Storybook screenshot). Unlimited parallelization is included, and you can set a budget limit to cap spending. Full details on the [pricing page](/pricing).
+- **Argos**: Hobby is free with 5,000 screenshots/month. Pro is **$100/month flat with 35,000 screenshots included**, then $0.003 per extra screenshot ($0.0015 per Storybook screenshot). Unlimited parallelization is included, and you can set a budget limit to cap spending. Full details on the [pricing page](/pricing).
 - **Chromatic**: Free plan with 5,000 snapshots/month on Chrome only. **Starter is $179/month for 35,000 snapshots** (adds Safari, Firefox, Edge), Pro is $399/month for 85,000, and extra snapshots cost $0.008 each ([chromatic.com/pricing](https://www.chromatic.com/pricing), checked October 2026). Remember that snapshots multiply with viewports and browsers, so 500 stories × 2 viewports × 2 browsers is already 2,000 snapshots per build.
 - **Percy**: the free plan includes 5,000 screenshots a month, unlimited users and unlimited projects ([Percy billing docs](https://www.browserstack.com/docs/percy/overview/plans-and-billing)). **Desktop is $199/month billed annually for 10,000 screenshots** ($249 month to month, or $449 billed annually for 25,000), then $0.036 per extra screenshot. Desktop & Mobile adds real mobile browsers at $599/month billed annually for 25,000, then $0.048 each ([browserstack.com/pricing](https://www.browserstack.com/pricing?product=percy), checked October 2026). Each browser and width a snapshot renders in counts as one screenshot, so 500 pages at 2 widths in 2 browsers is 2,000 screenshots per build.
 
-At the same 35,000-capture volume, Argos costs $100, Chromatic $179, and Percy $809 on Desktop billed annually ($449 for 25,000 plus 10,000 × $0.036). Extra captures cost twice as much on Chromatic as on Argos ($0.008 vs $0.004), and nine times as much on Percy ($0.036). For a deeper cost breakdown, see our [visual testing pricing guide](/blog/visual-testing-pricing).
+At the same 35,000-capture volume, Argos costs $100, Chromatic $179, and Percy $809 on Desktop billed annually ($449 for 25,000 plus 10,000 × $0.036). Extra captures cost more than two and a half times as much on Chromatic as on Argos ($0.008 vs $0.003), and twelve times as much on Percy ($0.036). For a deeper cost breakdown, see our [visual testing pricing guide](/blog/visual-testing-pricing).
 
 ## When should you pick each tool?
 
@@ -97,7 +97,7 @@ Argos covers both worlds: E2E screenshots from Playwright, Cypress, Puppeteer, o
 
 Beyond price and capture fidelity, Argos is the only tool of the three with several capabilities that matter in 2026:
 
-1. **Snapshot testing for any file.** Argos diffs [Markdown, JSON, HTML, and more](/diff), not just images. API payloads, generated docs, and config outputs get the same review workflow as screenshots, and each capture counts as one screenshot for billing.
+1. **Snapshot testing for any file.** Argos diffs [Markdown, JSON, HTML, and more](/diff), not just images. API payloads, generated docs, and config outputs get the same review workflow as screenshots, and each capture counts as one screenshot for billing. ARIA snapshots are free when taken with their screenshot, and count as one screenshot when taken on their own.
 2. **PR previews for any static build.** [Argos deployments](/deploy) host your Storybook or any static site on a live URL per pull request. Chromatic only hosts Storybook; Percy hosts nothing.
 3. **Agent-ready by design.** The [Argos CLI and API](/ai-agents) output structured JSON (`argos build get <ref> --json`, `argos review create <ref> --event approve`), so coding agents can inspect and review builds autonomously. Open-source agent skills install with `npx skills add https://argos-ci.com`. See [reviewing builds with AI agents](/blog/review-builds-ai-agents).
 4. **Open source.** The SDKs and the platform code are on [GitHub](https://github.com/argos-ci). No black box.

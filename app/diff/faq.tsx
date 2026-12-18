@@ -48,12 +48,14 @@ export const DIFF_QUESTIONS: FAQQuestion[] = [
           </Link>{" "}
           of the accessibility tree, and the Vitest SDK snapshots any
           serializable value with <Code>argosSnapshot</Code>. Every snapshot in
-          a build counts as one screenshot toward your plan.
+          a build counts as one screenshot toward your plan, except an ARIA
+          snapshot taken with its screenshot (<Code>ariaSnapshot: true</Code>),
+          which is free. An ARIA snapshot taken on its own still counts as one.
         </p>
       </>
     ),
     textAnswer:
-      'Text files, uploaded with the CLI: `argos upload -f "**/*.{txt,json,yaml,yml,xml,html,md,css,js}" ./snapshots`. Supported content types are plain text, JSON, YAML, XML, HTML, Markdown, CSS and JavaScript; each file is matched to its baseline by name and diffed as text. The Playwright SDK also captures <a href="/docs/reference/playwright#aria-snapshots">ARIA snapshots</a> of the accessibility tree, and the Vitest SDK snapshots any serializable value with `argosSnapshot`. Every snapshot in a build counts as one screenshot toward your plan.',
+      'Text files, uploaded with the CLI: `argos upload -f "**/*.{txt,json,yaml,yml,xml,html,md,css,js}" ./snapshots`. Supported content types are plain text, JSON, YAML, XML, HTML, Markdown, CSS and JavaScript; each file is matched to its baseline by name and diffed as text. The Playwright SDK also captures <a href="/docs/reference/playwright#aria-snapshots">ARIA snapshots</a> of the accessibility tree, and the Vitest SDK snapshots any serializable value with `argosSnapshot`. Every snapshot in a build counts as one screenshot toward your plan, except an ARIA snapshot taken with its screenshot (`ariaSnapshot: true`), which is free. An ARIA snapshot taken on its own still counts as one.',
   },
   {
     name: "What is a snapshot compared against?",
