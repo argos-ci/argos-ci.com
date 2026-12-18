@@ -1,0 +1,27 @@
+---
+title: Lower screenshot pricing
+homeTitle: Extra screenshots now cost $0.003, and attached ARIA snapshots are free
+description: Extra screenshots on Pro drop from $0.004 to $0.003, and an ARIA snapshot taken with its screenshot no longer counts toward your plan.
+slug: lower-screenshot-pricing
+date: 2026-12-18
+image: /assets/changelogs/lower-screenshot-pricing/lower-screenshot-pricing.jpg
+icon: wallet
+---
+
+![A usage chart whose last two bars are shorter and purple, in front of a screenshot linked to its accessibility tree with a green check](/assets/changelogs/lower-screenshot-pricing/lower-screenshot-pricing.jpg)
+
+A visual test suite grows with the product: more pages, more viewports, more snapshots. From today, Argos costs less as it grows. Extra screenshots on **Pro** cost **$0.003**, down from $0.004, and an **ARIA snapshot taken with its screenshot** is free.
+
+- **$0.003 per extra screenshot**: beyond the 35,000 included each month. Teams billed in euros go from €0.004 to €0.003. Storybook screenshots stay at $0.0015.
+- **This billing period included**: Pro subscriptions moved to the new price today, so the period in progress is billed at $0.003. There is nothing to change on your side. Prices set in a custom contract stay as agreed.
+- **Free attached ARIA snapshots**: an ARIA snapshot captured with `ariaSnapshot: true` no longer counts toward included or extra screenshots, on every plan, Hobby included. This applies to builds finished from today; earlier builds and invoices stay as they are.
+- **Standalone snapshots still count**: an ARIA snapshot taken on its own with `argosAriaSnapshot`, or uploaded with the CLI, counts as one screenshot, like any other file.
+
+```ts
+// Counts as one screenshot: the ARIA snapshot is free
+await argosScreenshot(page, "checkout", { ariaSnapshot: true });
+```
+
+The accessibility tree catches what pixels miss, such as a button that lost its name or a heading that changed level. Now it costs nothing to capture it next to every screenshot.
+
+See the new prices on the [pricing page](/pricing), and what counts as a screenshot in the [billing documentation](https://argos-ci.com/docs/learn/billing-and-subscription/pricing-plans#what-counts-as-a-screenshot).
