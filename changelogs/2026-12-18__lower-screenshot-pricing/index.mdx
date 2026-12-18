@@ -1,7 +1,7 @@
 ---
 title: Lower screenshot pricing
 homeTitle: Extra screenshots now cost $0.003, and attached ARIA snapshots are free
-description: Extra screenshots on Pro drop from $0.004 to $0.003, and an ARIA snapshot taken with its screenshot no longer counts toward your plan.
+description: AI means more pull requests and more screenshots, so extra screenshots on Pro drop from $0.004 to $0.003, and an ARIA snapshot taken with its screenshot no longer counts toward your plan.
 slug: lower-screenshot-pricing
 date: 2026-12-18
 image: /assets/changelogs/lower-screenshot-pricing/lower-screenshot-pricing.jpg
@@ -10,7 +10,7 @@ icon: wallet
 
 ![A usage chart whose last two bars are shorter and purple, in front of a screenshot linked to its accessibility tree with a green check](/assets/changelogs/lower-screenshot-pricing/lower-screenshot-pricing.jpg)
 
-A visual test suite grows with the product: more pages, more viewports, more snapshots. From today, Argos costs less as it grows. Extra screenshots on **Pro** cost **$0.003**, down from $0.004, and an **ARIA snapshot taken with its screenshot** is free.
+Across the teams using Argos, we see many more pull requests than a year ago. AI writes a growing share of the code, and every pull request runs its visual tests. The game is not the same anymore, so our pricing adapts. From today, extra screenshots on **Pro** cost **$0.003**, down from $0.004, and an **ARIA snapshot taken with its screenshot** is free.
 
 - **$0.003 per extra screenshot**: beyond the 35,000 included each month. Teams billed in euros go from €0.004 to €0.003. Storybook screenshots stay at $0.0015.
 - **This billing period included**: Pro subscriptions moved to the new price today, so the period in progress is billed at $0.003. There is nothing to change on your side. Prices set in a custom contract stay as agreed.
@@ -22,6 +22,8 @@ A visual test suite grows with the product: more pages, more viewports, more sna
 await argosScreenshot(page, "checkout", { ariaSnapshot: true });
 ```
 
-The accessibility tree catches what pixels miss, such as a button that lost its name or a heading that changed level. Now it costs nothing to capture it next to every screenshot.
+## Why we can charge less
+
+AI changed how we build Argos too. We used it to optimize the infrastructure behind every build, and that lets us lower the price of each screenshot. Your visual tests can keep up with your pull requests without your bill growing as fast.
 
 See the new prices on the [pricing page](/pricing), and what counts as a screenshot in the [billing documentation](https://argos-ci.com/docs/learn/billing-and-subscription/pricing-plans#what-counts-as-a-screenshot).
