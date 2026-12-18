@@ -252,7 +252,9 @@ export default function Page() {
                   <Code>argosAriaSnapshot</Code>, and the Playwright SDK
                   captures the page&apos;s accessibility tree next to the
                   screenshot. A renamed heading or a lost landmark shows up as a
-                  text diff even when the pixels don&apos;t move.
+                  text diff even when the pixels don&apos;t move. An ARIA
+                  snapshot taken with its screenshot is free; one taken on its
+                  own counts as one screenshot.
                 </>
               }
               href="/docs/reference/playwright#aria-snapshots"
@@ -292,7 +294,8 @@ export default function Page() {
               description={
                 <>
                   Every snapshot in a build counts as one screenshot toward your
-                  plan, image or not, and each is limited to 50 MB.
+                  plan, image or not, except an ARIA snapshot taken with its
+                  screenshot, which is free. Each is limited to 50 MB.
                 </>
               }
               href="/docs/reference/argos-command-line-interface-cli#snapshot-size-limit"

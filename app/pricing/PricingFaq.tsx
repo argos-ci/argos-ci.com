@@ -38,15 +38,17 @@ export const PRICING_QUESTIONS: FAQQuestion[] = [
     answer: (
       <>
         No. Beyond images, Argos does snapshot testing for any file: Markdown,
-        JSON, HTML, and more — every capture, image or not, counts as one
-        screenshot for billing. Argos also stores standalone{" "}
+        JSON, HTML, and more. Every capture, image or not, counts as one
+        screenshot for billing, except an ARIA snapshot taken with its
+        screenshot, which is free. An ARIA snapshot taken on its own still
+        counts as one screenshot. Argos also stores standalone{" "}
         <Link href="/media-sharing">media uploads</Link> (screenshots and
         recordings shared by link, outside any build): an uploaded image counts
         as 1 screenshot, an uploaded video as 25.
       </>
     ),
     textAnswer:
-      "No. Beyond images, Argos does snapshot testing for any file: Markdown, JSON, HTML, and more — every capture, image or not, counts as one screenshot for billing. Argos also stores standalone media uploads (screenshots and recordings shared by link, outside any build): an uploaded image counts as 1 screenshot, an uploaded video as 25.",
+      "No. Beyond images, Argos does snapshot testing for any file: Markdown, JSON, HTML, and more. Every capture, image or not, counts as one screenshot for billing, except an ARIA snapshot taken with its screenshot, which is free. An ARIA snapshot taken on its own still counts as one screenshot. Argos also stores standalone media uploads (screenshots and recordings shared by link, outside any build): an uploaded image counts as 1 screenshot, an uploaded video as 25.",
   },
   {
     name: "Can AI agents use Argos?",

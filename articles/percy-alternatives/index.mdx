@@ -45,7 +45,7 @@ Pricing checked in October 2026. For reference, Percy's free plan includes 5,000
 The differences from Percy are the point:
 
 - **Local capture, no cloud re-render.** `argosScreenshot(page, "name")` captures in the same Playwright or Cypress browser your tests already run. What you see in your test is exactly what gets diffed. No second rendering environment to keep in sync, no cloud-render flakiness class of bugs. Argos SDKs also [stabilize screenshots](/blog/screenshot-stabilization) before capture: waiting for fonts, images, and `aria-busy` loaders, hiding carets and scrollbars.
-- **$100/month flat.** The Pro plan includes 35,000 screenshots, then $0.004 per extra screenshot ($0.0015 for Storybook screenshots). The free Hobby plan covers 5,000 screenshots/month for individual developers, the same volume as Percy's free tier; teams need Pro. See [pricing](/pricing). You can also set a budget limit to cap spending.
+- **$100/month flat.** The Pro plan includes 35,000 screenshots, then $0.003 per extra screenshot ($0.0015 for Storybook screenshots). The free Hobby plan covers 5,000 screenshots/month for individual developers, the same volume as Percy's free tier; teams need Pro. See [pricing](/pricing). You can also set a budget limit to cap spending.
 - **Unlimited parallelization included.** No extra fee for parallel CI workers.
 - **Snapshot testing for any file.** Argos diffs Markdown, JSON, HTML, and more, not just images. Useful for testing generated output beyond the UI.
 - **[Deployments and PR previews](/deploy)** for Storybook or any static build, and [collaborative reviews](/review) with threads, reactions, and real-time presence.
@@ -137,7 +137,7 @@ Your first CI run on the main branch establishes baselines automatically from Gi
 
 ### Why is Percy so expensive?
 
-Because the count multiplies before the price does. As of October 2026, Percy's [Desktop plan](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually for 10,000 screenshots, or $449 for 25,000, then $0.036 per extra screenshot, and every browser and width a snapshot renders in is one screenshot. A suite of 300 snapshots at 3 widths in 2 browsers is 1,800 screenshots per build; 30 builds a month is 54,000, about $1,493 a month on Desktop ($449 plus 29,000 × $0.036). BrowserStack also sells larger custom volumes through sales. On Argos Pro, the same 54,000 screenshots cost $176 ($100 plus 19,000 × $0.004).
+Because the count multiplies before the price does. As of October 2026, Percy's [Desktop plan](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually for 10,000 screenshots, or $449 for 25,000, then $0.036 per extra screenshot, and every browser and width a snapshot renders in is one screenshot. A suite of 300 snapshots at 3 widths in 2 browsers is 1,800 screenshots per build; 30 builds a month is 54,000, about $1,493 a month on Desktop ($449 plus 29,000 × $0.036). BrowserStack also sells larger custom volumes through sales. On Argos Pro, the same 54,000 screenshots cost $157 ($100 plus 19,000 × $0.003).
 
 ### What is the cheapest Percy alternative with a real review workflow?
 

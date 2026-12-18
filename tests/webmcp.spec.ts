@@ -149,8 +149,8 @@ test.describe("WebMCP tools", () => {
       storybookScreenshots: 10_000,
       githubSso: true,
     });
-    // $100 flat + 15,000 extra × $0.004 + 10,000 Storybook × $0.0015 + $50 SSO.
-    expect(estimate).toContain("Estimated total on Pro: $225/month");
+    // $100 flat + 15,000 extra × $0.003 + 10,000 Storybook × $0.0015 + $50 SSO.
+    expect(estimate).toContain("Estimated total on Pro: $210/month");
     expect(estimate).toContain("GitHub Single Sign-On add-on: $50/month");
 
     const hobby = await runTool(page, "estimate_monthly_cost", {
