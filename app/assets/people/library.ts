@@ -27,6 +27,6 @@ export const jeremyEmployee: Employee = {
   name: "Jeremy Sfez",
   avatar: jeremyAvatar,
   title: "Co-founder and HOS",
-  github: "https://github.com/sfez",
+  github: "https://github.com/jsfez",
   x: "https://x.com/SfezJeremy",
 };
