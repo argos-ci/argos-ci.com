@@ -25,6 +25,7 @@ import type { Metadata } from "next";
 import { mermaidSnapshotQuote } from "@/app/assets/customers/library/mermaid";
 import { TrustedBy } from "@/app/common/TrustedBy";
 import { AgentSection } from "@/components/AgentSection";
+import { Button } from "@/components/Button";
 import { CallToActionSection } from "@/components/CallToActionSection";
 import { Chip } from "@/components/Chip";
 import { Code } from "@/components/Code";
@@ -47,6 +48,7 @@ import { getPillar } from "@/lib/pillars";
 
 import { DIFF_QUESTIONS } from "./faq";
 import { AriaSnapshots } from "./features/AriaSnapshots";
+import { ChangedWords } from "./features/ChangedWords";
 import { DiffMaskScore } from "./features/DiffMaskScore";
 import { ScreenshotsStayInCI } from "./features/ScreenshotsStayInCI";
 import { SnapshotFiles } from "./features/SnapshotFiles";
@@ -151,6 +153,27 @@ export default function Page() {
               illustration={<DiffMaskScore />}
             />
           </FeatureGrid>
+          <Container
+            noGutter
+            className="relative grid items-center border-x border-b lg:grid-cols-[1fr_2fr]"
+          >
+            <div className="p-6 sm:p-10">
+              <h3 className="mb-1 font-semibold">Changed words, highlighted</h3>
+              <p className="font-[450] text-low">
+                When a text changes, the words that are gone are red in the
+                baseline and the new ones green in the changes. Read from the
+                pixels, so it works with every SDK.
+              </p>
+              <Button className="mt-4" variant="outline" asChild>
+                <Link href="/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#changed-words">
+                  Learn more
+                </Link>
+              </Button>
+            </div>
+            <div className="px-4 pb-10 lg:pt-10" role="presentation">
+              <ChangedWords />
+            </div>
+          </Container>
           <Container
             noGutter
             className="relative grid grid-cols-1 border-x border-b max-lg:divide-y lg:grid-cols-4 lg:divide-x"

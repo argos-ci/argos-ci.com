@@ -1,8 +1,8 @@
-import { FileDiffIcon, ScanEyeIcon, ScanTextIcon } from "lucide-react";
+import { FileDiffIcon, HighlighterIcon, ScanEyeIcon } from "lucide-react";
 import Link from "next/link";
 
 import { mermaidSnapshotQuote } from "@/app/assets/customers/library/mermaid";
-import { AriaSnapshots } from "@/app/diff/features/AriaSnapshots";
+import { ChangedWords } from "@/app/diff/features/ChangedWords";
 import { SnapshotFiles } from "@/app/diff/features/SnapshotFiles";
 import { Stabilization } from "@/app/diff/features/Stabilization";
 import { Button } from "@/components/Button";
@@ -17,6 +17,14 @@ export function Diff() {
       description={`Catch and compare every change, from pixels to any file.\nStay focused on real differences and skip the noise.`}
       features={[
         {
+          key: "changed-words",
+          icon: <HighlighterIcon />,
+          title: "Read what changed",
+          text: "When a text changes, Argos highlights the words that are gone in red and the new ones in green. A new price or a reworded sentence takes one look.",
+          main: <ChangedWords />,
+          href: "/diff#screenshots",
+        },
+        {
           key: "real-changes",
           icon: <ScanEyeIcon />,
           title: "Only the real changes",
@@ -28,16 +36,8 @@ export function Diff() {
           key: "any-file",
           icon: <FileDiffIcon />,
           title: "Any file, not just pixels",
-          text: "Upload Markdown, JSON, YAML, HTML, CSS or JavaScript with the CLI and Argos diffs it as text against its baseline, in the same build as your screenshots.",
+          text: "Upload Markdown, JSON, YAML, HTML, CSS or JavaScript with the CLI and Argos diffs it as text, in the same build as your screenshots. ARIA snapshots too, to catch a renamed heading or a lost landmark.",
           main: <SnapshotFiles />,
-          href: "/diff#any-file",
-        },
-        {
-          key: "aria",
-          icon: <ScanTextIcon />,
-          title: "ARIA snapshots, diffed like code",
-          text: "Capture the accessibility tree next to the screenshot and catch a renamed heading or a lost landmark even when the pixels don't move.",
-          main: <AriaSnapshots />,
           href: "/diff#any-file",
         },
       ]}

@@ -14,6 +14,8 @@ Machine-readable map: https://argos-ci.com/llms.txt
   and pause GIFs, so a diff is a real change. Content that only moved, such as
   a page pushed down by a banner, is lined up side by side and left out of the
   changes.
+- Changed words, highlighted: when a text changes, the words that are gone are
+  red in the baseline and the new ones green in the changes.
 - Diff sensitivity you choose: five presets from `strict` to `relaxed`
   (`standard` by default), or your own detectors, for the project or per
   screenshot with the SDK's `diff` option.

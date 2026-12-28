@@ -36,6 +36,12 @@ https://app.argos-ci.com/argos-ci/snkr-shop/builds/11
   [odiff](https://github.com/dmtrKovalenko/odiff) library, and Argos's own
   [diff implementation](https://github.com/argos-ci/argos/blob/main/apps/backend/src/screenshot-diff/diff/image/index.ts)
   is public.
+- **Changed words, highlighted.** When a text changes, the words that are gone
+  are highlighted in red in the baseline and the new ones in green in the
+  changes, so both versions can be read. The words are found in the pixels, so
+  it works with every SDK. When they can't be told apart, the diff mask shows
+  instead. See
+  [changed words](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#changed-words).
 - **Layout shifts, lined up.** When an element grows or a banner pushes the
   page down, iris finds the blocks of the screenshot that moved rather than
   changed. The build page then lines up the two screenshots, with a blank where
