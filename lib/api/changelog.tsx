@@ -215,17 +215,36 @@ export function getChangelogPagesCount(nbEntries: number) {
   return Math.ceil(nbEntries / PAGE_SIZE);
 }
 
-/**
- * Get the changelog entry by the slug.
- */
-export async function getChangelogEntryBySlug(
-  urlSlug: string,
-): Promise<ChangelogEntry | null> {
+/** The file of an entry from its URL slug, or null until it is published. */
+function getPublishedEntryPath(urlSlug: string): string | null {
   const date = urlSlug.split("-").slice(0, 3).join("-");
   const slug = urlSlug.split("-").slice(3).join("-");
   const filepath = `./changelogs/${date}__${slug}/index.mdx`;
   if (!showScheduledContent && !checkIsEntryPublished(filepath)) {
     return null;
   }
-  return getChangelogFromPath(filepath);
+  return filepath;
+}
+
+/**
+ * Get the changelog entry by the slug.
+ */
+export async function getChangelogEntryBySlug(
+  urlSlug: string,
+): Promise<ChangelogEntry | null> {
+  const filepath = getPublishedEntryPath(urlSlug);
+  return filepath ? getChangelogFromPath(filepath) : null;
+}
+
+/**
+ * The frontmatter and the file of an entry, for code that runs at request
+ * time. Compiling the MDX, as `getChangelogEntryBySlug` does, measures the
+ * images in `public/`, which Vercel does not ship with its functions.
+ */
+export function getChangelogFrontmatterBySlug(
+  urlSlug: string,
+): (Frontmatter & { filepath: string }) | null {
+  const filepath = getPublishedEntryPath(urlSlug);
+  const frontmatter = filepath && readMatterData(filepath, FrontmatterSchema);
+  return frontmatter ? { ...frontmatter, filepath } : null;
 }

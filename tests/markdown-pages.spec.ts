@@ -95,9 +95,10 @@ test.describe("Blog and changelog markdown", () => {
     const markdown = await (
       await request.get("/md/blog/screenshot-stabilization")
     ).text();
-    // <MainImage />: the hero image from the frontmatter.
+    // <MainImage />: the hero image from the frontmatter. Its folder depends on
+    // the build: `static/media/` locally, `static/immutable/media/` on Vercel.
     expect(markdown).toContain(
-      "![Abstract illustration of a screenshot pinned by measurement brackets while unstable duplicates fan out behind it](https://argos-ci.com/_next/static/media/",
+      "![Abstract illustration of a screenshot pinned by measurement brackets while unstable duplicates fan out behind it](https://argos-ci.com/_next/static/",
     );
     // <Image src alt />
     expect(markdown).toContain(

@@ -41,7 +41,7 @@ import {
   getArticles,
 } from "./api/blog";
 import {
-  getChangelogEntryBySlug,
+  getChangelogFrontmatterBySlug,
   getChangelogSummaries,
 } from "./api/changelog";
 import {
@@ -77,7 +77,7 @@ import {
  * rendered from the data modules their HTML is built from.
  *
  * Publish scheduling is enforced by reusing getArticleBySlug /
- * getChangelogEntryBySlug, which hide content whose date has not elapsed.
+ * getChangelogFrontmatterBySlug, which hide content whose date has not elapsed.
  */
 
 /** Standard document header so every markdown page is self-describing. */
@@ -360,7 +360,7 @@ async function getArticleMarkdown(slug: string): Promise<string | null> {
 }
 
 async function getChangelogMarkdown(urlSlug: string): Promise<string | null> {
-  const entry = await getChangelogEntryBySlug(urlSlug);
+  const entry = getChangelogFrontmatterBySlug(urlSlug);
   if (!entry) {
     return null;
   }
