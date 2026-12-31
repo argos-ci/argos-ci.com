@@ -28,6 +28,10 @@ jobs:
         run: pnpm exec playwright test
         env:
           BASE_URL: ${{ github.event.client_payload.url }}
+          # Tokenless and OIDC authentication only accept the commit of the run.
+          # A repository_dispatch run is always on main, so they refuse the
+          # commit of a preview deployment.
+          ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/upload-artifact@v4
