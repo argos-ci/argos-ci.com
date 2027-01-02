@@ -8,7 +8,10 @@ export type CiProvider = {
   minutePrice: number;
   /** How the price is published, when it isn't per minute. */
   basis?: string;
-  /** Bills a job by the whole minute. The others are counted by the second. */
+  /**
+   * Says it bills a job by the whole minute. The others are counted by the
+   * second: rounding them up too would only make the saving larger.
+   */
   roundsUp?: boolean;
   /** The page the price was read from. */
   source: string;
@@ -73,6 +76,7 @@ export function describeCiPrice(provider: CiProvider): string {
   return [
     provider.runner,
     provider.basis,
+    provider.roundsUp && "each job rounded up to the minute",
     `checked ${formatCheckedAt(provider.checkedAt)}`,
   ]
     .filter(Boolean)

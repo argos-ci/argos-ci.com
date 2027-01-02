@@ -33,39 +33,35 @@ function getTestMinutesPrice(runCount: number) {
   );
 }
 
-/** A month on every provider, in whole dollars. */
-export function getCiCosts(runCount: number) {
+/** A month on a provider, in whole dollars. */
+function getCiCost(provider: CiProvider, runCount: number) {
+  const moreShards = Math.round(getRunPrice(provider, MORE_SHARDS) * runCount);
+  const balanced = Math.round(getRunPrice(provider, SPLITS.time) * runCount);
   const testMinutes = getTestMinutesPrice(runCount);
-  return CI_PROVIDERS.map((provider) => {
-    const moreShards = Math.round(
-      getRunPrice(provider, MORE_SHARDS) * runCount,
-    );
-    const balanced = Math.round(getRunPrice(provider, SPLITS.time) * runCount);
-    const saving = moreShards - balanced - testMinutes;
-    return {
-      provider,
-      moreShards,
-      balanced,
-      testMinutes,
-      saving,
-      savingShare: saving / moreShards,
-    };
-  });
+  const saving = moreShards - balanced - testMinutes;
+  return {
+    provider,
+    moreShards,
+    balanced,
+    testMinutes,
+    saving,
+    /** Of the machines' price, as a percentage. */
+    savingPercent: Math.round((saving / moreShards) * 100),
+  };
 }
 
-/**
- * From how many runs a month a provider's saving pays for the whole Pro plan,
- * test minutes included, to the next ten.
- */
+/** The same month on every provider. */
+export function getCiCosts(runCount: number) {
+  return CI_PROVIDERS.map((provider) => getCiCost(provider, runCount));
+}
+
+/** The runs a month, to the next ten, whose saving pays for the Pro plan. */
 function getRunsToPayForPro(provider: CiProvider) {
-  const testMinutePrice = ARGOS_THOUSAND_TEST_MINUTES_PRICE / 1000;
-  const savedPerRun =
-    getRunPrice(provider, MORE_SHARDS) -
-    getRunPrice(provider, SPLITS.time) -
-    TEST_MINUTES * testMinutePrice;
-  const fixed =
-    ARGOS_PRO_FLAT_PRICE - ARGOS_PRO_TEST_MINUTE_COUNT * testMinutePrice;
-  return Math.ceil(fixed / savedPerRun / 10) * 10;
+  let runCount = 10;
+  while (getCiCost(provider, runCount).saving < ARGOS_PRO_FLAT_PRICE) {
+    runCount += 10;
+  }
+  return runCount;
 }
 
 const MAIN_PROVIDER = CI_PROVIDERS[0]!;

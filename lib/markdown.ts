@@ -52,7 +52,7 @@ import { TEST_BALANCING_QUESTIONS } from "@/app/test-balancing/faq";
 import {
   formatDuration,
   getMachineTime,
-  MORE_SHARDS,
+  MORE_SHARD_COUNT,
   RUNS_IN_PRO,
   SAVED_DURATION,
   SETUP_DURATION,
@@ -591,7 +591,7 @@ ${TEST_FILES.length} files of ${TESTS_PER_FILE} tests, on machines that each tak
 ${SHARD_OPTIONS.map(({ note, split }) => `| ${split.ends.length} shards, ${note.toLowerCase()} | ${split.ends.map(formatDuration).join(", ")} | ${formatDuration(split.duration)} | ${formatDuration(getMachineTime(split))} |`).join("\n")}
 
 Balancing saves ${formatDuration(SAVED_DURATION)} a run here, for the same CI time. Without it, it takes
-${MORE_SHARDS.ends.length} shards to be as fast: each one is another machine that installs the project
+${MORE_SHARD_COUNT} shards to be as fast: each one is another machine that installs the project
 before its first test, and the slow files still end up together.
 
 ## What it saves on your CI bill
@@ -599,12 +599,12 @@ before its first test, and the slow files still end up together.
 CI providers bill every minute of every machine. A month of this suite at
 ${formatCount(DEFAULT_RUN_COUNT)} runs, as fast in both cases, on Linux x64 machines with 4 vCPU:
 
-| CI provider | Price a minute | ${MORE_SHARDS.ends.length} machines, split by count | ${SHARD_COUNT} machines, balanced | Argos test minutes | Saved |
+| CI provider | Price a minute | ${MORE_SHARD_COUNT} machines, split by count | ${SHARD_COUNT} machines, balanced | Argos test minutes | Saved |
 | --- | --- | --- | --- | --- | --- |
 ${getCiCosts(DEFAULT_RUN_COUNT)
   .map(
-    ({ provider, moreShards, balanced, testMinutes, saving, savingShare }) =>
-      `| ${provider.name} | $${provider.minutePrice} | $${formatCount(moreShards)} | $${formatCount(balanced)} | $${testMinutes} | $${saving} (${Math.round(savingShare * 100)}%) |`,
+    ({ provider, moreShards, balanced, testMinutes, saving, savingPercent }) =>
+      `| ${provider.name} | $${provider.minutePrice} | $${formatCount(moreShards)} | $${formatCount(balanced)} | $${testMinutes} | $${saving} (${savingPercent}%) |`,
   )
   .join("\n")}
 
@@ -614,9 +614,9 @@ ${getCiCosts(DEFAULT_RUN_COUNT)
 - With the machines you already have, the tests finish sooner and the CI bill
   stays the same. The cheaper the machines and the faster they install, the more
   the gain is in time rather than in money.
-- GitHub Actions rounds each job up to the minute, the others are counted by the
-  second. Published prices, before the minutes a plan includes:
+- Published prices, before the minutes a plan includes:
   ${CI_PROVIDERS.map((provider) => `[${provider.name}](${provider.source}) (${describeCiPrice(provider)})`).join(", ")}.
+  Jobs are counted by the second, unless the price says otherwise.
 
 ## Set it up
 

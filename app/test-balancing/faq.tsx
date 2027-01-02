@@ -15,10 +15,7 @@ import {
 } from "@/lib/constants";
 
 import { MIN_PLAYWRIGHT, MIN_VITEST } from "./configs";
-import { MORE_SHARDS, SAVED_MACHINE_TIME, SHARD_COUNT } from "./suite";
-
-/** On the example suite, to the percent. */
-const SAVED_SHARE = Math.round(SAVED_MACHINE_TIME * 100) / 100;
+import { MORE_SHARD_COUNT, SAVED_MACHINE_TIME, SHARD_COUNT } from "./suite";
 
 export const TEST_BALANCING_QUESTIONS: FAQQuestion[] = [
   {
@@ -61,13 +58,13 @@ export const TEST_BALANCING_QUESTIONS: FAQQuestion[] = [
         and that is what your CI provider counts. The saving comes from the
         machines you no longer need to go fast, each of which installs your
         project before its first test. On the example of this page,{" "}
-        {SHARD_COUNT} balanced shards are as fast as {MORE_SHARDS.ends.length}{" "}
-        split by count, for <LocalPercentage value={SAVED_SHARE} /> less CI
+        {SHARD_COUNT} balanced shards are as fast as {MORE_SHARD_COUNT} split by
+        count, for <LocalPercentage value={SAVED_MACHINE_TIME / 100} /> less CI
         time. The <Link href="#ci-cost">cost per CI provider</Link> includes the
         test minutes Argos bills.
       </p>
     ),
-    textAnswer: `Yes, by running fewer machines. Balancing the shards you have makes CI finish sooner for the same CI bill: your tests take as long in total, and that is what your CI provider counts. The saving comes from the machines you no longer need to go fast, each of which installs your project before its first test. On the example of this page, ${SHARD_COUNT} balanced shards are as fast as ${MORE_SHARDS.ends.length} split by count, for ${SAVED_SHARE * 100}% less CI time. The <a href="/test-balancing#ci-cost">cost per CI provider</a> includes the test minutes Argos bills.`,
+    textAnswer: `Yes, by running fewer machines. Balancing the shards you have makes CI finish sooner for the same CI bill: your tests take as long in total, and that is what your CI provider counts. The saving comes from the machines you no longer need to go fast, each of which installs your project before its first test. On the example of this page, ${SHARD_COUNT} balanced shards are as fast as ${MORE_SHARD_COUNT} split by count, for ${SAVED_MACHINE_TIME}% less CI time. The <a href="/test-balancing#ci-cost">cost per CI provider</a> includes the test minutes Argos bills.`,
   },
   {
     name: "I already use faster runners. Is it still useful?",

@@ -36,7 +36,7 @@ import { ShardRace } from "./features/ShardRace";
 import { TimeSaved } from "./features/TimeSaved";
 import {
   formatDuration,
-  MORE_SHARDS,
+  MORE_SHARD_COUNT,
   SETUP_DURATION,
   SHARD_COUNT,
   TEST_COUNT,
@@ -70,9 +70,8 @@ export default function Page() {
           <>
             Argos splits your Playwright and Vitest shards by how long each test
             takes, so they finish together. In the example below, {SHARD_COUNT}{" "}
-            machines are as fast as {MORE_SHARDS.ends.length}, and you
-            don&apos;t pay for the other {MORE_SHARDS.ends.length - SHARD_COUNT}
-            .
+            machines are as fast as {MORE_SHARD_COUNT}, and you don&apos;t pay
+            for the other {MORE_SHARD_COUNT - SHARD_COUNT}.
           </>
         }
       />

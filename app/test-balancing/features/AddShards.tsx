@@ -7,7 +7,7 @@ import { SectionDescription, SectionTitle } from "@/components/Typography";
 import {
   formatDuration,
   getMachineTime,
-  MORE_SHARDS,
+  MORE_SHARD_COUNT,
   SETUP_DURATION,
   SHARD_COUNT,
   SHARD_OPTIONS,
@@ -25,14 +25,13 @@ export function AddShards() {
         <SectionHeader className="container-gutter">
           <SectionHeaderTexts>
             <SectionTitle>
-              {SHARD_COUNT} machines, as fast as {MORE_SHARDS.ends.length}
+              {SHARD_COUNT} machines, as fast as {MORE_SHARD_COUNT}
             </SectionTitle>
             <SectionDescription className="max-w-2xl">
               The usual way to a faster CI is to add shards. Each one is another
               machine that installs your project before its first test, and the
-              slow files still end up together. It takes{" "}
-              {MORE_SHARDS.ends.length} of them to do what {SHARD_COUNT} do once
-              balanced.
+              slow files still end up together. It takes {MORE_SHARD_COUNT} of
+              them to do what {SHARD_COUNT} do once balanced.
             </SectionDescription>
           </SectionHeaderTexts>
         </SectionHeader>

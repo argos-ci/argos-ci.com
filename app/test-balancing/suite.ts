@@ -87,18 +87,14 @@ function place(shards: TestFile[][]): Split {
  */
 function splitByCount(shardCount: number): Split {
   const size = Math.floor(TEST_COUNT / shardCount);
-  const largerCount = TEST_COUNT % shardCount;
-  const largerTests = largerCount * (size + 1);
-  const shards = Array.from({ length: shardCount }, (): TestFile[] => []);
-  TEST_FILES.forEach((file, index) => {
-    const test = index * TESTS_PER_FILE;
-    const shard =
-      test < largerTests
-        ? Math.floor(test / (size + 1))
-        : largerCount + Math.floor((test - largerTests) / size);
-    shards[shard]!.push(file);
-  });
-  return place(shards);
+  const extra = TEST_COUNT % shardCount;
+  const getFirstFile = (shard: number) =>
+    Math.ceil((shard * size + Math.min(shard, extra)) / TESTS_PER_FILE);
+  return place(
+    Array.from({ length: shardCount }, (_, shard) =>
+      TEST_FILES.slice(getFirstFile(shard), getFirstFile(shard + 1)),
+    ),
+  );
 }
 
 /** What Argos does: longest first, each to the shard with the least work. */
@@ -128,17 +124,16 @@ export const SAVED_DURATION = SPLITS.count.duration - SPLITS.time.duration;
 
 /** The fewest shards, split by count, that are done as early as Argos's. */
 function addShardsUntilAsFast(): Split {
-  for (let count = SHARD_COUNT; count <= TEST_FILES.length; count++) {
-    const split = splitByCount(count);
-    if (split.duration <= SPLITS.time.duration) {
-      return split;
-    }
+  let split = SPLITS.count;
+  while (split.duration > SPLITS.time.duration) {
+    split = splitByCount(split.ends.length + 1);
   }
-  throw new Error("No number of shards is as fast as balancing them");
+  return split;
 }
 
 /** The speed Argos gives, bought with machines. */
 export const MORE_SHARDS = addShardsUntilAsFast();
+export const MORE_SHARD_COUNT = MORE_SHARDS.ends.length;
 
 /** The ways to a faster run, from the one the suite starts with. */
 export const SHARD_OPTIONS: {
@@ -156,9 +151,10 @@ export function getMachineTime(split: Split): number {
   return split.ends.reduce((total, end) => total + end, 0);
 }
 
-/** The share of the CI time that balancing saves, at the same speed. */
-export const SAVED_MACHINE_TIME =
-  1 - getMachineTime(SPLITS.time) / getMachineTime(MORE_SHARDS);
+/** The percentage of CI time that balancing saves, at the same speed. */
+export const SAVED_MACHINE_TIME = Math.round(
+  (1 - getMachineTime(SPLITS.time) / getMachineTime(MORE_SHARDS)) * 100,
+);
 
 /** As the app writes it: "9m 10s". */
 export function formatDuration(seconds: number): string {
