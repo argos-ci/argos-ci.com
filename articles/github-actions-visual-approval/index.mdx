@@ -122,7 +122,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-We ran this setup in January 2027 with Playwright 1.66.1 and `@argos-ci/playwright` 8.3.3, and both workflows in this article pass actionlint 1.7.12. When the upload fails, the reporter fails the run even if every test passed. With `CI=true` and no credentials, Playwright printed `1 passed`, then `Missing Argos project token. Set the ARGOS_TOKEN environment variable.`, and exited with code 1. A broken upload shows up as a red job instead of a silently missing check.
+We ran this setup in January 2027 with Playwright 1.66.1 and `@argos-ci/playwright` 8.3.3, and both workflows in this article pass actionlint 1.7.12. When the upload fails, the reporter fails the run even if every test passed. With `CI=true` and no credentials, Playwright printed `1 passed`, then `Missing Argos project API key. Set the ARGOS_TOKEN environment variable.` (versions up to 8.3.4 say "project token"), and exited with code 1. A broken upload shows up as a red job instead of a silently missing check.
 
 ## What does the Argos check report, and when does it turn green?
 
