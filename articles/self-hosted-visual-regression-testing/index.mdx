@@ -1,9 +1,10 @@
 ---
-title: "Self-hosted visual regression testing: what you can run yourself"
-description: "Self-hosted visual regression testing compared: Playwright, Vitest, BackstopJS, reg-suit, Visual Regression Tracker and Screenshotbot, plus where Argos stands."
+title: "Self-hosted visual regression testing: what you can run"
+description: "Self-hosted visual regression testing compared: Playwright, Vitest, BackstopJS, reg-suit, Visual Regression Tracker, Screenshotbot, and where Argos stands."
 category: guides
 author: greg
 date: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a self-contained server rack enclosing a small screenshot review loop, next to an open code panel"
 related:
@@ -12,7 +13,7 @@ related:
   - best-visual-regression-testing-tools
 ---
 
-The open-source visual regression testing tools that run entirely on your own infrastructure are Playwright's and Vitest's built-in screenshot assertions (baselines committed to Git), BackstopJS (local HTML reports), reg-suit (baselines in your own S3 or GCS bucket), Visual Regression Tracker (a Docker Compose server with a review UI) and the open-source edition of Screenshotbot. Argos is open source under the MIT license too, but it is operated as a managed cloud service, and self-hosting it is not officially supported or documented. This guide compares what each self-hosted option makes you run and maintain, with release dates checked in October 2026 and a reg-suit setup we tested against our own S3-compatible storage.
+The open-source visual regression testing tools that run entirely on your own infrastructure are Playwright's and Vitest's built-in screenshot assertions (baselines committed to Git), BackstopJS (local HTML reports), reg-suit (baselines in your own S3 or GCS bucket), Visual Regression Tracker (a Docker Compose server with a review UI) and the open-source edition of Screenshotbot. Argos is open source under the MIT license too, but it is operated as a managed cloud service, and self-hosting it is not officially supported or documented. This guide compares what each self-hosted option makes you run and maintain, with release dates checked in January 2027 and a reg-suit setup we tested against our own S3-compatible storage in October 2026.
 
 <MainImage />
 
@@ -121,40 +122,40 @@ Four details worth knowing before you adopt it:
 3. **Report links assume AWS.** With a custom endpoint, the printed URL still pointed at `vrt-baselines.s3.amazonaws.com`. Set `customDomain` so links reach your own host.
 4. **Nothing gets deleted.** Every commit adds a folder and the README documents no cleanup command, so add a lifecycle rule that expires old prefixes.
 
-In CI, reg-suit needs the full Git history (`fetch-depth: 0`) and a checked-out branch rather than a detached HEAD, as its [README explains](https://github.com/reg-viz/reg-suit#workaround-for-detached-head). The latest GitHub release is [v0.14.6](https://github.com/reg-viz/reg-suit/releases/tag/v0.14.6) (March 16, 2026), which only changed the token-based notifier; the `reg-suit` package itself is at 0.14.5 (August 26, 2025). Its diff engine, reg-cli, is moving to a Rust core compiled to WebAssembly, with release candidates since May 2026 ([0.19.0-rc3](https://github.com/reg-viz/reg-cli/releases/tag/0.19.0-rc3) in September).
+In CI, reg-suit needs the full Git history (`fetch-depth: 0`) and a checked-out branch rather than a detached HEAD, as its [README explains](https://github.com/reg-viz/reg-suit#workaround-for-detached-head). The latest GitHub release is [v0.14.6](https://github.com/reg-viz/reg-suit/releases/tag/v0.14.6) (March 16, 2026), which only changed the token-based notifier; the `reg-suit` package itself is at 0.14.5 (August 26, 2025). Its diff engine, reg-cli, shipped a Rust core compiled to WebAssembly in [0.19.0](https://github.com/reg-viz/reg-cli/releases/tag/0.19.0) (December 17, 2026), but reg-suit doesn't use it yet: `reg-suit-core` 0.14.5 still depends on reg-cli 0.18.
 
 ## Which self-hosted tools give you a review UI?
 
 Two options run a server with a review screen.
 
-[Visual Regression Tracker](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker) (Apache-2.0) is the closest thing to a self-hosted visual testing service. Its Docker Compose file starts the UI, the API, a migration job and PostgreSQL, and stores images on a local volume or in S3. Reviewers approve or reject results one by one or in bulk, draw ignore regions, and browse baseline history per branch, OS, browser and viewport. Comparison runs on pixelmatch, looks-same, odiff or a vision-language model through Ollama, and login can use LDAP. Playwright and Cypress agents, SDKs for JavaScript, Java, Python and .NET, and a REST API send it screenshots. It is actively developed ([5.8.0](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/releases/tag/5.8.0) shipped September 1, 2026), with caveats:
+[Visual Regression Tracker](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker) (Apache-2.0) is the closest thing to a self-hosted visual testing service. Its Docker Compose file starts the UI, the API, a migration job and PostgreSQL, and stores images on a local volume or in S3. Reviewers approve or reject results one by one or in bulk, undo a decision, draw ignore regions, and browse baseline history per branch, OS, browser and viewport. Comparison runs on pixelmatch, looks-same, odiff or a vision-language model, and login can use LDAP or OpenID Connect. Playwright and Cypress agents, SDKs for JavaScript, Java, Python and .NET, and a REST API send it screenshots.
 
-- The Docker Hub images are [amd64 only](https://hub.docker.com/r/visualregressiontracker/api/tags), so ARM servers run them under emulation.
-- The compose file pins [`postgres:12`](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/blob/e133d6b0fa704779ac4eb008ed697bc630c3dd02/docker-compose.yml#L70), whose [final release](https://www.postgresql.org/support/versioning/) was in November 2024.
-- The sample [`.env`](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/blob/e133d6b0fa704779ac4eb008ed697bc630c3dd02/.env#L48-L63) ships a default user password and a fixed JWT secret. Change both.
-- There is no pull request integration. The SDK throws "Difference found" with a link to the UI, so the test fails until someone approves.
-- Client libraries move slower than the server: the Playwright agent last shipped in July 2024, the Python SDK in March 2022.
+Version 6 came out on [November 12, 2026](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/releases/tag/6.0.0), and [6.1.0](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/releases/tag/6.1.0) the day after. It removed several old limits: the images now run on ARM servers, PostgreSQL moved from 12 to 18, and the containers no longer run as root. What to know before you install it:
 
-[Screenshotbot OSS](https://github.com/screenshotbot/screenshotbot-oss) (MPL-2.0) is the open-source core of the commercial screenshotbot.io, built around Android, iOS and Selenium screenshot tests. It integrates with GitHub, GitLab, Bitbucket, Azure DevOps and Phabricator, and supports OpenID Connect. It is written in Common Lisp: you build it with `docker-compose up --build`, configure integrations in a `config.lisp` file, and its database lives in memory with transactions logged to disk. Commits are recent (October 2, 2026, synced from the maintainers' internal repository), but there are no versioned releases, so upgrading means pulling `main`.
+- The server doesn't start until you set `JWT_SECRET`, but the sample [`.env`](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/blob/3740a62b630495dc82afd8c98e434ac9f77f2538/.env#L104-L113) still ships a default user password, user API key and database password. Change all three, and set `REGISTRATION_ENABLED=false` if only your SSO should create users.
+- Upgrading from version 5 means dumping PostgreSQL 12 and restoring it into 18. The release notes give the steps.
+- There is no pull request integration. The SDK throws "Difference found" with a link to the UI, so the test fails until someone approves and you rerun it.
+
+[Screenshotbot OSS](https://github.com/screenshotbot/screenshotbot-oss) (MPL-2.0) is the open-source core of the commercial screenshotbot.io, built around Android, iOS and Selenium screenshot tests. It integrates with GitHub, GitLab, Bitbucket, Azure DevOps and Phabricator, and supports OpenID Connect. It is written in Common Lisp: you build it with `docker-compose up --build`, configure integrations in a `config.lisp` file, and its database lives in memory with transactions logged to disk. Commits are recent (January 2, 2027, synced from the maintainers' internal repository), but there are no versioned releases, so upgrading means pulling `main`.
 
 ## Is BackstopJS still maintained?
 
-It still works, but it has not shipped since 2024. The latest npm release is 6.3.25 from September 7, 2024, and the only commit since is a README update in September 2026 (checked October 2026 on [npm](https://www.npmjs.com/package/backstopjs) and [GitHub](https://github.com/garris/BackstopJS/commits/master)). Its `puppeteer` range (`^22.1.0`) caps the default engine at Puppeteer 22.15.0 (July 2024), which runs [Chrome for Testing 127](https://pptr.dev/supported-browsers); its `playwright` range (`^1.40.1`) resolves to current Playwright on a fresh install.
+It still works, but it has not shipped since 2024. The latest npm release is 6.3.25 from September 7, 2024, and the README has asked for a new maintainer since September 2026 (checked January 2027 on [npm](https://www.npmjs.com/package/backstopjs) and [GitHub](https://github.com/garris/BackstopJS/commits/master)). A [volunteer got access](https://github.com/garris/BackstopJS/issues/1625) in October 2026, without a release so far. Its `puppeteer` range (`^22.1.0`) caps the default engine at Puppeteer 22.15.0 (July 2024), which runs [Chrome for Testing 127](https://github.com/puppeteer/puppeteer/blob/puppeteer-v22.15.0/packages/puppeteer-core/src/revisions.ts); its `playwright` range (`^1.40.1`) resolves to current Playwright on a fresh install.
 
 [BackstopJS](https://github.com/garris/BackstopJS) is fully local: scenarios in `backstop.json`, `backstop test` to compare, `backstop approve` to promote test images to references, a `--docker` flag for consistent rendering and a JUnit report for CI. With no shared review UI and no PR integration, it fits one developer or a stable list of URLs (more in [BackstopJS alternative](/blog/backstopjs-alternative)). Lost Pixel, which older lists also mention, has an [archived repository](https://github.com/lost-pixel/lost-pixel).
 
 ## How do the self-hosted options compare?
 
-Release data checked in October 2026 on GitHub, npm and Docker Hub.
+Release data checked on January 2, 2027 on GitHub and npm.
 
 | Option                        | What you run                         | Baselines live in               | Review UI                          | PR integration                                  | License    | Latest release                |
 | ----------------------------- | ------------------------------------ | ------------------------------- | ---------------------------------- | ----------------------------------------------- | ---------- | ----------------------------- |
-| Playwright `toHaveScreenshot` | Your test runner                     | Git                             | HTML report (expected/actual/diff) | Failing test                                    | Apache-2.0 | 1.63.0, Sep 4, 2026           |
-| Vitest `toMatchScreenshot`    | Your test runner                     | Git                             | UI mode A/B slider                 | Failing test                                    | MIT        | 5.0.3, Sep 30, 2026           |
+| Playwright `toHaveScreenshot` | Your test runner                     | Git                             | HTML report (expected/actual/diff) | Failing test                                    | Apache-2.0 | 1.66.1, Dec 17, 2026          |
+| Vitest `toMatchScreenshot`    | Your test runner                     | Git                             | UI mode A/B slider                 | Failing test                                    | MIT        | 5.1.2, Nov 25, 2026           |
 | BackstopJS                    | CLI, optional Docker image           | Local folder, usually in Git    | Local HTML report                  | None (JUnit report)                             | MIT        | 6.3.25, Sep 7, 2024           |
 | reg-suit                      | CLI plus an S3 or GCS bucket         | Bucket, one folder per commit   | Static HTML report                 | Status via hosted GitHub App, or PR/MR comments | MIT        | v0.14.6, Mar 16, 2026         |
-| Visual Regression Tracker     | UI, API, migration job, PostgreSQL   | PostgreSQL plus a volume or S3  | Approve/reject, bulk actions       | None, the SDK fails the test                    | Apache-2.0 | 5.8.0, Sep 1, 2026            |
-| Screenshotbot OSS             | Common Lisp server built from source | Server disk, in-memory database | Yes                                | GitHub, GitLab, Bitbucket, Azure DevOps         | MPL-2.0    | None; last commit Oct 2, 2026 |
+| Visual Regression Tracker     | UI, API, migration job, PostgreSQL   | PostgreSQL plus a volume or S3  | Approve/reject, bulk actions       | None, the SDK fails the test                    | Apache-2.0 | 6.1.0, Nov 13, 2026           |
+| Screenshotbot OSS             | Common Lisp server built from source | Server disk, in-memory database | Yes                                | GitHub, GitLab, Bitbucket, Azure DevOps         | MPL-2.0    | None; last commit Jan 2, 2027 |
 
 ## Can you self-host Argos?
 
@@ -162,17 +163,24 @@ Not in a supported way. The code is public: the whole Argos platform (backend, f
 
 > Argos is operated as a managed cloud service, and that is the supported way to run it. Self-hosting is not officially supported or documented: the production setup targets AWS and depends on PostgreSQL, RabbitMQ, Redis, S3, and DynamoDB, plus integrations such as the GitHub App and Stripe.
 
-The same page adds that you would be on your own to deploy and operate those services. If your organization has strict hosting or compliance requirements, [contact Argos](/contact) about the Enterprise plan.
+The same page adds that you would be on your own to deploy and operate those services. There is no license fee, but Argos plans only cover the cloud service. If your organization has strict hosting or compliance requirements, [contact us](/contact) about the Enterprise plan.
+
+One part does run on your machine: the diff engine. Since CLI 7.5, [`argos diff`](/docs/reference/argos-command-line-interface-cli) compares two folders of screenshots locally, without an account, an API key or an upload. It doesn't store baselines or give you a review page, but it can replace pixelmatch in a setup of your own. Like reg-suit it exits 0 when something changed, so read the result to fail the job:
+
+```bash
+npx @argos-ci/cli diff ./baseline ./screenshots --json \
+  | jq -e 'all(.results[]; .status != "changed")'
+```
 
 ## What do teams asking for self-hosting actually need?
 
 Usually one of these, and each points to a different answer:
 
 - **Screenshots must not leave our network.** Only the self-hosted options qualify. With reg-suit, that means internal object storage and the token-based notifier, not the hosted GitHub App.
-- **Data must stay in one region.** Self-host, or check where your vendor stores data. Argos stores screenshots on AWS S3 in the US, replicated to the EU (see [security](/security)), so a rule that data never leaves the EU rules out the managed service.
+- **Data must stay in one region.** Self-host, or check where your vendor stores data. Argos stores screenshots on AWS S3 in the US, replicated to the EU, and you can't choose the region (see [security](/security)). A rule that data never leaves the EU rules out the managed service.
 - **The vendor must not see our source code or reach our app.** Tools that capture in your CI need neither. Argos receives the screenshots you upload, commit metadata and pull request information, not your source code, and offers a GitHub mode without content permissions. Your own tests take the screenshots, so Argos needs no network access to the application under test.
 - **We need audit evidence.** A self-hosted tool joins your own audit scope. Argos is SOC 2 Type II compliant, audited by Prescient Security and monitored through Vanta ([announcement](/blog/soc-2)), and encrypts GitHub and GitLab tokens at rest.
-- **Single sign-on.** Visual Regression Tracker supports LDAP, Screenshotbot OSS supports OpenID Connect, and Argos offers SAML SSO with SCIM provisioning (see [pricing](/pricing)).
+- **Single sign-on.** Visual Regression Tracker supports LDAP and OpenID Connect, Screenshotbot OSS supports OpenID Connect, and Argos offers SAML SSO with SCIM provisioning (see [pricing](/pricing)).
 - **Cost at volume.** Self-hosting turns a per-screenshot bill into infrastructure and maintenance time.
 
 ## Which option should you choose?
@@ -180,7 +188,7 @@ Usually one of these, and each points to a different answer:
 - **Choose Playwright or Vitest built-in comparison** if you have a few dozen screenshots, one CI image, and reviewers who are fine reading PNG diffs in pull requests.
 - **Choose BackstopJS** if you want URL-and-selector scenarios without test code, and accept a tool whose last release was in September 2024.
 - **Choose reg-suit** if you want baselines out of Git, in a bucket you control and keyed by commit, and can add the CI gate and bucket policies yourself.
-- **Choose Visual Regression Tracker** if you need a self-hosted review UI with approvals and LDAP, and can run PostgreSQL and amd64 containers.
+- **Choose Visual Regression Tracker** if you need a self-hosted review UI with approvals and your own SSO, and can operate PostgreSQL and a few containers. Its images are prebuilt, so it is the easier of the two servers to start with.
 - **Choose Screenshotbot OSS** if you also test Android or iOS screenshots, want PR integrations from your own server, and can operate a Common Lisp application.
 - **Choose Argos** if your requirement is about trust rather than location: open-source code you can audit, SOC 2 Type II, capture in your own CI and review on the pull request, without operating the stack.
 
@@ -196,11 +204,11 @@ Not with official support. Argos runs as a managed cloud service, self-hosting i
 
 ### What is the easiest self-hosted visual testing tool with a review UI?
 
-Visual Regression Tracker. One Docker Compose file starts the UI, the API, a migration job and PostgreSQL, and Playwright or Cypress agents send screenshots to it. Change the default password and JWT secret before exposing it, and plan for amd64-only images and the pinned PostgreSQL 12.
+Visual Regression Tracker. One Docker Compose file starts the UI, the API, a migration job and PostgreSQL, and Playwright or Cypress agents send screenshots to it. Set a `JWT_SECRET` and change the default user password, API key and database password before exposing it. Install version 6, which runs on ARM and on PostgreSQL 18.
 
 ### Is BackstopJS still maintained?
 
-Not actively. The latest npm release, 6.3.25, dates from September 7, 2024, and the only commit since then is a README update in September 2026. It still runs, but its default Puppeteer engine is capped at Puppeteer 22 (Chrome 127), so prefer its Playwright engine for current browsers.
+Not actively. The latest npm release, 6.3.25, dates from September 7, 2024, and as of January 2027 its README asks for a new maintainer. It still runs, but its default Puppeteer engine is capped at Puppeteer 22 (Chrome 127), so prefer its Playwright engine for current browsers.
 
 ### Can I store Playwright baselines in S3?
 
@@ -208,4 +216,4 @@ Not natively. Playwright closed the request for remote baseline storage as "not 
 
 ## Conclusion
 
-Committed baselines cost nothing to run, reg-suit moves storage into your own bucket but leaves the CI gate to you, and Visual Regression Tracker and Screenshotbot OSS add a review UI in exchange for a server to patch. If what you need is auditable code and capture in your own CI rather than your own servers, Argos covers that as a managed service: start with the [Argos docs](/docs).
+Committed baselines cost nothing to run, reg-suit moves storage into your own bucket but leaves the CI gate to you, and Visual Regression Tracker and Screenshotbot OSS add a review UI in exchange for a server to patch. If what you need is code you can read and capture in your own CI rather than your own servers, Argos covers that as a managed service: start with the [Argos docs](/docs).

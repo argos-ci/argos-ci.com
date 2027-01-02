@@ -1,26 +1,29 @@
 ---
 title: From AI generated prototype to production Rust algorithm
-description: We asked an AI agent to design a diff mask fingerprinting algorithm, validated the approach, and turned it into a fast Rust module running in the core of Argos.
+description: "We asked an AI agent for an algorithm that recognizes the same visual change twice, tested it on real diffs, and shipped it in Rust at the core of Argos."
 category: engineering
 author: greg
 date: 2026-02-10
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of loose prototype modules converging into one machined block, representing an AI-generated design hardened into production Rust"
 ---
 
 <MainImage />
 
+> **Update, January 2027:** the algorithm still runs on every diff, but it moved. Since November 2026, Argos computes the fingerprint inside [iris](https://github.com/argos-ci/iris), our open source diff engine, and the separate `mask-fingerprint` repository is archived. We checked that both versions give the same fingerprints, so the changes that teams had ignored kept matching.
+
 ## Context
 
-Argos is a visual testing tool. Each test produces visual diffs, represented as mask overlays or, more concretely, sets of changed pixel coordinates. Most tools stop at showing the diff. **Argos treats diffs as data and builds higher level features on top of them** as part of its [visual testing platform](https://argos-ci.com/diff).
+Argos is a visual testing tool. Each test produces visual diffs, represented as mask overlays or, more concretely, sets of changed pixel coordinates. Most tools stop at showing the diff. **Argos treats diffs as data and builds higher level features on top of them** as part of its [visual testing platform](/diff).
 
-We compute statistics on change occurrences across auto approved builds, usually on the main branch. That lets us detect flaky tests and suppress recurring noise automatically, similar to what we describe in our [flaky test detection documentation](https://argos-ci.com/docs/learn/reliability-and-flakiness/flaky-test-detection). We also auto approve changes that were already approved earlier on the same branch to keep reviews fast and friction low, which is also related to our [flaky management features](https://argos-ci.com/stabilize).
+We compute statistics on change occurrences across auto approved builds, usually on the main branch. That lets us detect flaky tests and suppress recurring noise automatically, similar to what we describe in our [flaky test detection documentation](/docs/learn/reliability-and-flakiness/flaky-test-detection). We also auto approve changes that were already approved earlier on the same branch to keep reviews fast and friction low, which is also related to our [flaky management features](/stabilize).
 
 All of this depends on one core primitive: **reliably recognizing when two diffs represent the same change, or close enough, even across time and small variations.**
 
 ## The problem
 
-Our first implementation used the sha 256 of the mask image produced by our diffing library. Same mask, same sha, same change. Simple and correct. The way those masks are computed is described in our [diff algorithm documentation](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#the-diff-algorithm).
+Our first implementation used the sha 256 of the mask image produced by our diffing library. Same mask, same sha, same change. Simple and correct. The way those masks are computed is described in our [diff algorithm documentation](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#the-diff-algorithm).
 
 Also too strict.
 
@@ -89,7 +92,7 @@ I asked the AI to generate a test using real diff PNG fixtures from our codebase
 
 After a bit of parameter tuning on grid size and density thresholds, the fingerprints matched where they should and diverged where they should. **We had a working baseline in minutes, not days.**
 
-Then reality kicked in: this code runs everywhere in Argos, across many repositories and workflows, including more advanced review setups that we regularly ship and document in our [changelog](https://argos-ci.com/changelog).
+Then reality kicked in: this code runs everywhere in Argos, across many repositories and workflows, including more advanced review setups that we regularly ship and document in our [changelog](/changelog).
 
 ## Performance limits in TypeScript
 
@@ -129,7 +132,7 @@ diff-B1.png: 4.1ms
 big-change.png: 393ms
 ```
 
-**About three times faster on large masks**, and consistently faster across the board. Good enough to ship in the core visual testing pipeline.
+**2.5 times faster on the large mask**, and 2.7 to 7.8 times faster on the small ones. Good enough to ship in the core visual testing pipeline.
 
 I pushed it to a dedicated repository, set up CI and publishing with AI help, and had a ready to use npm package with Rust bindings shortly after.
 
@@ -145,7 +148,7 @@ Each change was reviewed and re benchmarked before rollout. We deployed progress
 
 Today, **flaky detection and auto approval in Argos are powered by this Rust fingerprinting algorithm built with AI assistance.**
 
-The project is open source, although tightly coupled to Argos. If you want to inspect or reuse it, it is here: https://github.com/argos-ci/mask-fingerprint/
+The project is open source, although tightly coupled to Argos. The original version is in the archived [mask-fingerprint repository](https://github.com/argos-ci/mask-fingerprint), and the one in production today is part of [iris](https://github.com/argos-ci/iris).
 
 ## Takeaway
 

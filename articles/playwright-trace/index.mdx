@@ -1,69 +1,187 @@
 ---
-title: "Time-travel debugging: a Playwright traces tutorial"
-description: "Learn Playwright traces for faster CI debugging. Step through failures, inspect changes, and fix tests with confidence."
+title: "Playwright traces: debug a test that only fails in CI"
+description: "Which trace mode to record, how to open a Playwright trace, what to read first, and how to get traces out of GitHub Actions. Checked on Playwright 1.66."
 category: guides
 author: jeremy
 date: 2023-12-12
-updatedAt: 2026-12-02
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a timeline with a playhead stopped on one enlarged, inspected frame"
 ---
 
-**Ever wished you could replay a test that failed in your CI?** That's where Playwright Traces come in! This guide shows how it seamlessly fits into your CI workflow, making bug-hunting easier and more effective.
+A Playwright trace is a recording of one test run: every action, the DOM before and after it, the network requests, the console and the source line. When a test fails in CI and passes on your machine, open the trace instead of guessing. Set `trace: "retain-on-failure"`, keep the `playwright-report` folder as a CI artifact, and read the error, then the last action before it, then the failed requests.
 
 <MainImage />
 
-## Debugging Trace in Action
+## Which trace mode should you use?
 
-Let's jump right into a practical scenario. In the video below, I'll show how to use the Playwright Trace Viewer to inspect a failed test, identify the issue, and apply a fix.
+The default is `off`, and Playwright's starter config uses `on-first-retry`. That mode records the **retry**, not the run that failed. We ran a test that fails once and then passes, with `retries: 2` on Playwright 1.66.1:
+
+| Mode                            | Kept for a flaky test (fails, then passes) | Kept for a test that fails three times |
+| ------------------------------- | ------------------------------------------ | -------------------------------------- |
+| `on-first-retry`                | The passing retry only                     | First retry                            |
+| `on-all-retries`                | The passing retry only                     | Both retries                           |
+| `retain-on-failure`             | The failed run                             | All three runs                         |
+| `retain-on-first-failure`       | The failed run                             | First run                              |
+| `retain-on-failure-and-retries` | The failed run and the passing retry       | All three runs                         |
+
+- **Hunting a flaky test:** use `retain-on-failure-and-retries`. You get the failing run and a passing one to compare it with.
+- **No retries configured:** use `retain-on-failure`. `on-first-retry` records nothing without `retries`.
+- **A large suite where recording slows you down:** keep `on-first-retry`. The other modes above, except `on-all-retries`, record the first run of every test and throw away the ones that pass. Playwright calls `on`, which keeps them all, [performance heavy](https://playwright.dev/docs/trace-viewer#tracing-on-ci).
+
+```ts
+// playwright.config.ts
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  retries: process.env.CI ? 2 : 0,
+  reporter: [["html", { open: "never" }]],
+  use: {
+    trace: "retain-on-failure",
+  },
+});
+```
+
+For one local run, skip the config: `npx playwright test --trace on`. With Python, pytest-playwright has its own flag: `pytest --tracing retain-on-failure`.
+
+## How do you open a trace?
+
+Playwright writes one `trace.zip` per recorded run in `test-results/`, and the HTML report links to it. Four ways to open it:
+
+```sh
+# The HTML report, where each test links to its trace
+npx playwright show-report
+
+# A trace file
+npx playwright show-trace path/to/trace.zip
+
+# A trace at a URL
+npx playwright show-trace https://example.com/trace.zip
+```
+
+The fourth is [trace.playwright.dev](https://trace.playwright.dev): drop the zip on the page. It loads the trace in your browser and doesn't send it anywhere.
+
+Since Playwright 1.59 you can also read a trace [in the terminal](https://playwright.dev/docs/release-notes#version-159), which is how a coding agent should do it:
+
+```sh
+npx playwright trace open test-results/checkout-pays-for-the-order/trace.zip
+npx playwright trace errors
+npx playwright trace actions
+npx playwright trace requests --failed
+npx playwright trace console
+npx playwright trace close
+```
+
+## What should you look at first?
+
+Take a checkout test that clicks "Pay $128" and expects "Payment received". The error says:
+
+```txt
+Locator:  getByRole('status')
+Expected: "Payment received"
+Received: ""
+Timeout:  5000ms
+  14 × locator resolved to <p role="status"></p>
+```
+
+It tells you what was missing, not why. The trace does, in four steps.
+
+1. **Errors tab.** It points at the action that failed. Here the element exists and stays empty for five seconds, so the locator is right and the app never answered.
+2. **The action before the error.** Select the click and compare the **Before** and **After** snapshots. They are real DOM, so you can inspect them with DevTools. The **Log** tab shows what Playwright waited for: visible, enabled, stable. A click on the wrong element, or a page that wasn't ready, shows here.
+3. **Network tab.** Double-click an action to keep only the requests made during it. In our example, one line explains the failure:
+
+   ```txt
+   0:00.720  POST  503  orders  2ms
+   ```
+
+4. **Console tab.** It mixes the browser's messages and your test's. Ours says `Order failed 503`.
+
+The test was right: the payment API was down, and a longer timeout would have changed nothing. The same order works for most failures:
+
+| What you see in the trace                         | Likely cause                       | Fix                                                                                         |
+| ------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------- |
+| A 4xx or 5xx request just before the error        | Backend, test data or expired auth | Fix the environment, or mock the request                                                    |
+| The After snapshot shows a spinner or skeleton    | The test moved on too early        | Assert on the loaded state, not on a delay                                                  |
+| The click happened, and nothing changed           | The page wasn't hydrated yet       | Wait for something that only exists once the page is interactive                            |
+| The locator matches two elements, or a hidden one | Ambiguous locator                  | [Use a stricter locator](/blog/playwright-locators)                                         |
+| Same actions, different layout                    | Other viewport, fonts or browser   | [Run the same Docker image in both places](/blog/playwright-screenshots-differ-macos-linux) |
+
+The video below walks through a locator failure in the viewer. It was recorded in December 2023, so details of the interface may differ.
 
 <iframe
   width="800"
   height="400"
   src="https://www.youtube.com/embed/MTgNbdG6I3A"
-  title="Argos Playwright Demo"
+  title="Fixing a failing test with the Playwright Trace Viewer"
   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture;"
   allowFullScreen
   className="mx-auto"
 />
 
-In this video, I focus on resolving a complex locator issue. Besides this, Playwright Trace Viewer offers an extensive array of features for pinpointing test failures, including network logs, and console messages or step-by-step snapshots, not covered here.
+## How do you get traces out of CI?
 
-## Integrating with Your CI
+Upload the HTML report. It contains the traces, so one artifact is enough:
 
-### 1. Record Traces when a Test Fails
+```yaml
+# .github/workflows/playwright.yml
+- run: npx playwright test
+- uses: actions/upload-artifact@v7
+  if: ${{ !cancelled() }}
+  with:
+    name: playwright-report
+    path: playwright-report/
+    retention-days: 7
+```
 
-To automatically record traces on your CI, simply update your Playwright config file with these options:
+`!cancelled()` matters: without it, GitHub skips the step when the tests fail, which is the only time you need it. Download the artifact, unzip it and run `npx playwright show-report <folder>`. Since Playwright 1.60, `show-report` also opens the `.zip` directly. Opening `index.html` from disk shows the report but not the traces, because the viewer needs a server.
+
+With shards, each job has its own report. Use the `blob` reporter and [merge the reports](https://playwright.dev/docs/test-sharding#merging-reports-from-multiple-shards) first.
+
+**Treat traces as sensitive.** A trace stores request headers, cookies, request and response bodies, and the values your test typed. Playwright's docs [warn about it](https://playwright.dev/docs/ci-intro#properly-handling-secrets): upload traces only to a store you trust, use test accounts, and keep the retention short.
+
+## How do you open traces without downloading artifacts?
+
+The [Argos Playwright reporter](/docs/reference/playwright#automatic-artifacts) uploads the traces and failure screenshots Playwright records:
 
 ```ts
-retries: 1,
-use: {
-  trace: 'on-first-retry',
-}
+// playwright.config.ts
+import { createArgosReporterOptions } from "@argos-ci/playwright/reporter";
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  retries: process.env.CI ? 2 : 0,
+  reporter: [
+    ["list"],
+    [
+      "@argos-ci/playwright/reporter",
+      createArgosReporterOptions({ uploadToArgos: !!process.env.CI }),
+    ],
+  ],
+  use: {
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+});
 ```
 
-Now, whenever a test fails, Playwright retries it and records a trace of that first retry, ready for download or online viewing with a third-party reporter. `on-first-retry` needs `retries` to be set: without retries, use `trace: 'retain-on-failure'` to keep a trace of every failed test.
+In the build, a test that failed for good is listed under **Framework test failures**, and one that passed on a retry under **Framework retried failures**. Select its screenshot, then **Trace** in the **Metadata** panel: the recording opens in the hosted Playwright Trace Viewer.
 
-### 2. Open Trace Files
+Three things to know:
 
-To open a Trace file, either upload it to [trace.playwright.dev](https://trace.playwright.dev) or run the command:
+- A trace is attached to the snapshots of the attempt that recorded it. With `on-first-retry`, the failure screenshot of the first attempt has no trace of its own, and the link offers the one from the retry instead. `retain-on-failure` puts the right trace next to the right screenshot.
+- Traces are free. Each failure screenshot counts as one screenshot, and a trace above 50 MB is skipped.
+- If you don't run visual tests, the HTML report and an artifact do the job. Argos makes sense when you also want the [visual changes](/diff) of the pull request in the same place.
 
-```sh
-npx playwright show-trace <TRACE_FILE_PATH>.zip
-```
+## Frequently asked questions
 
-### 3. Third-Party Reporting with Argos
+### Why is there no trace for my failed test?
 
-To enhance your workflow, you can integrate your CI with [Argos](https://argos-ci.com) for direct access to Playwright Traces online. This seamless connection eliminates the need to download trace files, offering a more streamlined approach.
+Most often because `trace` is `on-first-retry` and `retries` is 0, which is Playwright's default. Set `retries`, or use `retain-on-failure`. If the trace exists locally but not in CI, check that the upload step runs when the tests fail.
 
-Check out the [Argos Playwright setup guide](https://argos-ci.com/docs/quickstart/playwright-quickstart) for easy integration steps.
+### Can you share a Playwright trace with a link?
 
-![GitHub pull request with Playwright tests failing and Argos monitoring it](/assets/articles/playwright-trace/github-failed-test.png)
+Yes, if the zip is at a URL the browser can fetch: `https://trace.playwright.dev/?trace=<url>`. The server must allow cross-origin requests. Anyone with that URL can read the whole trace, so don't do this with a private environment.
 
-![Argos with direct Playwright Trace access](/assets/articles/playwright-trace/argos-with-trace.png)
+### Is a trace better than a video?
 
-## Sources
-
-- [Playwright Trace Viewer Documentation](https://playwright.dev/docs/trace-viewer)
-- [Argos Documentation](https://argos-ci.com/docs)
-- [Debbie O'Brien's Video on Playwright Traces](https://www.youtube.com/watch?v=lfxjs--9ZQs) by [Debbie O'Brien](https://x.com/debs_obrien)
+For debugging, yes. A video shows pixels. A trace lets you inspect the DOM at each action, the requests and the console. Keep video for showing a bug to someone who won't open a viewer.

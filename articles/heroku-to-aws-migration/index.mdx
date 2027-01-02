@@ -1,19 +1,22 @@
 ---
 title: Migrating Argos from Heroku to AWS
-description: Lessons and technical details from Argos’ move off of Heroku Postgres onto Amazon EC2 and RDS, and a playbook others can follow for large‑scale PostgreSQL migrations.
+description: "How we moved a 300 GB PostgreSQL database from Heroku to Amazon RDS with two short maintenance windows: the plan, the commands and the pitfalls."
 slug: heroku-to-aws-migration
 category: engineering
 author: greg
 date: 2026-03-06
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of data flowing from a small platform holding one database to a larger platform holding three"
 ---
 
 <MainImage />
 
+> **Update, January 2027:** the application servers followed in March 2026, so the whole app now runs on AWS. If you plan a similar move today, two things are simpler. `wal-e` is [obsolete](https://github.com/wal-e/wal-e): use [WAL-G](https://github.com/wal-g/wal-g), which can read its archives. And PostgreSQL 19 can [synchronize sequences](https://www.postgresql.org/docs/current/logical-replication-sequences.html) between two servers that run it, which replaces our script.
+
 ## Introduction
 
-In 2025 the Argos team undertook a complex database migration: moving our production PostgreSQL database from Heroku to AWS. At the time, our database was **close to 300 GB**, with large tables such as `screenshots` containing **around 250 million rows**. The motivation was two‑fold-improve performance and reduce costs-while keeping downtime to a minimum for our users. Migrating this volume of data without breaking production requires careful planning, deep knowledge of PostgreSQL internals and AWS services, and clear communication among engineers.
+In 2025 the Argos team undertook a complex database migration: moving our production PostgreSQL database from Heroku to AWS. At the time, our database was **close to 300 GB**, with large tables such as `screenshots` containing **around 250 million rows**. The goal was to improve performance and reduce costs, while keeping downtime to a minimum for our users. Migrating this volume of data without breaking production requires careful planning, deep knowledge of PostgreSQL internals and AWS services, and clear communication among engineers.
 
 This article shares why we left Heroku, the exact steps taken to perform the migration, and the challenges we encountered along the way. We hope that by documenting our experience, other teams can learn from our successes and pitfalls when undertaking similar migrations.
 
@@ -35,7 +38,7 @@ Heroku Postgres is also expensive for what it provides. Since it ultimately runs
 
 ### Declining product and support
 
-Beyond technical concerns, we also saw clear product signals that Heroku was slowly declining. In early 2026, Salesforce announced it would stop selling Heroku Enterprise after acquiring the platform in 2010. This is not an official end-of-life, but ending Enterprise sales felt like **the beginning of the end**. For us, it validated the decision to move to infrastructure we control directly.
+Beyond technical concerns, we also saw clear product signals that Heroku was slowly declining. In February 2026, Salesforce, which acquired Heroku in 2010, [announced](https://www.heroku.com/blog/an-update-on-heroku/) that it would no longer offer Enterprise contracts to new customers. This is not an end of life: the platform is still maintained, existing contracts can be renewed, and since December 2026 the announcement says that new Enterprise contracts are available in limited cases. But it felt like **the beginning of the end**, and it validated the decision to move to infrastructure we control directly.
 
 ## High‑level migration plan
 
@@ -83,7 +86,7 @@ Once RDS was ready we moved on to building the temporary EC2 server.
 
 ### Provisioning the EC2 instance and installing Postgres
 
-We launched a `t3.xlarge` EC2 instance in `us-east-1` with 4 vCPUs, 16 GB RAM and 300 GB of `io1` storage. We chose Amazon Linux 2 and installed PostgreSQL 17:
+We launched a `t3.xlarge` EC2 instance in `us-east-1` with 4 vCPUs, 16 GB RAM and 300 GB of `io1` storage. We chose Amazon Linux 2023 and installed PostgreSQL 17:
 
 ```sh
 sudo dnf update -y
@@ -117,7 +120,8 @@ Next we prepared Postgres for continuous recovery. We created `postgresql.conf` 
 
 - `wal_level = logical` – enables logical decoding; without it, WAL only supports physical replication.
 - `restore_command = '… wal-e wal-fetch "%f" "%p"'` – instructs Postgres how to fetch future WAL segments.
-- `max_wal_senders = 30` and `hot_standby = on` – allow connections while in recovery.
+- `hot_standby = on` – allows read-only connections while in recovery.
+- `max_wal_senders = 30` – must be at least the value set on the primary.
 
 We also recreated the `pg_wal` directory and removed orphaned tablespace links. Finally we placed a `standby.signal` file in the data directory and started the service:
 
@@ -190,7 +194,7 @@ JOIN pg_namespace n ON n.oid = c.relnamespace;
 SELECT * FROM pg_stat_subscription;
 ```
 
-It took roughly **eight hours** for RDS to copy 300 GB of data. After the copy phase, the subscription entered the ‘r’ (replicating) state for all tables, indicating that only incremental changes were being streamed.
+It took roughly **eight hours** for RDS to copy 300 GB of data. After the copy phase, every table of the subscription reached the `r` (ready) state, indicating that only incremental changes were being streamed.
 
 ### Catching up and switching to RDS
 
@@ -201,7 +205,7 @@ DROP SUBSCRIPTION sub_from_ec2;
 ALTER DATABASE argos RESET statement_timeout;
 ```
 
-Logical replication does **not** replicate sequence values, so we ran a small Node.js script (`sync‑sequences.js`) that computes the maximum value of each identity column on RDS and executes `setval()` to advance sequences to the correct next value. This step is **critical** to prevent primary‑key collisions when the application begins writing to RDS.
+Logical replication does **not** replicate sequence values in PostgreSQL 17, so we ran a small Node.js script (`sync‑sequences.js`) that computes the maximum value of each identity column on RDS and executes `setval()` to advance sequences to the correct next value. This step is **critical** to prevent primary‑key collisions when the application begins writing to RDS.
 
 Finally, we updated the application configuration:
 

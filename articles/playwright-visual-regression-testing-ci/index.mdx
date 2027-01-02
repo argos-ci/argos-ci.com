@@ -4,7 +4,7 @@ description: "How to run Playwright visual regression testing in CI: toHaveScree
 category: guides
 author: greg
 date: 2026-08-18
-updatedAt: 2026-10-21
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a CI pipeline ending in a pixel-by-pixel screenshot comparison"
 related:
@@ -13,13 +13,13 @@ related:
   - speed-up-playwright
 ---
 
-Playwright ships visual regression testing out of the box: `expect(page).toHaveScreenshot()` captures a screenshot, compares it pixel by pixel against a baseline image committed to your repo, and fails the test if they differ. To make it reliable in CI, you need one thing above all: screenshots must always be generated on the same OS and browser version, which in practice means running Playwright in Docker and updating baselines from CI, not from your laptop. This guide covers the full setup, the workflows that keep it sane, and what to do when git-committed baselines stop scaling.
+Playwright ships visual regression testing out of the box: `expect(page).toHaveScreenshot()` captures a screenshot, compares it pixel by pixel against a baseline image committed to your repo, and fails the test if they differ. To make it reliable in CI, you need one thing above all: screenshots must always be generated on the same OS and browser version, which in practice means running Playwright in Docker and updating baselines from CI, not from your laptop. This guide covers the setup, how to update baselines, and what to do when images in Git become a burden. Samples checked on Playwright 1.66.1 in January 2027.
 
 <MainImage />
 
 ## How does toHaveScreenshot work?
 
-`toHaveScreenshot` is a built-in Playwright assertion. The first time a test runs, it saves a reference image next to the test file; every subsequent run compares the new capture against that reference using the [pixelmatch](https://github.com/mapbox/pixelmatch) library.
+`toHaveScreenshot` is a built-in Playwright assertion. The first time a test runs, it saves a reference image next to the test file and **fails**, so a missing baseline never passes unnoticed. Every later run compares the new capture with that reference using a copy of the [pixelmatch](https://github.com/mapbox/pixelmatch) library.
 
 ```ts
 import { expect, test } from "@playwright/test";
@@ -30,7 +30,7 @@ test("homepage", async ({ page }) => {
 });
 ```
 
-Baselines live on disk, in a folder named after the test file. For `home.spec.ts`, Playwright creates:
+Baselines live on disk, in a folder named after the test file. For `home.spec.ts` in a project called `chromium`, Playwright creates:
 
 ```
 tests/
@@ -39,22 +39,23 @@ tests/
     homepage-chromium-linux.png
 ```
 
-Note the suffix: `chromium-linux`. Playwright encodes the **browser and platform into the baseline filename** because rendering differs across operating systems. Fonts, anti-aliasing, and subpixel rounding are not identical on macOS, Linux, and Windows. A baseline generated on your Mac is named `homepage-chromium-darwin.png` and is simply _missing_ when the test runs on a Linux CI runner. This single detail drives the entire CI strategy below. You can customize the layout with `snapshotPathTemplate` in your config, but the platform constraint remains.
+Note the suffix: `chromium-linux`. Playwright puts the **project name and the platform in the baseline filename** because rendering differs across operating systems. Fonts, anti-aliasing, and subpixel rounding are not identical on macOS, Linux, and Windows. A baseline generated on your Mac is named `homepage-chromium-darwin.png` and is simply _missing_ when the test runs on a Linux CI runner. This single detail drives the entire CI strategy below. You can change the layout with `snapshotPathTemplate` in your config, but not the rendering: [macOS and Linux differ by tens of thousands of pixels](/blog/playwright-screenshots-differ-macos-linux) on a page of text.
 
 ### The options that matter
 
-A bare `toHaveScreenshot()` is too strict for real apps. These options handle the usual sources of noise:
+These options handle the usual sources of noise:
 
 ```ts
 await expect(page).toHaveScreenshot("dashboard.png", {
   fullPage: true, // capture the whole scrollable page, not just the viewport
-  maxDiffPixels: 100, // tolerate up to 100 differing pixels
+  maxDiffPixels: 50, // tolerate up to 50 differing pixels
   mask: [page.getByTestId("live-chart")], // paint dynamic regions in pink
   stylePath: "./screenshot.css", // inject CSS to hide or freeze elements
 });
 ```
 
-- **`maxDiffPixels` / `maxDiffPixelRatio`** set an absolute or relative tolerance before the assertion fails. Start at zero and only raise it for screenshots that legitimately jitter.
+- **`threshold`** decides which pixels count as different, from 0 (strict) to 1. The default, 0.2, is lenient: it lets a text color go from `#333333` to `#666666`. We recommend 0.1.
+- **`maxDiffPixels` / `maxDiffPixelRatio`** set how many of those pixels are allowed. The default is zero. Raise it only on the screenshots that need it. [Our measurements](/blog/playwright-screenshot-threshold) show what each value lets through.
 - **`mask`** covers elements (ads, timestamps, avatars) with a solid overlay so they never diff.
 - **`fullPage`** captures beyond the viewport, useful for landing pages.
 - **`animations: "disabled"`** is already the default for `toHaveScreenshot`: CSS animations are frozen and the text caret is hidden automatically.
@@ -67,43 +68,47 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   expect: {
     toHaveScreenshot: {
-      maxDiffPixels: 100,
+      threshold: 0.1,
       stylePath: "./screenshot.css",
     },
   },
 });
 ```
 
-Masking and tolerances reduce flakiness, but they don't remove the need to stabilize what you capture: wait for fonts and images, settle the network, neutralize animations. We wrote a dedicated guide on [screenshot stabilization](/blog/screenshot-stabilization) that applies to any tool, including native Playwright.
+Masking and tolerances reduce flakiness, but they don't replace a stable page: wait for the data and the images, fix the dates, seed the random values. We wrote a dedicated guide on [screenshot stabilization](/blog/screenshot-stabilization) that applies to any tool, including native Playwright.
 
 ## How do you run Playwright visual tests in CI?
 
 The golden rule: **generate and compare baselines in one environment only.** If baselines come from macOS laptops and CI runs Linux, every run either misses baselines or fails on rendering drift. The standard fix is to make Linux-in-Docker the single source of truth.
 
-Use the official Playwright image, pinned to your exact Playwright version so browser binaries match:
+Use the official Playwright image, pinned to your exact Playwright version, patch number included. The browser changes with it: 1.65.1 and 1.66.1 both moved Chromium to a new major version, so a loose version range can [change your screenshots](/blog/playwright-upgrade-screenshots-changed) without you touching anything.
 
 ```yaml
 # .github/workflows/tests.yml
 name: Tests
-on: [push]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.61.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm ci
       - run: npx playwright test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
           path: playwright-report/
 ```
 
-Uploading the HTML report on failure is essential: it contains the actual/expected/diff images, and it's the only way anyone can see _what changed_ without rerunning locally.
+The HTML report needs the `html` reporter in your config. It contains the expected, actual and diff images, so a reviewer can see what changed without running anything. Since Playwright 1.66, it can also blink between expected and actual, which makes a one-pixel shift easy to spot.
 
 ### Updating baselines with --update-snapshots
 
@@ -113,17 +118,20 @@ When a change is intentional, regenerate the references:
 npx playwright test --update-snapshots
 ```
 
-But remember the golden rule: running this on your Mac produces `-darwin` files CI will never read. You have two workable options.
+This rewrites every screenshot that no longer matches. To accept a single one, [filter by test and project](/blog/playwright-update-one-screenshot).
+
+And remember the golden rule: on your Mac, this writes `-darwin` files that CI never reads. You have two options.
 
 **Option 1: update locally through Docker.** Run the same image CI uses, mounted on your working copy:
 
 ```bash
-docker run --rm -v "$(pwd)":/work -w /work \
-  mcr.microsoft.com/playwright:v1.61.0-noble \
-  npx playwright test --update-snapshots
+docker run --rm --init --ipc=host \
+  -v "$(pwd)":/work -v /work/node_modules -w /work \
+  mcr.microsoft.com/playwright:v1.66.1-noble \
+  bash -c "npm ci && npx playwright test --update-snapshots"
 ```
 
-Then review the changed PNGs and commit them with your PR.
+The second volume keeps the container's Linux packages out of your own `node_modules`. Review the changed PNGs, then commit them with your pull request.
 
 **Option 2: commit baselines from CI.** Add a manually triggered workflow that regenerates snapshots on the runner and pushes them back to the branch:
 
@@ -132,49 +140,66 @@ Then review the changed PNGs and commit them with your PR.
 name: Update snapshots
 on: workflow_dispatch
 
+permissions:
+  contents: write
+
 jobs:
   update:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.61.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
+      - uses: actions/checkout@v7
       - run: npm ci
       - run: npx playwright test --update-snapshots
-      - uses: stefanzweifel/git-auto-commit-action@v5
+      - uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "test: update Playwright snapshots"
 ```
 
-This works, and many teams live with it. It also means every intentional UI change requires an extra CI round-trip before the real test run can pass, which adds latency to every visual PR. If your suite is already slow, see our tips to [speed up Playwright](/blog/speed-up-playwright) before adding this loop.
+Run it on your branch from the Actions tab. Two things to know:
+
+- **To add new screenshots only**, use `--update-snapshots=missing`. It creates the missing baselines and still fails if an existing one changed. Since Playwright 1.64, the tests that only create a baseline pass in this mode.
+- **The commit doesn't start your test workflow.** Pushes made with the default `GITHUB_TOKEN` don't trigger `push` workflows, so use a GitHub App token if CI should run again on its own.
+
+It also adds a CI round trip to every intended UI change. If your suite is slow, [speed it up](/blog/speed-up-playwright) first.
 
 ## Where does the git-baseline approach break down?
 
-For a solo project with a dozen screenshots, committed baselines are perfectly fine. At team scale, four problems compound. We dig into them in [why Playwright visual testing doesn't scale](/blog/playwright-visual-testing-limits); here's the short version:
+For a small suite with one or two maintainers, committed baselines are fine. In a team, four problems add up. [Why Playwright visual testing doesn't scale](/blog/playwright-visual-testing-limits) has the details; here is the short version:
 
-1. **Repo weight.** Hundreds of PNGs, rewritten on every UI change, bloat git history permanently. Even with Git LFS, clones and checkouts get slower every month.
+1. **Repo weight.** Hundreds of PNGs, rewritten on every UI change, stay in the Git history for good. Git LFS keeps clones small, but it [meters storage and CI downloads](/blog/commit-screenshot-baselines-git).
 2. **Platform lock-in.** Every contributor must update baselines through Docker or a CI round-trip. Forget once, and the PR turns red with diffs that have nothing to do with the change.
-3. **No review UI.** GitHub renders image diffs poorly. Reviewing 40 changed PNGs in a PR file list, with no side-by-side slider or overlay, means approvals become rubber stamps.
-4. **Shared components fan out.** Change a button's padding and 60 baselines change with it. Someone has to look at all 60 and decide each one is intentional, inside a git diff.
+3. **No review step.** GitHub shows two versions of an image side by side, with a swipe or an onion skin, but one file at a time and without highlighting what changed. Across 40 PNGs, approvals become rubber stamps.
+4. **Shared components fan out.** Change a button's padding and 60 baselines change with it. Someone has to open all 60, and two branches that do it conflict.
 
-None of this is a Playwright bug. `toHaveScreenshot` does capture and compare well. What's missing is everything around it: baseline management, review workflow, and change history.
+None of this is a Playwright bug. `toHaveScreenshot` captures and compares well. What's missing is around it: choosing the baseline, reviewing and keeping a history.
 
-## The cloud step-up: Playwright + Argos
+## Keep Playwright, move the baselines: Argos
 
-The alternative is to keep capturing screenshots in Playwright (same browser, same tests) but move storage, diffing, and review to a service. With [Argos](/docs/quickstart), screenshots are captured **locally in the real browser your tests already run**, then uploaded for diffing, so what you see in your test is exactly what gets reviewed. Setup is two steps.
+The alternative is to keep capturing screenshots in Playwright, with the same browser and the same tests, and move storage, comparison and review to a service. With [Argos](/docs/quickstart/playwright-quickstart), your CI takes the screenshots and uploads them. Nothing is rendered again elsewhere, so what you review is what your test saw.
 
 Add the reporter to `playwright.config.ts`:
 
 ```ts
+import { createArgosReporterOptions } from "@argos-ci/playwright/reporter";
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   reporter: [
     process.env.CI ? ["dot"] : ["list"],
-    ["@argos-ci/playwright/reporter", { uploadToArgos: !!process.env.CI }],
+    [
+      "@argos-ci/playwright/reporter",
+      createArgosReporterOptions({ uploadToArgos: !!process.env.CI }),
+    ],
   ],
+  use: {
+    launchOptions: {
+      // Steadier text rendering in Chromium
+      args: ["--disable-lcd-text", "--font-render-hinting=none"],
+    },
+  },
 });
 ```
 
@@ -190,35 +215,37 @@ test("homepage", async ({ page }) => {
 });
 ```
 
-What changes compared to the native workflow:
+Set `ARGOS_TOKEN` in CI to your [project API key](/docs/learn/account-and-access/project-api-keys). What changes compared to the native workflow:
 
 | Concern                 | Native `toHaveScreenshot`           | Playwright + Argos                                                 |
 | ----------------------- | ----------------------------------- | ------------------------------------------------------------------ |
 | Baseline storage        | PNGs committed to git               | Cloud, zero repo weight                                            |
 | Baseline selection      | Manual `--update-snapshots`         | Automatic from Git history                                         |
 | Updating after a change | Docker run or CI commit loop        | Approve diffs in the PR check                                      |
-| Reviewing diffs         | Raw PNGs in the git diff            | Side-by-side review UI with overlays                               |
-| Cross-platform          | Baselines break across OSes         | Diffed server-side, capture anywhere                               |
+| Reviewing diffs         | PNG by PNG in the pull request      | One page per build, accept or reject each screenshot               |
+| macOS and Linux         | Two sets of baselines, or Docker    | Only CI uploads, so CI is compared with CI                         |
 | Failure debugging       | HTML report artifact                | [Trace viewer and failure screenshots](/stabilize#debug) in the UI |
-| Cost                    | Free (plus CI time and repo weight) | Free up to 5,000 screenshots/month, then [$100/mo flat](/pricing)  |
+| Cost                    | Free (plus CI time and repo weight) | Free up to 5,000 screenshots a month, then [from $100](/pricing)   |
 
-The baseline model is the biggest shift: Argos picks the reference build automatically from your Git history (usually the latest approved build on your base branch), so there is no `--update-snapshots` step at all. When a shared component changes 60 screenshots, you review them in a dedicated UI and approve the build; the next merge becomes the new baseline. Because Argos also ingests Playwright traces, a failing or flaky test shows its full trace and failure screenshot right next to the visual diff.
+The baseline is the biggest change: Argos picks it [from your Git history](/docs/learn/platform-fundamentals/baseline-build), the closest approved build on your base branch, so there is no `--update-snapshots` step. When a shared component changes 60 screenshots, you review them together and approve the build. After the merge, the build of your base branch is the new baseline. The reporter also uploads the [traces](/blog/playwright-trace) and failure screenshots of failed tests.
+
+The trade-off: your screenshots leave your CI, and a large suite costs money. Argos doesn't render for you either, so a page that isn't stable in Playwright isn't stable in Argos.
 
 If you already have a suite full of `toHaveScreenshot` calls, the [migration guide from Playwright native screenshots](/docs/learn/how-to-guides/migrate-to-argos/from-playwright-native-screenshots) is mostly a find-and-replace, and the full feature-by-feature breakdown lives on the [Playwright comparison page](/compare/playwright).
 
 ## Conclusion
 
-Playwright's built-in visual regression testing is good at the capture-and-compare part, and with Docker plus a disciplined `--update-snapshots` workflow it runs fine in CI. Adopt it as-is for small suites. When baselines multiply, contributors trip over platform-suffixed PNGs, and PR reviews turn into scrolling through raw image diffs, keep Playwright and swap the backend: `argosScreenshot` uploads from the same browser and CI you already have, and Git-history baselines plus a real review UI replace the parts that don't scale.
+Playwright's built-in visual testing runs well in CI with one pinned Docker image and one way to update baselines. Start there, and stay there while the suite is small. When updates, conflicts and reviews take more time than the tests save, keep Playwright and move the baselines out of Git.
 
 ## FAQ
 
 ### Why do my Playwright screenshots pass locally but fail in CI?
 
-Because rendering is platform-dependent. Playwright names baselines with a browser and platform suffix (`homepage-chromium-darwin.png` vs `homepage-chromium-linux.png`), and fonts and anti-aliasing differ between macOS and Linux. Generate baselines in the same Docker image your CI uses, or use a service like Argos that diffs server-side regardless of where screenshots were captured.
+Because rendering is platform-dependent. Playwright names baselines with a project name and platform suffix (`homepage-chromium-darwin.png` vs `homepage-chromium-linux.png`), and fonts and anti-aliasing differ between macOS and Linux. Generate the baselines in the Docker image your CI uses, or in CI itself. A service doesn't change this rule: Argos compares pixels too, so let only CI upload screenshots.
 
 ### How do I update Playwright baselines from CI?
 
-Run `npx playwright test --update-snapshots` inside the official Playwright Docker image, either locally with a volume mount or in a `workflow_dispatch` GitHub Actions job that commits the regenerated PNGs back to the branch. Always review the changed images before merging: an accidental regression baked into a baseline is invisible afterward.
+Run `npx playwright test --update-snapshots` inside the official Playwright Docker image, either locally with a volume mount or in a `workflow_dispatch` GitHub Actions job that commits the regenerated PNGs back to the branch. Use `--update-snapshots=missing` to add new baselines only. Review the changed images before merging: once a regression is in the baseline, no test reports it.
 
 ### Should I use maxDiffPixels or maxDiffPixelRatio?
 
@@ -226,4 +253,4 @@ Start with zero tolerance and add `maxDiffPixels` only where a screenshot legiti
 
 ### Do I still need toHaveScreenshot if I use Argos?
 
-No. You replace `expect(page).toHaveScreenshot("name.png")` with `argosScreenshot(page, "name")`. The test no longer asserts pixels inline; instead, the Argos reporter uploads captures at the end of the run and posts a pass/fail check on the PR, where diffs are reviewed and approved. Your functional assertions stay exactly the same.
+No. You replace `expect(page).toHaveScreenshot("name.png")` with `argosScreenshot(page, "name")`. The test no longer asserts pixels inline; instead, the Argos reporter uploads the captures at the end of the run, and Argos adds a check to the pull request. Your other assertions stay the same, and both calls can live in the same suite while you migrate.

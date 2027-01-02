@@ -1,10 +1,10 @@
 ---
 title: "Can AI models spot a 1px UI change? We tested"
-description: "Frontier vision models flagged 93–99% of one-property UI changes in 800×600 screenshots but 64–86% on full pages. A pixel diff mask got all four to 100%."
+description: "In October 2026, four frontier models flagged 93–99% of one-property UI changes on small screenshots, 64–86% on full pages, and 100% with a diff mask."
 category: engineering
 author: greg
 date: 2026-11-19
-updatedAt: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of three agent modules scanning two nearly identical interface panels, with one beam landing on a tiny highlighted difference"
 related:
@@ -13,7 +13,7 @@ related:
   - coding-agents-ui-verification
 ---
 
-Frontier vision models can spot a 1px UI change in a small screenshot, but they miss many on full pages. In our visual regression test, Claude Opus 5.5, Claude Sonnet 5.5, GPT-6 Astra and GPT-6.1 Sol flagged 93–99% of one-property UI changes between two 800×600 component screenshots, with no false alarm on identical pairs, while Claude Haiku 4.5 flagged 47%. On full-page screenshots about 6,000 pixels tall, those four models caught 64–86% of the subtle changes, and with a pixel diff mask added they caught all of them: let a pixel diff find what changed, and let the model explain it.
+Frontier vision models can spot a 1px UI change in a small screenshot, but they miss many on full pages. In our visual regression test, run on October 7, 2026, Claude Opus 5.5, Claude Sonnet 5.5, GPT-6 Astra and GPT-6.1 Sol flagged 93–99% of one-property UI changes between two 800×600 component screenshots, with no false alarm on identical pairs, while Claude Haiku 4.5 flagged 47%. On full-page screenshots about 6,000 pixels tall, those four models caught 64–86% of the subtle changes, and with a pixel diff mask added they caught all of them: let a pixel diff find what changed, and let the model explain it.
 
 <MainImage />
 
@@ -66,6 +66,8 @@ The full-page set puts the same components mid-page among filler sections, captu
 
 Each model got the BEFORE and AFTER PNGs ("screenshots only"), or those plus the diff mask ("with mask"), and returned a JSON verdict through structured outputs: changed or not, one of 11 categories, the element, and a sentence. Claude ran through the official Anthropic SDK with default settings (no effort or thinking parameter), GPT through OpenAI's Responses API with `detail: "high"` images, one request per pair, on October 7, 2026. Every answer came from the model we asked.
 
+The results describe those five models on that date. Both providers have released newer ones since, including Claude Opus 5.6, Claude Sonnet 5.6, Claude Haiku 5.5, GPT-6.2 and GPT-6.3, and we haven't run the test on them.
+
 ## Can Claude or GPT spot small UI changes in a screenshot?
 
 On 800×600 crops, the four frontier models caught nearly everything:
@@ -93,7 +95,7 @@ With the same 64 hard changes on full pages, detection fell from 84–97% to 64�
 | GPT-6 Astra       | 55/64 (86%)      | 64/64          | 1/8        | 7/8           | 8/8      |
 | GPT-6.1 Sol       | 44/64 (69%)      | 64/64          | 0/8        | 1/8           | 5/8      |
 
-The likely culprit is resizing, which both providers document. Claude Opus 5.5 and Sonnet 5.5 are on Anthropic's [high-resolution tier](https://platform.claude.com/docs/en/build-with-claude/vision#evaluate-image-size): one token per 28×28-pixel patch, with images scaled down until the long edge fits 2,576 pixels and the cost 4,784 tokens. A 1280×6016 screenshot becomes 548×2576, 43% of its width, and our token counts match the [documented resize rule](https://platform.claude.com/docs/en/build-with-claude/vision-coordinates#how-claude-resizes-and-pads-images) exactly: 4,379 input tokens per comparison, two images at 1,840 tokens plus 699 for the prompt. For GPT-6 Astra, `detail: "high"` allows 2,500 patches of 32×32 pixels ([OpenAI image input docs](https://developers.openai.com/api/docs/guides/images-vision)), so the same page shrinks to about 735×3456 (57%); GPT-6.1 Sol isn't in that table as of October 2026 but billed the same image tokens. Neither API resized the 800×600 crops.
+The likely culprit is resizing, which both providers document. Claude Opus 5.5 and Sonnet 5.5 are on Anthropic's [high-resolution tier](https://platform.claude.com/docs/en/build-with-claude/vision#evaluate-image-size): one token per 28×28-pixel patch, with images scaled down until the long edge fits 2,576 pixels and the cost 4,784 tokens. A 1280×6016 screenshot becomes 548×2576, 43% of its width, and our token counts match the [documented resize rule](https://platform.claude.com/docs/en/build-with-claude/vision-coordinates#how-claude-resizes-and-pads-images) exactly: 4,379 input tokens per comparison, two images at 1,840 tokens plus 699 for the prompt. For GPT-6 Astra, `detail: "high"` allows 2,500 patches of 32×32 pixels ([OpenAI image input docs](https://developers.openai.com/api/docs/guides/images-vision)), so the same page shrinks to about 735×3456 (57%); GPT-6.1 Sol isn't in that table as of January 2027 but billed the same image tokens. Neither API resized the 800×600 crops.
 
 At 43% scale, a 1px move becomes less than half a pixel, and thin text strokes blend with their background, diluting a one-step color change. Resolution isn't everything: GPT-6.1 Sol had GPT-6 Astra's pixel budget and missed 20 changes instead of 9, and a tall page gives the model more to scan. Anthropic's docs suggest [cropping the region of interest](https://platform.claude.com/docs/en/build-with-claude/vision-coordinates) for small targets; the diff mask did a similar job, pointing every model to all 64 changes.
 
@@ -117,7 +119,7 @@ The hardest tiers line up: DiffSpot's is one Tailwind step, like our gray text a
 
 ## How much does AI screenshot review cost?
 
-Images make up most of the input (65–95% of the tokens), and verdicts are short: a median of 41 to 69 output tokens on crops. Cost per 1,000 comparisons, from our measured tokens and [Anthropic's](https://platform.claude.com/docs/en/about-claude/pricing) and [OpenAI's](https://developers.openai.com/api/docs/pricing) standard prices (checked October 7, 2026):
+Images make up most of the input (65–95% of the tokens), and verdicts are short: a median of 41 to 69 output tokens on crops. Cost per 1,000 comparisons, from our measured tokens and [Anthropic's](https://platform.claude.com/docs/en/about-claude/pricing) and [OpenAI's](https://developers.openai.com/api/docs/pricing) standard prices on October 7, 2026, which were the same when we checked again on January 2, 2027:
 
 | Model             | Input / output per 1M tokens | Crops  | Crops, with mask | Full pages | Full pages, with mask | Median latency (crops / full pages) |
 | ----------------- | ---------------------------- | ------ | ---------------- | ---------- | --------------------- | ----------------------------------- |
@@ -151,7 +153,7 @@ Yes. A pixel diff answers "did anything change?" deterministically: at zero tole
 
 ## Where does Argos fit?
 
-[Argos](/diff) is an open-source visual regression testing platform for Playwright, Storybook, Vitest and Cypress, and it splits the work this way. Comparisons are deterministic pixel diffs computed with odiff on Argos's servers; no AI model decides whether a screenshot changed ([how Argos detects visual differences](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences); the reasoning is in [AI visual testing: what the AI actually does](/blog/ai-visual-testing)). The [Argos MCP server](/docs/agents/mcp-server) and [CLI](/docs/reference/argos-command-line-interface-cli) give an agent each changed screenshot with its base, head and diff image URLs, so it can crop around the mask and explain the change against the pull request, while a person approves in Argos or on the pull request:
+[Argos](/diff) is an open-source visual regression testing platform for Playwright, Storybook, Vitest and Cypress, and it splits the work this way. Comparisons are deterministic pixel diffs computed with [iris](https://github.com/argos-ci/iris), our open-source diff engine; no AI model decides whether a screenshot changed ([how Argos detects visual differences](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences); the reasoning is in [AI visual testing: what the AI actually does](/blog/ai-visual-testing)). The [Argos MCP server](/docs/agents/mcp-server) and [CLI](/docs/reference/argos-command-line-interface-cli) give an agent each changed screenshot with its base, head and diff image URLs, so it can crop around the mask and explain the change against the pull request, while a person approves in Argos or on the pull request:
 
 ```bash
 npx @argos-ci/cli build snapshots https://app.argos-ci.com/acme/web/builds/42 --needs-review --json
@@ -159,7 +161,23 @@ npx @argos-ci/cli build snapshots https://app.argos-ci.com/acme/web/builds/42 --
 
 Setup for Claude Code, Grok Build (formerly Cursor) and Codex is in [how to let coding agents review your visual diffs](/blog/ai-agents-review-visual-diffs); other vendors' integrations are compared in [visual testing tools with an MCP server](/blog/visual-testing-mcp-servers).
 
-What Argos doesn't do: it doesn't run a vision model, so explanations come from the agent you connect, and its diff ignores anti-aliased pixels and faint color noise by default. On our crops, Argos's [open-source diff logic](https://github.com/argos-ci/argos/blob/41b35d51b58639ea33b611de3352056d2fa62da0/apps/backend/src/screenshot-diff/diff/image/index.ts) at the default `threshold` of 0.5 passed over the one-step text and button colors and the radius changes on our low-contrast cards; at 0.1 it flagged every color change, though some radius changes still passed. Lower `threshold` where such changes matter ([Playwright SDK reference](/docs/reference/playwright)).
+What Argos doesn't do: it doesn't run a vision model, so explanations come from the agent you connect, and its diff ignores anti-aliased pixels and faint color noise by default. On our crops, [Argos's diff logic as of October 2026](https://github.com/argos-ci/argos/blob/41b35d51b58639ea33b611de3352056d2fa62da0/apps/backend/src/screenshot-diff/diff/image/index.ts) at its default sensitivity passed over the one-step text and button colors and the radius changes on our low-contrast cards. At a `threshold` of 0.1 it flagged every color change, though some radius changes still passed.
+
+The `diff` option has replaced `threshold` since, with the same default: the `standard` preset compares exactly like the old 0.5. If one-step colors matter to you, pick the setting with care. In January 2027 we compared flat blocks of these same two color steps with `argos diff`: `standard` and `sensitive` reported neither, `strict` reported both, and so did `standard` with one more detector:
+
+```ts
+await argosScreenshot(page, "pricing-card", {
+  diff: {
+    detectors: [
+      { colorThreshold: 0.15, minDiffArea: "min(20px, 0.02%)" },
+      { colorThreshold: 0.0225, minDiffArea: "3%" },
+      { colorThreshold: 0.05, minDiffArea: "20px" }, // one-step colors
+    ],
+  },
+});
+```
+
+A more sensitive setting also reports more rendering noise, so set it on component screenshots before whole pages ([diff settings](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#diff-settings)).
 
 ## What are the limits of this test?
 

@@ -4,6 +4,7 @@ description: "Select affected packages with Turborepo or Nx, run only their scre
 category: guides
 author: greg
 date: 2026-12-31
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a cluster of package blocks where only two highlighted blocks pass through a screenshot frame"
 related:
@@ -18,7 +19,7 @@ To run visual tests only for what changed in a monorepo, let your build tool pic
 
 ## How do you find the packages a pull request affects?
 
-Turborepo and Nx both compare Git history with their package graph and select the changed packages plus everything that depends on them. We checked both on a three-package demo repository (npm workspaces, Turborepo 2.11.7, Nx 23.2.1, October 2026), where `apps/web` imports a button from `packages/ui` and `apps/docs` imports nothing:
+Turborepo and Nx both compare Git history with their package graph and select the changed packages plus everything that depends on them. We checked both on a three-package demo repository (npm workspaces, Turborepo 2.11.19, Nx 24.2.1, January 2027), where `apps/web` imports a button from `packages/ui` and `apps/docs` imports nothing:
 
 | Changed on the branch              | `turbo run test:visual --affected`              | `nx show projects --affected` |
 | ---------------------------------- | ----------------------------------------------- | ----------------------------- |
@@ -34,17 +35,19 @@ npx turbo run test:visual --affected
 npx nx affected -t test:visual --base=origin/main --head=HEAD
 ```
 
-Two details matter in CI. In GitHub Actions, `--affected` reads the base branch from `GITHUB_BASE_REF`, and a shallow clone makes every package look changed, so check out with `fetch-depth: 0` ([Turborepo CI guide](https://turborepo.com/docs/crafting-your-repository/constructing-ci#using---affected-in-github-actions)). Nx recommends the last successful `main` commit as the base (the `nrwl/nx-set-shas` action sets it) and, by default, marks every project as affected when the lockfile changes, so a dependency bump reruns everything unless you set `projectsAffectedByDependencyUpdates` ([Nx affected docs](https://nx.dev/docs/features/ci-features/affected#marking-projects-affected-by-dependency-updates)).
+Three details matter in CI. In GitHub Actions, `--affected` reads the base branch from `GITHUB_BASE_REF`, and a shallow clone makes every package look changed, so check out with `fetch-depth: 0` ([Turborepo CI guide](https://turborepo.dev/docs/crafting-your-repository/constructing-ci#using---affected-in-github-actions)). Nx recommends the last successful `main` commit as the base (the `nrwl/nx-set-shas` action sets it). By default it also treats every task as affected when the lockfile changes, so a dependency bump reruns everything unless you set `projectsAffectedByDependencyUpdates` to `"auto"` ([Nx affected docs](https://nx.dev/docs/features/ci-features/affected#lock-file-changes)).
+
+The third detail is new in Nx 24 (October 2026): `nx affected` [selects tasks by their `inputs`](https://nx.dev/docs/features/ci-features/affected#how-nx-selects-affected-tasks), no longer whole projects. The default inputs include the files of a project's dependencies, so nothing changes until you narrow them. In the demo, with `test:visual` limited to `{projectRoot}/**/*`, a change in `packages/ui` no longer selected `@demo/web`. If you declare inputs for your visual task, include `^default`. Workspaces upgraded with `nx migrate` keep the old selection until you remove `affected.legacy` from `nx.json`.
 
 ## Does Turborepo caching skip visual tests?
 
-Yes, which is both the speedup and the trap. A cache hit doesn't run the task: Turborepo restores its declared `outputs` and replays its logs. In the demo, after we deleted every screenshot, a second `turbo run test:visual` finished in 7 ms with "3 cached, 3 total", restored the three PNGs, and replayed Playwright's "1 passed" lines for tests that never ran.
+Yes, which is both the speedup and the trap. A cache hit doesn't run the task: Turborepo restores its declared `outputs` and replays its logs. In the demo, after we deleted every screenshot, a second `turbo run test:visual` finished in milliseconds with "3 cached, 3 total", restored the three PNGs, and replayed Playwright's "1 passed" lines for tests that never ran.
 
-The trap is the cache key. Turborepo hashes a task from its own package's files and global inputs, so a test in `apps/web` doesn't miss cache when `packages/ui` changes unless the task depends on a task in `packages/ui` ([Turborepo docs](https://turborepo.com/docs/crafting-your-repository/configuring-tasks#dependent-tasks-that-can-be-run-in-parallel) show the same issue with type checking). In the demo, after a button color change in `packages/ui`, `--affected` selected `@demo/web`, but its test was a cache hit that restored the old screenshot, old color included. A transit node in `turbo.json` fixes it:
+The trap is the cache key. Turborepo hashes a task from its own package's files and global inputs, so a test in `apps/web` doesn't miss cache when `packages/ui` changes unless the task depends on a task in `packages/ui` ([Turborepo docs](https://turborepo.dev/docs/crafting-your-repository/configuring-tasks#dependent-tasks-that-can-be-run-in-parallel) show the same issue with type checking). In the demo, after a button color change in `packages/ui`, `--affected` selected `@demo/web`, but its test was a cache hit that restored the old screenshot, old color included. A transit node in `turbo.json` fixes it:
 
 ```json
 {
-  "$schema": "https://turborepo.com/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
   "tasks": {
     "transit": { "dependsOn": ["^transit"] },
     "test:visual": {
@@ -77,10 +80,13 @@ jobs:
       # Pull requests upload a subset; main uploads every package.
       ARGOS_SUBSET: ${{ github.event_name == 'pull_request' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # --affected needs history back to the merge base
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx turbo run test:visual ${{ github.event_name == 'pull_request' && '--affected' || '' }}
@@ -95,13 +101,15 @@ jobs:
           fi
 ```
 
-Each package's `test:visual` script runs Playwright with `argosScreenshot`, which saves PNGs to the package's `screenshots` folder. The Argos CLI (`@argos-ci/cli`, a dev dependency) then uploads once, outside the cache, as in the [cached pipelines guide](/docs/learn/how-to-guides/ci-pipelines/cached-pipelines). Screenshot names then carry their package path (`packages/ui/screenshots/button.png`), so packages can't collide. Run locally on the demo's button branch, this step found exactly the two screenshots the affected packages produced, with `subset` set. With a remote cache, `main` runs restore unchanged packages instead of testing them again. Argos counts every screenshot in a build, changed or not ([usage rules](/docs/learn/billing-and-subscription/spend-management)), so subset builds also keep pull requests cheaper than full uploads.
+`ARGOS_TOKEN` is a [project API key](/docs/learn/account-and-access/project-api-keys). Each package's `test:visual` script runs Playwright with `argosScreenshot` and without the Argos reporter, so the PNGs land in the package's `screenshots` folder. The Argos CLI (`@argos-ci/cli`, a dev dependency) then uploads once, outside the cache, as in the [cached pipelines guide](/docs/learn/how-to-guides/ci-pipelines/cached-pipelines). Screenshot names then carry their package path (`packages/ui/screenshots/button.png`), so packages can't collide. Run locally on the demo's button branch, this step found exactly the two screenshots the affected packages produced, with `subset` set. With a remote cache, `main` runs restore unchanged packages instead of testing them again. Argos counts every screenshot in a build, changed or not ([usage rules](/docs/learn/billing-and-subscription/spend-management)), so subset builds also keep pull requests cheaper than full uploads.
+
+There is a simpler version if your CI has a remote cache: drop `--affected` and `ARGOS_SUBSET`, and upload everything on every run. Turborepo restores the screenshots of the packages that didn't change, so pull request builds are complete too, and Argos can report the screenshots a pull request removes, which a subset build ignores. The [cached pipelines guide](/docs/learn/how-to-guides/ci-pipelines/cached-pipelines) recommends this one. Prefer the subset when you have no remote cache, or when your suite is large enough for the extra uploads to show on the bill.
 
 If each package uploads from its own test run instead, through an SDK reporter, join the uploads into one build with finalize mode: `ARGOS_PARALLEL=true`, `ARGOS_PARALLEL_TOTAL=-1` and a shared `ARGOS_BUILD_NAME` in every task, then `argos finalize --skip-if-empty` after the run. Turborepo's strict environment mode drops those variables unless you list them in `globalPassThroughEnv`.
 
 ## How do you keep a required check meaningful when nothing ran?
 
-A required status that never arrives blocks the pull request. That happens when the workflow is skipped by a `paths` filter ([GitHub docs](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks#handling-skipped-but-required-checks)), and when it runs but uploads nothing, like the demo's README-only branch. Run the job on every pull request and let the selection decide, then report the empty case (more on required checks in [blocking a pull request until visual changes are approved](/blog/github-actions-visual-approval)):
+A required status that never arrives blocks the pull request. That happens when the workflow is skipped by a `paths` filter ([GitHub docs](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks#handling-skipped-but-required-checks)), and when it runs but uploads nothing, like the demo's README-only branch. Run the job on every pull request and let the selection decide, then report the empty case (more on required checks in [blocking a pull request until visual changes are approved](/blog/github-actions-visual-approval)):
 
 - `argos skip --build-name visual` (or `ARGOS_SKIPPED=true`) creates a [skipped build](/docs/learn/how-to-guides/ci-pipelines/skipping-a-build): no screenshots, no comparison, a success status. The workflow above does this when no package produced a screenshot.
 - In finalize mode, `argos finalize --skip-if-empty` creates the skipped build only when every upload was skipped.
@@ -112,11 +120,11 @@ The check stays meaningful because any pull request that touches a package with 
 
 Usually not. One project per repository works, with either one build for all packages (as above, with one `argos/visual` status) or one build name per suite (`--build-name`, `buildName` or `ARGOS_BUILD_NAME`), each with its own baseline and its own `argos/<build-name>` status ([monorepo setup](/docs/learn/how-to-guides/ci-pipelines/monorepos-setup)). With several build names, require `argos/summary`, which combines them, and set it to "Always add a summary check" if some commits produce a single build ([summary checks](/docs/learn/review-workflow/summary-checks)).
 
-Separate projects make sense when an app needs its own baseline branch, auto-approved branches or contributors, since those are project settings. Statuses then become `argos/<project-name>`, and tokenless uploads from GitHub Actions need `ARGOS_PROJECT` to pick the right project.
+Separate projects make sense when an app needs its own baseline branch, auto-approved branches or contributors, since those are project settings. Statuses then become `argos/<project-name>`. GitHub Actions OIDC stops working, because it can't tell which project to use: give each app its project API key, or use [tokenless uploads](/docs/learn/integrations/github-actions-authentication#tokenless-authentication) with `ARGOS_PROJECT`.
 
 ## Is there a TurboSnap alternative for file-level selection?
 
-Package-level selection reruns every story in a package when one component changes. Chromatic's TurboSnap works at the file level: it reads your Git changes and the Webpack or Vite dependency graph, recaptures only the stories whose files depend on a changed file, and copies the rest from the baseline, billed at 0.2 snapshot each, and at zero for a build where no story's dependencies changed ([TurboSnap docs](https://www.chromatic.com/docs/turbosnap/), checked October 2026). It needs Storybook 6.5+ or Vitest 4+, and 10 successful CI builds before you can turn it on ([setup](https://www.chromatic.com/docs/turbosnap/setup)), recaptures everything when global files like `preview.js` change, and [doesn't support Playwright tests](https://www.chromatic.com/docs/playwright/setup/#turbosnap-support). Choose it if your visual tests are Storybook stories on Chromatic and you want complete builds and lower snapshot bills without wiring selection into CI ([Argos vs Chromatic](/compare/chromatic)).
+Package-level selection reruns every story in a package when one component changes. Chromatic's TurboSnap works at the file level: it reads your Git changes and the Webpack or Vite dependency graph, recaptures only the stories whose files depend on a changed file, and copies the rest from the baseline, billed at 0.2 snapshot each, and at zero for a build where no story's dependencies changed ([TurboSnap docs](https://www.chromatic.com/docs/turbosnap/), checked January 2027). Since Chromatic CLI 19 (December 2026), it is on by default for Storybook: a new project captures everything for its first 10 completed CI builds, then TurboSnap turns on by itself ([setup](https://www.chromatic.com/docs/turbosnap/setup/)). It needs Storybook 6.5+ or Vitest 4+ (off by default there), recaptures everything when global files like `preview.js` change, and [can't trace Playwright or Cypress tests](https://www.chromatic.com/docs/turbosnap/setup/). Choose it if your visual tests are Storybook stories on Chromatic and you want complete builds and lower snapshot bills without wiring selection into CI ([Argos vs Chromatic](/compare/chromatic)).
 
 If your stories run through Storybook's Vitest addon, Vitest's [`--changed`](https://vitest.dev/config/changed) flag selects at the file level too, through Vite's module graph. We tested it with Storybook 10.6.1, Vitest 5.0.3 and the Argos Storybook plugin (`@argos-ci/storybook` 6.4.2) on three components, where `Card` imports `Badge` and `Button`:
 
@@ -133,7 +141,7 @@ If your stories run through Storybook's Vitest addon, Vitest's [`--changed`](htt
 ARGOS_SUBSET=true npx vitest run --project=storybook --changed origin/main
 ```
 
-Vitest [diffs against the merge base](https://github.com/vitest-dev/vitest/blob/33cadea62e8763c455c7fca38d9ab1dda87c5f75/packages/vitest/src/node/vcs/git.ts#L49) (`git diff <ref>...HEAD`) and adds uncommitted files. It can't trace files outside the module graph, such as assets loaded by URL; add those to [`forceRerunTriggers`](https://vitest.dev/config/forcereruntriggers), which already covers `package.json` and the Vite and Vitest configs, to rerun everything when they change. When `vitest list --project=storybook --changed origin/main --filesOnly` prints nothing, run `argos skip`. Playwright's `--only-changed` flag ([since 1.46](https://playwright.dev/docs/release-notes)) works the same way for test files and their imports, but end-to-end specs load URLs rather than import components, so it mostly catches edited specs and helpers. For Storybook setups outside Chromatic, see [screenshot every story on every pull request](/blog/storybook-screenshot-every-story).
+Vitest [diffs against the merge base](https://github.com/vitest-dev/vitest/blob/33cadea62e8763c455c7fca38d9ab1dda87c5f75/packages/vitest/src/node/vcs/git.ts#L49) (`git diff <ref>...HEAD`) and adds uncommitted files. It can't trace files outside the module graph, such as `.storybook/preview.ts`, the global stylesheet it loads, or assets loaded by URL. Add those to [`forceRerunTriggers`](https://vitest.dev/config/forcereruntriggers), which already covers `package.json` and the Vite and Vitest configs, to rerun everything when they change. When no story is affected, the run passes and Argos creates a subset build with no screenshots. The full configuration and workflow are in [Capture only changed stories](/docs/reference/storybook#capture-only-changed-stories). Playwright's `--only-changed` flag ([since 1.46](https://playwright.dev/docs/release-notes)) works the same way for test files and their imports, but end-to-end specs load URLs rather than import components, so it mostly catches edited specs and helpers. For Storybook setups outside Chromatic, see [screenshot every story on every pull request](/blog/storybook-screenshot-every-story).
 
 ## FAQ
 

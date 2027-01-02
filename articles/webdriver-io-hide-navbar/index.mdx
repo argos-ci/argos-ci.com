@@ -1,46 +1,133 @@
 ---
-title: "Argos WebDriverIO update: introducing navbar masking"
-description: "Announcing Navbar Masking for WebDriverIO: reduce mobile visual noise and improve screenshot accuracy in Argos."
+title: "Mask the mobile status bar in WebdriverIO screenshots"
+description: "The clock, battery and network icons change on every run. Mask the status bar with the Argos WebdriverIO SDK, sized for the device, on iOS and Android."
 category: company
 author: jeremy
 date: 2024-01-25
-updatedAt: 2026-12-02
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a mobile screen with its status bar covered by a masking band"
 ---
 
-Mobile app development is a realm where bugs can remain for months, dependent on users to update their apps. With Argos's latest WebDriverIO update, we introduce Navbar Masking - a feature crafted to enhance the precision of visual testing in mobile apps, ensuring a flawless user experience every time.
+A mobile screenshot includes the status bar, and the status bar changes on every run: the time, the battery, the signal, the notification icons. Each of them is a false change in your visual tests. In January 2024 we added the `mask` option to `@argos-ci/webdriverio` to cover that area with a solid box, so it is the same in every screenshot.
 
 <MainImage />
 
-## Why Navbar Masking?
-
-Mobile navbars, displaying ever-changing elements like time and notifications, are notorious for causing visual inconsistencies. Leveraging Sharp's image processing capabilities, Argos's Navbar Masking lets you specify areas in your screenshots to be masked. This ensures dynamic elements in the navbar don't skew your visual regression results.
-
 ![Changes ignored in Argos using mask feature](/assets/articles/webdriver-io-hide-navbar/ignored-changed.png)
 
-## Usage example
+## Mask an area of the screenshot
 
-Integrating this feature into your existing [WebDriverIO setup](https://argos-ci.com/docs/quickstart/webdriverio-quickstart) is simple. A few lines of code enable this powerful tool, greatly enhancing your mobile visual testing process.
+Pass `mask` a rectangle, in pixels of the screenshot:
 
 ```js
 import { argosScreenshot } from "@argos-ci/webdriverio";
 import { browser } from "@wdio/globals";
 
-describe("Integration test with visual testing", () => {
-  it("covers homepage", async () => {
-    await browser.url("http://localhost:3000");
-    await argosScreenshot(browser, "homepage", {
-      mask: [{ x: 0, y: 0, width: 1170, height: 120 }],
+describe("home screen", () => {
+  it("looks right", async () => {
+    await argosScreenshot(browser, "home", {
+      mask: [{ x: 0, y: 0, width: 1170, height: 141 }],
     });
   });
 });
 ```
 
-Since this release, `mask` also accepts WebdriverIO selectors of the elements to cover, `maskColor` sets the color of the box (`#FF00FF` by default), and the `hide` and `remove` options hide or remove elements without changing the markup. In an Appium native app context, `mask` only accepts rectangles like the one above.
+The box is pink (`#FF00FF`) unless you set `maskColor`. It replaces the pixels in the image file, before the upload, so the time and the notifications never leave your machine.
 
-To know more, you can read the [Argos WebdriverIO SDK reference](https://argos-ci.com/docs/reference/webdriverio).
+## Get the size from the device
 
-## Conclusion
+The values above fit an iPhone with a 1170 px wide screen and a 47 point status bar, and nothing else. If you test on several devices, ask Appium for the size:
 
-As we roll out Navbar Masking in Argos's WebDriverIO, we're reinforcing our commitment to refined mobile app testing. This feature is a step forward in our journey to empower developers with tools that truly matter. For more mobile testing features or to join the conversation on future updates, [visit us on Argos Discord](https://argos-ci.com/discord). Your insights are invaluable in shaping the tools that drive software excellence.
+```js
+// status-bar.js
+import { browser } from "@wdio/globals";
+
+export async function getStatusBarArea() {
+  if (browser.isIOS) {
+    // iOS answers in points: multiply by the scale to get pixels.
+    const { statusBarSize, scale } = await browser.execute(
+      "mobile: deviceScreenInfo",
+    );
+    return {
+      x: 0,
+      y: 0,
+      width: statusBarSize.width * scale,
+      height: statusBarSize.height * scale,
+    };
+  }
+
+  const { statusBar } = await browser.execute("mobile: getSystemBars");
+  return {
+    x: statusBar.x,
+    y: statusBar.y,
+    width: statusBar.width,
+    height: statusBar.height,
+  };
+}
+```
+
+```js
+await argosScreenshot(browser, "home", {
+  mask: [await getStatusBarArea()],
+});
+```
+
+Open the first screenshots in `./screenshots/argos` and check that the box covers the whole bar. Both commands come from the Appium drivers: [`mobile: deviceScreenInfo`](https://github.com/appium/appium-xcuitest-driver/blob/master/docs/reference/execute-methods.md) for XCUITest and [`mobile: getSystemBars`](https://github.com/appium/appium-uiautomator2-driver/blob/master/docs/reference/execute-methods.md) for UiAutomator2.
+
+## Testing a website? Leave the status bar out
+
+In a mobile browser you can avoid the problem instead of masking it.
+
+- **Safari on iOS.** By default, Appium captures the full device screen. Set [`webScreenshotMode`](https://github.com/appium/appium-xcuitest-driver/blob/master/docs/reference/settings.md) to `viewport` and the screenshot only holds the visible part of the page:
+
+  ```js
+  await browser.updateSettings({ webScreenshotMode: "viewport" });
+  ```
+
+- **Chrome on Android.** ChromeDriver captures the page, without the status bar. Keep the `appium:nativeWebScreenshot` capability off, which is its default.
+
+In a web page you can also mask, hide or remove elements by selector, without touching the markup. `mask` measures them from the top of the page's viewport, so use the `viewport` mode on iOS or the boxes land too high:
+
+```js
+await argosScreenshot(browser, "dashboard", {
+  mask: ["#map"],
+  hide: ["#clock"],
+  remove: [".cookie-banner"],
+});
+```
+
+In a native app, there is no page to run selectors in. `mask` only accepts rectangles there, and `hide`, `remove`, `argosCSS` or a selector in `mask` throws an error.
+
+## Freeze the status bar
+
+If you want to keep the bar visible, give it fixed values.
+
+On an Android emulator or device, turn on the [demo mode](https://android.googlesource.com/platform/frameworks/base/+/master/packages/SystemUI/docs/demo_mode.md) before the tests:
+
+```bash
+adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
+adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+```
+
+On an iOS simulator:
+
+```bash
+xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100
+```
+
+Check that it holds on your iOS version: this command [was reported broken on iOS 17 simulators](https://www.jessesquires.com/blog/2024/01/04/simctl-status_bar-still-broken/) in January 2024, and we haven't tested newer ones. It doesn't exist for real devices. In both cases, mask the bar.
+
+## Upload the screenshots
+
+The SDK saves the images in `./screenshots/argos`. After the tests, upload them in CI with a [project API key](/docs/learn/account-and-access/project-api-keys) in `ARGOS_TOKEN`:
+
+```bash
+npm exec -- argos upload ./screenshots/argos
+```
+
+The WebdriverIO SDK doesn't wait for fonts, images or loaders before it captures, unlike our Playwright and Cypress SDKs. Wait for the screen to be ready in your test first. Our [screenshot stabilization checklist](/blog/screenshot-stabilization) lists what to look for.
+
+The [WebdriverIO quickstart](/docs/quickstart/webdriverio-quickstart) covers the full setup, and the [SDK reference](/docs/reference/webdriverio) every option.

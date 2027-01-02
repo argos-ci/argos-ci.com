@@ -1,10 +1,10 @@
 ---
-title: "Stabilize flaky tests for visual testing"
-description: "Explore common use-cases responsible for flaky tests in visual testing and best practices to resolve them."
+title: "Screenshot stabilization: a checklist for visual tests"
+description: "What makes screenshots change at random, how to fix each cause with any tool, and what the Argos SDK for your framework already does for you."
 category: guides
 author: jeremy
 date: 2024-02-15
-updatedAt: 2026-12-02
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a screenshot pinned by measurement brackets while unstable duplicates fan out behind it"
 related:
@@ -13,23 +13,36 @@ related:
   - playwright-visual-regression-testing-ci
 ---
 
-Visual testing is the most efficient way to test your app as it's **fast** and **robust** (doesn't require maintenance). Yet, flaky tests create frustration and erode developers' trust in their testing suite, potentially leading to the abandonment of visual testing altogether. In this article, I'll describe the **common culprits responsible for flaky screenshots and how to fix them**. I'll also introduce [Argos](https://argos-ci.com)'s solutions to stabilize screenshots.
+Stabilizing a screenshot means making sure that the same code always produces the same image: assets loaded, loaders gone, animations stopped, dates and data fixed, and the same machine every time. This checklist goes through the causes of flaky screenshots and the fix for each. The fixes apply to any tool. Where the [Argos](/) SDKs do the work for you, we say so.
 
 <MainImage />
 
-## What is a Flaky Test?
+Do you have a flaky screenshot in front of you and don't know why? [How to fix flaky visual tests](/blog/fix-flaky-visual-tests) starts from the symptom.
 
-In visual testing, a flaky test produces screenshots that differ randomly between test runs without any changes to the code. The common causes are often **network latency, lazy loading, animations, and dynamic content like dates and external scripts**.
+## What is a flaky test?
 
-#### Disclaimer
+In visual testing, a flaky test produces screenshots that differ between runs without any change to the code. The common causes are network latency, lazy loading, animations, dates, random data and external scripts.
 
-> [Flaky Tests mean Flaky UX](https://rauchg.com/2020/2019-in-review#flaky-tests-flaky-ux) — Guillermo Rauch
+As Guillermo Rauch wrote, "[Flaky Tests mean Flaky UX](https://rauchg.com/2020/2019-in-review#flaky-tests-flaky-ux)". A flaky screenshot is often a sign that the UI itself is unstable: a layout that jumps when a font arrives, a list without a defined order. Fix that first when you can. Your users see it too.
 
-Flaky screenshots are usually a sign of underlying instability in the app's UI. To minimize flaky tests, the first step is to minimize random behaviors and ensure the UI is as stable as possible. For example, if you have a news website, you should rely on a stable dataset for your test environment.
+## What the Argos SDKs do by default
 
-## Network Latency
+Checked in January 2027, before each `argosScreenshot`:
 
-Network latency can cause flaky screenshots if assets (**font**, **images**, ...) are not fully loaded before the screenshot is taken.
+| By default                                    | Playwright, Vitest | Storybook | Cypress | Puppeteer | WebdriverIO |
+| --------------------------------------------- | ------------------ | --------- | ------- | --------- | ----------- |
+| Waits for fonts and images                    | Yes                | Yes       | Yes     | Yes       | No          |
+| Waits for visible `aria-busy` loaders         | Yes                | Opt-in    | Yes     | Yes       | No          |
+| Stops CSS animations and transitions          | Yes                | Yes       | Yes     | No        | No          |
+| Pauses GIFs and endless SVG animations        | Yes                | Yes       | Yes     | Yes       | No          |
+| Hides carets, scrollbars and spellcheck marks | Yes                | Yes       | Yes     | Yes       | No          |
+| Applies the `data-visual-test` attributes     | Yes                | Yes       | Yes     | Yes       | Yes         |
+
+The [`stabilize` option](/docs/reference/playwright) turns most of these steps off, one by one. No SDK waits for the network to be idle, and none can guess which data is random in your app. That part is yours, and it is what the rest of this page is about.
+
+## Network latency
+
+If a font or an image arrives after the capture, the screenshot shows a fallback.
 
 <Image
   src="/assets/articles/screenshot-stabilization/font-not-loaded.jpg"
@@ -39,11 +52,20 @@ Network latency can cause flaky screenshots if assets (**font**, **images**, ...
   className="rounded-md"
 />
 
-To stabilize screenshots, you must ensure your resources are fully loaded before capturing screenshots. For example, the `argosScreenshot` command waits for fonts and images to load before taking a screenshot.
+Wait for the resources before you capture. `argosScreenshot` does it for fonts and `img` elements. CSS background images are not detected on their own: flag the element with [`data-visual-test-wait-bg-img`](/docs/learn/reliability-and-flakiness/flaky-tests/wait-for-background-images).
 
-## Lazy Loading
+With Playwright alone:
 
-Lazy loading can cause flaky screenshots if the screenshot is taken before the elements are fully loaded.
+```ts
+await page.evaluate(() => document.fonts.ready);
+await page.waitForFunction(() =>
+  Array.from(document.images).every((img) => img.complete),
+);
+```
+
+## Lazy loading
+
+Content that loads after the page does leaves a spinner or a skeleton in the screenshot.
 
 <Image
   src="/assets/articles/screenshot-stabilization/loader.png"
@@ -53,36 +75,72 @@ Lazy loading can cause flaky screenshots if the screenshot is taken before the e
   className="rounded-md"
 />
 
-To stabilize screenshots, use a loading indicator and wait for its removal before proceeding. [Aligning with ARIA specification](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-busy), I recommend setting `aria-busy="true"` on your loader component. At Argos, the `argosScreenshot` command delays the screenshot capture until no visible element has `aria-busy="true"`, so remove the attribute, set it to `false`, or hide the loader once loading completes.
-
-Example of a loader component:
+Show a loading indicator and wait until it is gone. [`aria-busy="true"`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy) is the standard way to mark one, and it helps screen reader users as well:
 
 ```html
 <div id="loader" aria-busy="true" />
 ```
 
-## Dynamic Content
+`argosScreenshot` delays the capture until no visible element has `aria-busy="true"`. Remove the attribute, set it to `false`, or hide the loader once loading completes. In Storybook this wait is off by default for the automatic screenshots: [turn it on](/docs/learn/reliability-and-flakiness/flaky-tests/wait-for-loading#storybook) with `stabilize: { waitForAriaBusy: true }`.
 
-By nature, dynamic elements like **dates or time** introduce variability in screenshots. The easiest solution is to hide these elements by injecting CSS before taking a screenshot. With Argos, you can use the `data-visual-test` attribute to hide these elements from the screenshot.
+Prefer this to waiting for the network to be idle. A page that polls or keeps a connection open is never idle, and a quiet network doesn't mean that the page has rendered.
+
+## Dates and dynamic content
+
+A date, a "3 minutes ago" or a live counter changes on every run. Fix the clock of the browser with Playwright's [Clock API](https://playwright.dev/docs/clock):
+
+```ts
+await page.clock.setFixedTime(new Date("2027-01-04T10:00:00Z"));
+await page.goto("/dashboard");
+await argosScreenshot(page, "dashboard");
+```
+
+Set `locale` and `timezoneId` in your Playwright config too, or the same date prints differently on another machine. Cypress has [`cy.clock()`](https://docs.cypress.io/api/commands/clock).
+
+This doesn't change a date rendered on the server. Hide it instead, from the test:
+
+```ts
+await argosScreenshot(page, "dashboard", {
+  hide: ["#clock"],
+  mask: [page.locator(".live-chart")],
+});
+```
+
+Or from the markup, if you want it hidden in every screenshot:
 
 ```html
 <div id="clock" data-visual-test="transparent">...</div>
 ```
 
-For dates, another solution is to use a fixed date for your test environment. You can see here [how to do it with Cypress](https://docs.cypress.io/api/commands/clock), or use Playwright's [Clock API](https://playwright.dev/docs/clock). But this solution is not always possible in a real-world scenario.
+`hide` keeps the space of the element, `remove` takes it out of the layout, and `mask` (`blackout` in Cypress) covers it with a solid box. The [helpers page](/docs/learn/reliability-and-flakiness/flaky-tests/argos-helpers) lists the matching attributes.
 
-## Animation
+## Animations
 
-Capturing a screenshot during an animation will lead to flaky screenshots. They must be either completed or paused before taking a screenshot. The Argos Playwright SDK takes screenshots with CSS animations and transitions stopped, and Argos stabilization pauses animated GIFs and looping SVG animations on their first frame. JavaScript animations require manual intervention or hiding with `data-visual-test`.
+A screenshot taken during an animation catches a different frame each time. Playwright's [`animations: "disabled"`](https://playwright.dev/docs/api/class-page#page-screenshot-option-animations) stops CSS animations and transitions, and `argosScreenshot` uses it. With the Puppeteer and WebdriverIO SDKs, stop them with CSS:
 
-**Note**: If an animation causes layout shifts, it's recommended to remove it from the DOM with `data-visual-test="removed"` instead of merely hiding it with `data-visual-test="transparent"`.
+```ts
+await argosScreenshot(page, "homepage", {
+  argosCSS: `
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  `,
+});
+```
 
-## External Scripts and Iframes
+Animations driven by JavaScript, a canvas or a video are out of reach for these options. Turn them off in your app when it runs under test, for example by [emulating `prefers-reduced-motion`](https://playwright.dev/docs/emulation), or hide the element. If the animation moves the content around it, use `data-visual-test="removed"` rather than `transparent`, so that it takes no space.
 
-External scripts and iframes (e.g. Intercom snippet) introduce flakiness due to network latency or rendering inconsistencies. There are several solutions to avoid flakiness, consider the following in this order:
+## External scripts and iframes
 
-1. Avoid loading external scripts in your test environment.
-2. Inject CSS to hide their UI impacts.
+Chat widgets, analytics banners, ads and embedded videos load when they want and change without you. In order of preference:
+
+1. Don't load them in your test environment.
+2. Block their requests: `await page.route(/intercom/, (route) => route.abort());`
+3. Hide what they add to the page.
+4. Wait for their content, if they are what you test. This guide explains [how to test iframes with Playwright](https://debbie.codes/blog/testing-iframes-with-playwright/).
+
+To hide every iframe in Argos screenshots only, use the `__argos__` class that the SDK adds to the page during the capture:
 
 ```ts
 await argosScreenshot(page, "homepage", {
@@ -94,11 +152,11 @@ await argosScreenshot(page, "homepage", {
 });
 ```
 
-3. Wait for the iframe's content to be loaded before taking the screenshot. If you follow this path, I recommend reading [Debbie O'Brien](https://x.com/debs_obrien)'s article about how to [test an iframes with Playwright](https://debbie.codes/blog/testing-iframes-with-playwright/).
+## Inconsistent data
 
-## Data inconsistency
+The two usual causes are a **random seed** and a **missing sort order**. A query without `ORDER BY` can return the same rows in another order on each run, so add one. Seed your test database with fixed values, including ids, names and avatars.
 
-The two main causes of data inconsistency are **randomized data seed** and **missing sorting order**. Usually, it's easy to fix by using a fixed dataset for your test environment. But if not, you can use the `data-visual-test` attribute to hide the area where the data is displayed but still keep the layout consistent in the screenshot.
+When you can't control the data, mock the response with `page.route()`, or cover the area and keep the layout:
 
 ```html
 <article>
@@ -107,46 +165,50 @@ The two main causes of data inconsistency are **randomized data seed** and **mis
 </article>
 ```
 
-## Mobile Status Bars
+## Mobile status bars
 
-Mobile status bars introduce flakiness in screenshots due to their dynamic nature: notifications, battery, and time. The best practice is to hide the mobile status bar before taking a screenshot, crop it out, or ignore this area in the comparison. Argos offers a mask option for the latter.
-
-Example with Argos' WebDriverIO integration:
+The time, battery and notifications of a phone change all the time. Cover the bar with a mask, given in pixels of the screenshot:
 
 ```ts
 import { argosScreenshot } from "@argos-ci/webdriverio";
 import { browser } from "@wdio/globals";
 
-describe("Integration test with visual testing", () => {
-  it("covers homepage", async () => {
-    await browser.url("http://localhost:3000");
-    await argosScreenshot(browser, "homepage", {
-      mask: [{ x: 0, y: 0, width: 1170, height: 120 }],
+describe("home screen", () => {
+  it("looks right", async () => {
+    await argosScreenshot(browser, "home", {
+      mask: [{ x: 0, y: 0, width: 1170, height: 141 }],
     });
   });
 });
 ```
 
-## Browser-Related Inconsistencies
+The size depends on the device. [Mask the mobile status bar in WebdriverIO screenshots](/blog/webdriver-io-hide-navbar) shows how to read it from Appium.
 
-Browser-related inconsistencies are challenging because they are generated from the browser itself, not your code. Addressing them requires in-depth research and development. Nevertheless, Argos provides built-in solutions for most of them, ensuring screenshot consistency across runs.
+## Browser rendering
 
-**Common browser inconsistency causes:**
+Some differences come from the browser, not from your code:
 
-- **Glitches**: border radius, shadow, scrolling bar, and caret visibility
-- **Rendering**: text aliasing, image rendering
-- **Navigation**: random focus, random hover, and scrolling position
+- **Text.** Font hinting and subpixel antialiasing vary between machines. Launch Chromium with `--disable-lcd-text` and `--font-render-hinting=none`, as explained in [stabilize text rendering](/docs/learn/reliability-and-flakiness/flaky-tests/stabilize-text-rendering).
+- **Images.** A height of 359.64 or 359.81 pixels doesn't round the same way. The SDKs round images to whole pixels; [the full story is here](/blog/images-stabilization).
+- **Rounded corners.** If the edge of a radius flickers, add `data-visual-test-no-radius` to the element.
+- **Hover, focus and scroll.** A cursor left over a button shows its hover state. The Playwright, Vitest and Puppeteer SDKs move the mouse to the corner. Focus and scroll position are up to your test.
 
-## Cropped Screenshots Due to Layout Shift
+If a component still varies by a few pixels, such as a map or a 3D view, compare that screenshot with a more tolerant [preset](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences) instead of changing the whole project: `diff: "relaxed"`.
 
-Sometimes, flaky tests produce cropped screenshots because Playwright (or another browser automation library) measures the page size before a layout shift, then takes the screenshot after the shift. The best way to fix this is to identify and correct the root cause of the layout shift. It can be challenging!
+## Screenshots cropped by a layout shift
 
-## Capturing Screenshots on CI/CD or Locally
+Playwright and the other libraries measure the page, then capture it. If the page grows in between, the screenshot is cut. Look for what arrives late: images without `width` and `height`, a banner inserted at the top, a font with other metrics. Reserve the space for it, which also helps your users, or wait for it before the capture.
 
-Capturing screenshots on different machines introduces variability, as each device's settings can affect the output. Using a CI/CD pipeline for screenshot capture standardizes the environment and enforces stability, ensuring every screenshot is produced under identical conditions.
+## Capture on one machine
 
-## Conclusion
+The same page renders differently on macOS and on Linux. Compare screenshots from your CI with screenshots from your CI, on a pinned image, and don't mix in the ones from your laptop. We measured the gap in [why Playwright screenshots differ between macOS, Linux and Docker](/blog/playwright-screenshots-differ-macos-linux).
 
-Flaky tests are a common challenge in visual testing, but once you know the patterns, it will be easier to stabilize your screenshots. The most important thing is to not give up on any flaky test and risk introducing a bug in your app. Keeping your test suite stable might seem tough and thankless at times, but in the end, it's always worth the effort.
+## Check that it worked
 
-I hope these best practices help you stabilize your visual testing suite. If you have any questions or want to share your experience, feel free to reach out or join [Argos' Discord community](https://argos-ci.com/discord).
+Run the test several times before you merge the fix:
+
+```bash
+npx playwright test dashboard.spec.ts --repeat-each=10
+```
+
+Then keep an eye on it. Argos gives each snapshot a [flakiness score](/docs/learn/reliability-and-flakiness/flaky-test-detection) and shows how often the same change came back, so you know which one to fix next. If you have a case that isn't on this page, [tell us on Discord](https://argos-ci.com/discord).

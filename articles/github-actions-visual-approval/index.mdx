@@ -4,6 +4,7 @@ description: "To block a GitHub pull request until visual changes are approved, 
 category: guides
 author: greg
 date: 2026-11-10
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a merge gate barrier holding back a pull request until a screenshot tile turns green"
 related:
@@ -12,7 +13,7 @@ related:
   - storybook-github-actions
 ---
 
-To block a GitHub pull request until someone approves its visual changes, run your visual regression tests in GitHub Actions with a tool that posts a status check, then make that check required in a branch ruleset. With Playwright and Argos, the `argos` status fails while screenshots differ from the baseline and turns green once a reviewer approves the build, so the pull request cannot merge before that. Playwright's built-in `toHaveScreenshot` can gate merges too, but approving a change there means committing new baseline images.
+To block a GitHub pull request until someone approves its visual changes, run your visual regression tests in GitHub Actions with a tool that posts a status check, then make that check required in a branch ruleset. With Playwright and Argos, the `argos` status stays red while screenshots differ from the baseline and turns green once a reviewer approves the build, so the pull request cannot merge before that. Playwright's built-in `toHaveScreenshot` can gate merges too, but approving a change there means committing new baseline images.
 
 <MainImage />
 
@@ -36,7 +37,11 @@ GitHub's code owners close part of that gap. Assign Playwright's snapshot folder
 *-snapshots/ @acme/ui-reviewers
 ```
 
-Then turn on "require review from Code Owners" in the ruleset's pull request rule. Every pull request that changes a baseline now needs an approval from that team ([GitHub docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)). CODEOWNERS uses gitignore-style patterns, so `*-snapshots/` matches Playwright's `<test file>-snapshots/` folders at any depth (I checked the pattern with `git check-ignore`). Two limits remain: code owners need write access to the repository, and they review raw PNGs in the "Files changed" tab.
+Then turn on "require review from Code Owners" in the ruleset's pull request rule. Every pull request that changes a baseline now needs an approval from that team ([GitHub docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)). CODEOWNERS uses gitignore-style patterns, so `*-snapshots/` matches Playwright's `<test file>-snapshots/` folders at any depth (we checked the pattern with `git check-ignore`).
+
+In a repository owned by an organization, the same rule can do it without a CODEOWNERS file: under [Required reviewers](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#required-reviewers), pick a team, the file pattern and the number of approvals it owes.
+
+Two limits remain with both: reviewers need write access to the repository, and they review raw PNGs in the "Files changed" tab.
 
 ## How do you run Playwright and Argos in GitHub Actions?
 
@@ -79,12 +84,12 @@ import { argosScreenshot } from "@argos-ci/playwright";
 import { test } from "@playwright/test";
 
 test("pricing page", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/pricing");
   await argosScreenshot(page, "pricing");
 });
 ```
 
-The workflow runs on pull requests, on the merge queue and on pushes to `main`, whose builds become the baselines. It stores no secret: with `id-token: write`, the SDK authenticates with [GitHub OIDC](/docs/learn/integrations/github-actions-authentication) once you enable GitHub OIDC in the Argos project under **Project Settings → Authentication**.
+The workflow runs on pull requests, on the merge queue and on pushes to `main`, whose builds become the baselines. It stores no secret: with `id-token: write`, the SDK authenticates with [GitHub OIDC](/docs/learn/integrations/github-actions-authentication). OIDC is off for new projects, so turn it on first under **Project Settings → Authentication**. If several Argos projects are linked to the repository, OIDC can't tell them apart: store a project API key as the `ARGOS_TOKEN` secret instead.
 
 ```yaml
 # .github/workflows/visual-tests.yml
@@ -117,31 +122,41 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-I ran this setup with Playwright 1.63.0 and `@argos-ci/playwright` 7.7.1 (upload disabled locally), and both workflows in this article pass actionlint 1.7.12. That run also showed a useful default: when the upload fails, the reporter fails the run even if every test passed. With `CI=true` and no credentials, Playwright printed `1 passed`, then `Missing Argos repository token 'ARGOS_TOKEN'`, and exited with code 1. A broken upload shows up as a red job instead of a silently missing check.
+We ran this setup in January 2027 with Playwright 1.66.1 and `@argos-ci/playwright` 8.3.3, and both workflows in this article pass actionlint 1.7.12. When the upload fails, the reporter fails the run even if every test passed. With `CI=true` and no credentials, Playwright printed `1 passed`, then `Missing Argos project token. Set the ARGOS_TOKEN environment variable.`, and exited with code 1. A broken upload shows up as a red job instead of a silently missing check.
 
 ## What does the Argos check report, and when does it turn green?
 
-Argos posts a commit status on the pull request's head commit. It is named `argos`, or `argos/<build-name>` for a named build, and Argos adds `argos/summary` when a commit has several builds ([commit status names](/docs/learn/integrations/github-integration#commit-status-names)). The states below come from [the Argos source](https://github.com/argos-ci/argos/blob/ce9316cb12bd7f1c851763a2ae02a6858237c988/apps/backend/src/build-notification/notification.ts#L112-L240):
+Argos posts a commit status on the pull request's head commit. It is named `argos`, or `argos/<build-name>` for a named build, and Argos adds `argos/summary` when a commit has several builds ([commit status names](/docs/learn/integrations/github-integration#commit-status-names)). It goes through [these states](/docs/learn/integrations/github-integration#commit-status-states):
 
 | Build                                                                    | GitHub state | Description                               |
 | ------------------------------------------------------------------------ | ------------ | ----------------------------------------- |
 | Uploaded, being compared                                                 | pending      | "Build is queued", "Build in progress..." |
 | No visual changes                                                        | success      | "Everything's good!"                      |
 | Changes detected                                                         | failure      | ends with "waiting for your decision"     |
+| Changes detected, if the project reports them as pending                 | pending      | ends with "waiting for your decision"     |
 | Changes approved                                                         | success      | ends with "approved"                      |
 | Changes rejected                                                         | failure      | ends with "rejected"                      |
 | Changes on an auto-approved branch (`main`)                              | success      | ends with "automatically approved"        |
 | [Skipped build](/docs/learn/how-to-guides/ci-pipelines/skipping-a-build) | success      | "Build skipped"                           |
+| Aborted, or out of screenshots                                           | error        | starts with "Build aborted"               |
 
-The status's Details link opens the build, and Argos also comments on the pull request. Reviewers [compare and approve or reject the changes](/review) there, and [each reviewer's latest review counts](/docs/learn/review-workflow/review-a-build): one rejection blocks the build, otherwise a single approval passes it. Team Owners and Members can review; on Enterprise, Contributors need the Project Reviewer or Project Administrator role.
+If your team reads a red check as a broken build, a project administrator can choose **Report a pending status** under **Settings → Git → Status while awaiting review**. The merge stays blocked either way: GitHub waits for a required check to succeed.
 
-Two cases trip people up. The first pull request builds, before any build on `main`, have no baseline, so every screenshot counts as added and waits for a decision: run the workflow on `main` once before you make the check required ([orphan builds](/docs/learn/platform-fundamentals/baseline-build#orphan-builds)). And the `argos` status tracks visual changes only, so a failing functional test shows up on the job's own check.
+The status's Details link opens the build, and Argos also comments on the pull request. Reviewers [compare and approve or reject the changes](/review) there, and [each reviewer's latest review counts](/docs/learn/review-workflow/review-a-build#how-reviews-decide-the-build-status): one rejection blocks the build, otherwise a single approval passes it. Every team member can review, except Contributors (Enterprise), who need the Project Reviewer or Project Administrator role on the project. People outside the team, including the author of a pull request from a fork, can't.
+
+A new push creates a new build, but not a new review of everything: [approvals carry over](/docs/learn/review-workflow/review-a-build#when-new-commits-are-pushed) when a screenshot shows a change already approved on that pull request.
+
+Three cases trip people up:
+
+- **No build on `main` yet.** The first pull request builds have no baseline, so every screenshot counts as added and waits for a decision. Run the workflow on `main` once before you make the check required ([orphan builds](/docs/learn/platform-fundamentals/baseline-build#orphan-builds)).
+- **Changes pushed straight to `main`.** They are approved automatically, because the builds of your default branch are. If commits can land there without a pull request, you can [turn off auto-approval](/docs/learn/platform-fundamentals/baseline-build#turn-off-auto-approval), and those builds wait for a review too. Flaky test detection relies on auto-approved builds, so it stops collecting data.
+- **A failing functional test.** The `argos` status tracks visual changes only. The test failure shows up on the job's own check.
 
 ## How do you make the Argos check required?
 
 In the repository's **Settings**, open **Rulesets**, click **New ruleset → New branch ruleset** and target your default branch. Enable the rule that requires status checks to pass, type `argos` and add it ([steps](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)). Add the `playwright` job check too, so failing tests and failed uploads also block the merge.
 
-Then look at the check's source. GitHub notes that any person or integration with write access can set the state of any status check, so a workflow with `statuses: write` could post a green `argos`. Rulesets let you pick a GitHub App as the expected source of a required check: if the Argos app is offered for `argos`, select it, and statuses from anyone else won't count.
+Then look at the check's source. GitHub notes that any person or integration with write access can set the state of any status check, so a workflow with `statuses: write` could post a green `argos`. Rulesets let you pick a GitHub App as the expected source of a required check, and then statuses from anyone else don't count. GitHub only lists apps that [recently submitted a check run](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging), and Argos posts commit statuses, so it may not be there. If it is offered for `argos`, select it. If not, don't give `statuses: write` to workflows that run a pull request's code.
 
 If your pipeline produces several builds (one per app in a monorepo), require `argos/summary` instead and set summary checks to **Always add a summary check**, so the required status exists even on commits with a single build ([summary checks](/docs/learn/review-workflow/summary-checks)).
 
@@ -151,7 +166,9 @@ Keep the check from waiting forever. If a `paths` filter skips the workflow, Git
 
 Yes, as long as the workflow listens to `merge_group`, as the one above does. GitHub [requires that trigger](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue): without it, required checks are never reported for the queued commit and the merge fails. Merge queues are available in public repositories owned by organizations and in private repositories of organizations on GitHub Enterprise Cloud.
 
-Argos detects `merge_group` runs and [compares the queued changes against the merge base of all pull requests in the queue](/docs/learn/integrations/github-integration#merge-queue-support). It posts the status on the queue's temporary commit and skips the pull request comment for those builds. In the [merge queue code](https://github.com/argos-ci/argos/blob/ce9316cb12bd7f1c851763a2ae02a6858237c988/apps/backend/src/build/strategy/strategies/ci/merge-queue.ts), that baseline also includes the changes already approved on the queued pull requests, so an approved pull request passes the queue unless the combined result shows new changes. Two requirements: the Argos GitHub App needs full access (the no-content-access install doesn't support Merge Queue), and the `GITHUB_TOKEN` in the workflow lets the SDK look up the queued pull request.
+Argos detects `merge_group` runs and [compares them with your base branch, plus the changes already approved on the queued pull requests](/docs/learn/integrations/github-integration#merge-queue-support). It posts the status on the queue's temporary commit and skips the pull request comment for those builds.
+
+A merge queue build can't be reviewed. An approved pull request passes, unless the combined result shows a change nobody approved: the status is then `failure`, even in a project that reports changes as pending, and GitHub takes the pull request out of the queue instead of waiting. Two requirements: the Argos GitHub App needs full access (the no-content-access install doesn't support Merge Queue), and the `GITHUB_TOKEN` in the workflow lets the SDK look up the queued pull request.
 
 ## What about sharded runs and pull requests from forks?
 
@@ -179,23 +196,29 @@ jobs:
 
 Keep `fail-fast: false`. The build waits for every shard, and a shard that never uploads leaves the status pending.
 
-Pull requests from forks get no secrets ([GitHub docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)) and no OIDC token, so the SDK falls back to [tokenless authentication](/docs/learn/integrations/github-actions-authentication#tokenless-authentication): Argos checks through the GitHub API that a matching workflow run is in progress before accepting the upload. By default, GitHub also [holds workflows from first-time contributors](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#controlling-changes-from-forks-to-workflows-in-public-repositories) until a maintainer approves the run, and the `argos` status only appears after that.
+Pull requests from forks get no secrets ([GitHub docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)) and no OIDC token, so the SDK falls back to [tokenless authentication](/docs/learn/integrations/github-actions-authentication#tokenless-authentication): Argos checks through the GitHub API that a matching workflow run is in progress before accepting the upload. It is off for new projects too. Turn it on next to OIDC if you accept pull requests from forks. By default, GitHub also [holds workflows from first-time contributors](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#controlling-changes-from-forks-to-workflows-in-public-repositories) until a maintainer approves the run, and the `argos` status only appears after that.
 
 ## How do reviewers find out a build is waiting?
 
-Request them on the build: the **Reviewers** section tracks each person's verdict separately. For a channel, create an [automation](/docs/learn/review-workflow/automations): when a build completes, if its conclusion is "changes detected" and its type is "check", post in Slack, Microsoft Teams or Discord. That skips builds with nothing to review. The three integrations are available on the Pro and Enterprise plans.
+Request them on the build: the **Reviewers** section tracks each person's verdict separately. To do it without anyone thinking about it, create an [automation](/docs/learn/automations) (Pro and Enterprise plans). Trigger it when a build completes with changes detected, then add the [steps](/docs/learn/automations/steps) you need:
 
-Requesting a designer doesn't make their approval mandatory, though. In Argos, one approval from anyone allowed to review passes the build, and there is no required-reviewer rule as of October 2026.
+- **Request a review** from up to 20 project members, who get an email.
+- **Post in Slack**, Microsoft Teams or Discord.
+- **Wait for review**, then remind people. If nobody has approved or rejected after a day, the **Timed out** path can post again or ask someone else. The "Remind reviewers after a day" recipe sets this up.
+
+For anything else, such as opening a ticket, a [webhook](/docs/learn/integrations/webhooks) receives the event.
+
+Requesting a designer doesn't make their approval mandatory, though. In Argos, one approval from anyone allowed to review passes the build, and there is no required-reviewer rule as of January 2027.
 
 ## When do Chromatic or Percy fit better?
 
-All three gate merges the same way: a status that is not green until changes are approved. The differences are in the details (checked October 2026):
+All three gate merges the same way: a status that is not green until changes are approved. The differences are in the details (checked January 2027):
 
-|                                   | Argos                             | [Chromatic](https://www.chromatic.com/docs/mandatory-pr-checks)                                                              | [Percy](https://www.browserstack.com/docs/percy/integrations/source-control/github)                                                |
-| --------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Status while changes await review | failure                           | pending                                                                                                                      | not green until approved                                                                                                           |
-| Checks                            | `argos`, `argos/summary`          | UI Tests, UI Review, Publish                                                                                                 | a Percy status                                                                                                                     |
-| What turns it green               | one approval, no active rejection | UI Tests: someone approves the changes. UI Review: [every assigned reviewer approves](https://www.chromatic.com/docs/review) | [approving the complete build](https://www.browserstack.com/docs/percy/visual-testing-workflows/view-percy-build-results/approval) |
+|                                   | Argos                             | [Chromatic](https://www.chromatic.com/docs/mandatory-pr-checks/)                                                              | [Percy](https://www.browserstack.com/docs/percy/integrations/source-control/github)                                                |
+| --------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Status while changes await review | failure, or pending if you prefer | pending                                                                                                                       | not green until approved                                                                                                           |
+| Checks                            | `argos`, `argos/summary`          | UI Tests, UI Review, Publish                                                                                                  | a Percy status                                                                                                                     |
+| What turns it green               | one approval, no active rejection | UI Tests: someone approves the changes. UI Review: [every assigned reviewer approves](https://www.chromatic.com/docs/review/) | [approving the complete build](https://www.browserstack.com/docs/percy/visual-testing-workflows/view-percy-build-results/approval) |
 
 Choose Chromatic if you need a named sign-off: its UI Review check stays pending until every assigned reviewer approves, and default reviewers are added to each review. It also fits Storybook-centric teams that want rendering in several cloud browsers ([Argos vs Chromatic](/compare/chromatic)). Choose Percy if you already test on BrowserStack, or want each snapshot rendered across several browsers and widths and approved as one unit ([Argos vs Percy](/compare/percy)). Stay with Playwright and CODEOWNERS if the suite is a few dozen screenshots and the team reads PNG diffs comfortably. Argos fits when your screenshots come from Playwright tests you already run in GitHub Actions, including with the merge queue and pull requests from forks.
 
@@ -203,7 +226,7 @@ Choose Chromatic if you need a named sign-off: its UI Review check stays pending
 
 ### How do I make a visual check required on GitHub?
 
-Add a branch ruleset (or a branch protection rule) for your default branch and require the status your visual testing tool posts: `argos` for a default Argos setup, or `argos/summary` when a commit has several builds. If GitHub offers the Argos app as the check's expected source, select it so other integrations can't satisfy the check.
+Add a branch ruleset (or a branch protection rule) for your default branch and require the status your visual testing tool posts: `argos` for a default Argos setup, or `argos/summary` when a commit has several builds. If GitHub offers the Argos app as the check's expected source, select it, so other integrations can't satisfy the check.
 
 ### What happens when a pull request has no visual changes?
 
@@ -211,12 +234,12 @@ The check passes on its own. When no screenshot differs from the baseline, Argos
 
 ### Can I require a designer to approve visual changes?
 
-Not as a hard rule in Argos: you can request a designer as a reviewer, but one approval from anyone allowed to review passes the build. If a named sign-off is mandatory, use CODEOWNERS on committed baselines with code owner review, or Chromatic's UI Review, which waits for every assigned reviewer.
+Not as a hard rule in Argos: you can request a designer as a reviewer, but one approval from anyone allowed to review passes the build. If a named sign-off is mandatory, use CODEOWNERS or a ruleset's required reviewers on committed baselines, or Chromatic's UI Review, which waits for every assigned reviewer.
 
 ### Does visual approval work with GitHub merge queue?
 
-Yes, if your workflow also runs on the `merge_group` event; otherwise GitHub never receives the required status for the queued commit and the merge fails. Argos compares the queued commit against the merge base of the queued pull requests and reports on that commit.
+Yes, if your workflow also runs on the `merge_group` event; otherwise GitHub never receives the required status for the queued commit and the merge fails. Argos compares the queued commit with your base branch plus the changes already approved on the queued pull requests, and reports on that commit.
 
 ### Do I need an ARGOS_TOKEN secret in GitHub Actions?
 
-No. With `id-token: write` and GitHub OIDC enabled in the project, the SDK authenticates with a short-lived GitHub-signed token, and pull requests from forks fall back to tokenless authentication. Outside GitHub Actions, an `ARGOS_TOKEN` is required.
+No. With `id-token: write` and GitHub OIDC enabled in the project, the SDK authenticates with a short-lived GitHub-signed token. Pull requests from forks fall back to tokenless authentication, if you enabled it. Outside GitHub Actions, set `ARGOS_TOKEN` to a [project API key](/docs/learn/account-and-access/project-api-keys).

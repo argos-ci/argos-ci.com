@@ -4,7 +4,7 @@ description: "Playwright MCP lets coding agents drive a real browser while they 
 category: guides
 author: jeremy
 date: 2026-08-27
-updatedAt: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of an agent's lens driving a browser whose screenshots drop into a comparison frame"
 related:
@@ -19,17 +19,17 @@ Playwright MCP gives a coding agent eyes on your UI **while it writes code**: th
 
 ## What is Playwright MCP?
 
-[Playwright MCP](https://github.com/microsoft/playwright-mcp) is a Model Context Protocol server maintained by Microsoft, built on Playwright. It lets an LLM-based agent (Claude Code, Grok Build (formerly Cursor), VS Code Copilot, and any other MCP client) control a real browser: navigate, click, type, fill forms, and inspect the resulting page.
+[Playwright MCP](https://github.com/microsoft/playwright-mcp) is a Model Context Protocol server maintained by Microsoft, built on Playwright. It lets an agent (Claude Code, Codex, VS Code with Copilot, Grok Build, and any other MCP client) control a real browser: navigate, click, type, fill forms, and inspect the resulting page.
 
-Its core design choice is that it operates primarily on **accessibility trees**, not pixels. When the agent calls `browser_snapshot`, it gets a structured, text-based representation of the page: roles, names, states, and stable references it can use to target elements. In the project's own words, this is "LLM-friendly. No vision models needed, operates purely on structured data." It is fast, deterministic, and cheap in tokens compared to screenshot-based navigation.
+It works primarily on **accessibility trees**, not pixels. When the agent calls `browser_snapshot`, it gets a structured text version of the page: roles, names, states, and references it can use to target elements. The README puts it this way: "LLM-friendly. No vision models needed, operates purely on structured data."
 
-The server exposes a full toolbox (as of October 2026):
+The main tools, as of January 2027 (version 0.0.88):
 
-- **Actions**: `browser_navigate`, `browser_click`, `browser_type`, `browser_fill_form`, `browser_hover`, `browser_drag`, `browser_press_key`
+- **Actions**: `browser_navigate`, `browser_click`, `browser_type`, `browser_fill_form`, `browser_hover`, `browser_drag`, `browser_press_key`, `browser_resize`
 - **Inspection**: `browser_snapshot` (accessibility tree), `browser_take_screenshot`, `browser_console_messages`, `browser_network_requests`
-- **More**: tab management, JavaScript evaluation, file uploads, dialog handling, tracing
+- **More**: tab management, JavaScript evaluation, file uploads and dialog handling, plus opt-in groups for network mocking, storage, tracing and video, and coordinate-based clicks
 
-Setup is a one-liner in your MCP client configuration:
+Setup is one entry in your MCP client configuration:
 
 ```json
 {
@@ -42,128 +42,118 @@ Setup is a one-liner in your MCP client configuration:
 }
 ```
 
-That's it. Your agent can now open `localhost:3000` and look at what it just built.
+Your agent can now open `localhost:3000` and look at what it just built.
+
+### Playwright MCP or Playwright CLI?
+
+If your agent has a terminal, read the README's own advice first: for coding agents, Microsoft now suggests the [Playwright CLI with skills](https://github.com/microsoft/playwright-cli), because commands cost fewer tokens than loading tool schemas and accessibility trees into the context. MCP remains the better fit for clients without a shell, and for long sessions that need to keep the browser state. Everything below applies to both.
 
 ## Why coding agents need eyes on the UI
 
-Without a browser, a coding agent working on frontend code is flying on instruments. It edits a component, the TypeScript compiles, the unit tests pass, and it declares victory. Whether the dropdown actually opens, whether the layout survived, whether the button is visible on mobile widths: it has no idea.
+Without a browser, a coding agent works on frontend code blind. It edits a component, the TypeScript compiles, the unit tests pass, and it reports the task as done. It can't tell whether the dropdown opens, whether the layout survived, or whether the button is visible on a phone.
 
-Playwright MCP closes that loop during development. A typical agent session looks like this:
+Playwright MCP closes that loop during development. A typical session looks like this:
 
 1. The agent implements a change in a React component.
-2. It navigates the running dev server with `browser_navigate`.
+2. It opens the running dev server with `browser_navigate`.
 3. It reads the accessibility tree with `browser_snapshot` to confirm the new elements exist and are labeled correctly.
-4. It takes a `browser_take_screenshot` to visually check spacing, colors, and layout.
-5. It checks `browser_console_messages` for errors, fixes what it finds, and iterates.
+4. It calls `browser_take_screenshot` to check spacing, colors, and layout.
+5. It checks `browser_console_messages` for errors, fixes what it finds, and starts again.
 
-This is a step change in agent-assisted frontend work. The agent catches its own broken layouts before you ever see the diff. We covered the broader pattern in [visual testing for AI coding agents](/blog/visual-testing-ai-coding-agents).
+The agent catches its own broken layouts before you see the diff. We compared what each agent can check by itself in [can coding agents verify their own UI changes?](/blog/coding-agents-ui-verification)
 
 ## The limit: Playwright MCP verifies a moment, not a pull request
 
-Here is what Playwright MCP does not do, and it matters.
+**It's point-in-time.** The agent looked at the page once, on its machine, during the session. Nobody reviews what it saw, and the next change can break what it verified.
 
-**It's point-in-time.** The agent looked at the page once, on its machine, during the session. That observation is gone the moment the session ends. Nobody can audit what the agent saw, and the next change can silently break what it verified.
+**The agent decides what to look at.** Maybe it checked the settings page it was editing, but not the dashboard that shares the same CSS module. Maybe it checked desktop but not mobile. Its inspection covers whatever it thought to inspect.
 
-**It's local and non-deterministic.** The agent decides what to look at. Maybe it checked the settings page it was editing, but not the dashboard that shares the same CSS module. Maybe it checked desktop but not mobile. An agent's self-inspection covers whatever the agent thought to inspect.
+**Nothing guards the pull request.** Playwright MCP is a development tool, not a CI gate. When the pull request reaches review, there is no baseline, no diff, and no approval. A reviewer reading a 400-line agent-generated diff has no visual evidence to work with.
 
-**Nothing guards the PR.** Playwright MCP is a development tool, not a CI gate. When the pull request lands in review, there is no artifact proving the UI is intact: no baseline, no diff, no approval workflow. A human reviewer reading a 400-line agent-generated diff has no visual evidence to work with.
-
-None of this is a flaw in Playwright MCP. It was built for live browsing, and it's excellent at it. It's just one half of the problem.
+None of this is a flaw in Playwright MCP. It was built for live browsing. It covers one half of the problem.
 
 ## The other half: deterministic visual diffs on every PR
 
-The complement is [visual testing](/blog/what-is-visual-testing) in CI: capture screenshots of every critical state in your test suite, on every pull request, and diff them pixel by pixel against baselines from your main branch. Same pages, same viewports, every time, regardless of what the agent thought to check.
+The other half is [visual testing](/blog/what-is-visual-testing) in CI: capture screenshots of the pages and states that matter, on every pull request, and compare them with baselines from your main branch. Same pages, same viewports, every time, whatever the agent thought to check.
 
-With [Argos](/diff), this fits the agent workflow without extra infrastructure:
+With [Argos](/diff), this needs no extra infrastructure:
 
-- Screenshots are captured **locally, in the real browser your Playwright tests already run**, then uploaded for diffing. What your test rendered is exactly what gets diffed, with no cloud re-rendering step.
-- Baselines are selected automatically from Git history. No manual baseline management per branch.
-- SDKs stabilize captures before shooting (fonts loaded, images decoded, carets and scrollbars hidden), so diffs mean real changes, not noise (see [screenshot stabilization](/blog/screenshot-stabilization)).
+- Screenshots are captured **in the browser your Playwright tests already run**, then uploaded and compared. What your test rendered is what gets compared, with no re-rendering in the cloud.
+- Baselines are selected from your Git history. You don't manage them per branch.
+- The SDK stabilizes the page before each capture (fonts loaded, images decoded, carets and scrollbars hidden), so fewer diffs come from noise. See [screenshot stabilization](/blog/screenshot-stabilization).
 
-And critically for this article: **the agent can read the results.** Argos ships an [agent-ready CLI and REST API](/ai-agents). To be precise, Argos does not have an MCP server; the agent integration is the CLI's structured JSON output, the REST API, and open-source agent skills, which turn out to be all an agent needs:
+And **the agent can read the results**, in one of two ways:
+
+**Through the [Argos MCP server](/docs/agents/mcp-server)**, next to Playwright MCP in the same client. It's remote, so there is nothing to install, and you sign in from the browser:
 
 ```bash
-# Fetch build status and stats as JSON
-argos build get pr-42 --json
+claude mcp add --transport http argos https://mcp.argos-ci.com
+claude mcp login argos
+```
 
+**Through the [Argos CLI](/docs/reference/argos-command-line-interface-cli)**, if your agent prefers commands:
+
+```bash
 # List only the snapshots that changed and need review
-argos build snapshots pr-42 --needs-review --json
-
-# Submit a review (requires a personal access token)
-argos review create pr-42 --event approve
+argos build snapshots https://app.argos-ci.com/acme/web/builds/42 --needs-review --json
 ```
 
-There are also installable skills that teach your agent the whole workflow:
+The CLI takes the URL of a build, which the pull request's status check links to, or a build number with `--project acme/web`. `npx skills add https://argos-ci.com` installs the [skills](/docs/agents/agent-skills) that teach your agent the review workflow.
 
-```bash
-npx skills add argos-ci/argos-javascript@argos-cli
-npx skills add argos-ci/argos-javascript@argos-pr-review
-```
-
-The full review flow is documented in [review builds with AI agents](/docs/learn/review-workflow/review-builds-with-ai-agents), with a step-by-step walkthrough in [reviewing Argos builds with AI agents](/blog/review-builds-ai-agents).
+The [docs on reviewing builds with AI agents](/docs/learn/review-workflow/review-builds-with-ai-agents) cover both, and we wrote a walkthrough for each: [the MCP server](/blog/ai-agents-review-visual-diffs) and [the CLI](/blog/review-builds-ai-agents).
 
 ## Playwright MCP vs. visual testing in CI
 
-|                    | Playwright MCP                          | Visual testing in CI (Argos)              |
-| ------------------ | --------------------------------------- | ----------------------------------------- |
-| **When it runs**   | During development, on demand           | On every pull request, automatically      |
-| **What it checks** | Whatever the agent navigates to         | Every screenshot in your test suite       |
-| **How it sees**    | Accessibility tree + ad-hoc screenshots | Pixel diffs against Git-derived baselines |
-| **Determinism**    | Depends on the agent's choices          | Same coverage on every run                |
-| **Persistence**    | Gone when the session ends              | Build history, audit trail, approvals     |
-| **Guards the PR**  | No                                      | Yes, as a status check                    |
-| **Agent access**   | Native (it's an MCP server)             | CLI JSON output + REST API + skills       |
+|                    | Playwright MCP                          | Visual testing in CI (Argos)               |
+| ------------------ | --------------------------------------- | ------------------------------------------ |
+| **When it runs**   | During development, on demand           | On every pull request, automatically       |
+| **What it checks** | Whatever the agent navigates to         | Every screenshot in your test suite        |
+| **How it sees**    | Accessibility tree + ad-hoc screenshots | Pixel diffs against baselines from Git     |
+| **Coverage**       | Depends on the agent's choices          | The same on every run                      |
+| **Persistence**    | Files on the agent's machine            | Build history and recorded reviews         |
+| **Guards the PR**  | No                                      | Yes, as a status check                     |
+| **Agent access**   | MCP server, or the Playwright CLI       | MCP server, CLI with JSON output, REST API |
 
-The table makes the point: these are not competing tools. One is a development-time sensor, the other is a review-time gate.
+These are not competing tools. One helps the agent while it builds, the other checks the result before you merge.
 
-## End-to-end: an agent that builds, ships, and reviews its own UI change
+## End-to-end: an agent that builds its UI change and checks its own diff
 
-Here is what the combined workflow looks like with Claude Code, Playwright MCP, and Argos. Every command in this flow exists today.
+Here is the combined workflow with Claude Code, Playwright MCP, and Argos.
 
-**1. Build with live eyes.** You ask Claude Code to redesign the pricing card. With Playwright MCP configured, it edits the component, opens the dev server, reads the accessibility tree to verify structure, screenshots the result, and iterates until it looks right.
+**1. Build with live eyes.** You ask Claude Code to redesign the pricing card. With Playwright MCP configured, it edits the component, opens the dev server, reads the accessibility tree to verify the structure, takes a screenshot, and iterates until it looks right.
 
-**2. Open the PR.** The agent commits and opens a pull request. Your existing Playwright suite runs in CI, and `argosScreenshot(page, "pricing-card")` calls upload screenshots to Argos. Argos diffs them against baselines from main and posts a status check on the PR.
+**2. Open the PR.** The agent commits and opens a pull request. Your Playwright suite runs in CI, `argosScreenshot(page, "pricing-card")` captures the card with the other screenshots, and the Argos reporter uploads them. Argos compares them with the baselines from main and posts a status check on the PR.
 
-**3. The agent reviews its own diff.** Instead of you eyeballing every changed screenshot, the agent queries the build:
+**3. The agent reads its own diff.** You don't look at every changed screenshot first. The agent asks Argos for the changes that need a review (`getBuildSummary` over MCP, or the `argos build snapshots` command above), downloads the images, and compares them with what the change was meant to do. The pricing card is expected to change. A shifted footer on the checkout page is not, so the agent goes back and fixes the CSS that leaked.
 
-```bash
-argos build snapshots pr-42 --needs-review --json
-```
+**4. You approve.** The agent posts what it found, as comments or in its reply, and you make the decision in Argos. An agent can also submit the review itself, with `createReview` or `argos review create <build-url> --event approve`, but an approval is what makes the new screenshots the baseline once the code is merged. We explain why we keep that step human in [stop AI agents updating your baselines](/blog/stop-ai-agents-updating-baselines).
 
-It gets a JSON list of changed snapshots with image URLs, inspects the diffs, and cross-checks them against the intent of the change. The pricing card diff is expected; a shifted footer on the checkout page is not, so it goes back and fixes the leaked CSS.
+Permissions follow the same split. Over MCP, the **Read only** choice on the consent page lets the agent inspect builds and nothing else. With the CLI, a project API key is enough to read a build, while reviews and comments need a personal API key or `argos login`, so they stay tied to a real account.
 
-**4. Submit the review.** Once the diffs match the intent, the agent (or you) approves:
-
-```bash
-argos review create pr-42 --event approve
-```
-
-A project token grants read access for inspection; submitting reviews requires a personal access token, so review authority stays tied to a real account. There is also a "Copy prompt" button in the Argos build UI that generates an agent-optimized prompt if you'd rather paste the context into your agent manually.
-
-The result: the agent had eyes while building (Playwright MCP), and the PR had a deterministic visual gate with a recorded review before merge (Argos). Neither tool alone gives you both.
+If you'd rather start from Argos, **Hand to an agent** on a build page opens Claude, Codex or Grok Build with the review prompt already typed in, or copies it.
 
 ## FAQ
 
 ### Is Playwright MCP a visual testing tool?
 
-No. Playwright MCP is a browser automation server for AI agents: it navigates, inspects accessibility trees, and takes ad-hoc screenshots during a session. It has no baselines, no diffing, and no CI review workflow. For regression protection you pair it with a visual testing platform that diffs screenshots on every PR.
+No. Playwright MCP is a browser automation server for AI agents: it navigates, inspects accessibility trees, and takes screenshots during a session. It has no baselines, no diffing, and no review. For regression protection you pair it with a visual testing tool that compares screenshots on every PR.
 
 ### Does Argos have an MCP server?
 
-No, and it doesn't need one for agent workflows. Agents interact with Argos through the CLI's structured JSON output (`argos build get`, `argos build snapshots --needs-review --json`), the REST API, and open-source [agent skills](/ai-agents). CLI commands are something every coding agent can already run natively.
+Yes, [since July 2026](/changelog/2026-07-20-mcp-server). It's hosted at `https://mcp.argos-ci.com`, works on every plan, and lets an agent list builds, read screenshot diffs, post comments and submit reviews, within the permissions you grant. It doesn't drive a browser, so it complements Playwright MCP rather than replacing it. Agents can also use the CLI, the REST API and the open-source [agent skills](/docs/agents/agent-skills).
 
 ### Can an agent approve its own Argos build?
 
-Yes, with a personal access token, via `argos review create <ref> --event approve` or `--event reject`. Many teams prefer a middle ground: the agent inspects diffs and posts its analysis, while a human clicks approve. Argos supports both; the [review docs](/docs/learn/review-workflow/review-builds-with-ai-agents) cover the token model.
+Technically yes, with the `reviews:write` scope over MCP, or a personal API key with the CLI. We recommend against it: the agent that wrote a change shouldn't be the one that accepts how it looks. Let it inspect the diffs and post its analysis, and click approve yourself.
 
-### Why not just have the agent screenshot everything with Playwright MCP?
+### Why not have the agent screenshot everything with Playwright MCP?
 
-Coverage and determinism. An agent screenshots what it thinks to screenshot, in one session, with no baseline to compare against. A CI visual test suite captures the same defined set of states on every run and diffs them pixel-by-pixel against Git-derived baselines. Ad-hoc inspection and systematic regression testing are different jobs.
+Coverage and repeatability. An agent takes the screenshots it thinks of, in one session, with no baseline to compare against. A CI suite captures the same set of pages and states on every run and compares them with baselines from Git. Ad-hoc inspection and regression testing are different jobs.
 
 ### How much does the CI half cost?
 
-Argos is free up to 5,000 screenshots per month on the Hobby plan, and the Pro plan is $100/month flat with 35,000 screenshots included and unlimited parallelization, as of 2026. See [pricing](/pricing) for details.
+Argos is free up to 5,000 screenshots per month on the Hobby plan. The Pro plan is $100 per month with 35,000 screenshots included, as of January 2027. See [pricing](/pricing) for details.
 
 ## Conclusion
 
-"Give the coding agent eyes" is really two requirements wearing one name. Playwright MCP gives the agent live eyes during development: a real browser, an accessibility tree, screenshots on demand. Visual testing in CI gives the pull request permanent eyes: deterministic diffs, baselines from Git, and a review that gets recorded. Argos makes that second half agent-native through its CLI, API, and skills, so the same agent that built the feature with Playwright MCP can inspect and review its own visual diff before a human ever opens the PR. Use both halves, and agent-written frontend code stops being a leap of faith.
+"Give the coding agent eyes" is two requirements under one name. Playwright MCP gives the agent live eyes during development: a real browser, an accessibility tree, screenshots on demand. Visual testing in CI gives the pull request a permanent check: the same screenshots every time, baselines from Git, and a recorded review. With the Argos MCP server next to Playwright MCP, the agent that built the feature can also read its own visual diff and explain it before you open the PR.

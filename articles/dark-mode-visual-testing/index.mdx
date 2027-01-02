@@ -1,6 +1,6 @@
 ---
 title: "Visual testing light, dark and high contrast themes"
-description: "Test light, dark and high contrast themes with Playwright projects, forced colors emulation, Storybook modes and Vitest, plus the bugs our screenshots caught."
+description: "Test light, dark and high contrast themes with Playwright projects, forced colors, Storybook modes and Vitest, plus the bugs our screenshots caught."
 category: guides
 author: jeremy
 date: 2026-12-29
@@ -84,7 +84,7 @@ test("settings page, dark theme from the toggle", async ({ page }) => {
 
 Our test page reads `localStorage.theme` in a `<head>` script, and this produced the same pixels as `colorScheme: "dark"`: 0 differing pixels out of 921,600.
 
-Whichever mechanism you use, set the CSS `color-scheme` property in the dark theme. Browsers use it for the default colors of the canvas, form controls and scrollbars ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme)), and Argos uses it to label a screenshot as dark (more below).
+Whichever mechanism you use, set the CSS `color-scheme` property in the dark theme. Browsers use it for the default colors of the canvas, form controls and scrollbars ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/color-scheme)), and Argos uses it to label a screenshot as dark (more below).
 
 ## Does prefers-color-scheme work in headless Chromium?
 
@@ -92,7 +92,7 @@ Yes. Playwright sets it through browser emulation rather than the operating syst
 
 ## How do you test Windows High Contrast mode with Playwright?
 
-Windows High Contrast mode is a forced colors mode: the browser replaces the page's colors with a small system palette ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors)). `forcedColors: "active"` emulates it. [Playwright 1.63](https://github.com/microsoft/playwright/releases/tag/v1.63.0) (September 2026) made it a standalone test option, along with `contrast` and `reducedMotion`. On Playwright 1.62, we confirmed that `use: { forcedColors: "active" }` was silently ignored while `use: { contextOptions: { forcedColors: "active" } }` worked, and `page.emulateMedia({ forcedColors: "active" })` has existed since 1.15.
+Windows High Contrast mode is a forced colors mode: the browser replaces the page's colors with a small system palette ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/forced-colors)). `forcedColors: "active"` emulates it. [Playwright 1.63](https://github.com/microsoft/playwright/releases/tag/v1.63.0) (September 2026) made it a standalone test option, along with `contrast` and `reducedMotion`. On Playwright 1.62, we confirmed that `use: { forcedColors: "active" }` was silently ignored while `use: { contextOptions: { forcedColors: "active" } }` worked, and `page.emulateMedia({ forcedColors: "active" })` has existed since 1.15.
 
 Forced colors removes more than colors. Per MDN, `box-shadow` and `text-shadow` are forced to `none`, gradients in `background-image` are dropped, and the page's values for `color`, `background-color`, `border-color` and `outline-color` are ignored. Compared with light mode, our forced colors screenshot differed by only 0.79% of its pixels, yet:
 
@@ -156,7 +156,7 @@ parameters: {
 },
 ```
 
-Every story then gets two screenshots, such as `components-button--primary mode-[light].png` and `mode-[dark].png`, and you turn a mode off for a component with `{ disabled: true }`. The setup, including Storybook 10.5's per-project `initialGlobals` and its file name trap with Argos, is in [How to Screenshot Every Storybook Story on Every Pull Request](/blog/storybook-screenshot-every-story). If you loop over a built Storybook with Playwright instead, pass the theme in the story URL: `iframe.html?id=components-button--primary&viewMode=story&globals=theme:dark`.
+Every story then gets two screenshots, such as `components-button--primary mode-[light].png` and `mode-[dark].png`, and you turn a mode off for a component with `{ disabled: true }`. The setup, including Storybook 10.5's per-project `initialGlobals` and its file name trap with Argos, is in [How to screenshot every Storybook story on every pull request](/blog/storybook-screenshot-every-story). If you loop over a built Storybook with Playwright instead, pass the theme in the story URL: `iframe.html?id=components-button--primary&viewMode=story&globals=theme:dark`.
 
 Forced colors is browser emulation, not a Storybook global, so modes can't switch it. Cover it with page-level tests, or with a second Vitest project whose Playwright provider sets `contextOptions: { forcedColors: "active" }`, with its own Argos `root` and `buildName` so its files don't overwrite the default ones. We ran that second project on the Storybook from that guide, and all 11 stories were captured in forced colors.
 
@@ -196,7 +196,7 @@ export default defineConfig({
 });
 ```
 
-Vitest names reference screenshots `<name>-<browser>-<platform>.png` ([guide](https://vitest.dev/guide/browser/visual-regression-testing)), and all three instances are `chromium`. Without the theme in the name, they share one file: in our run, the first pass kept one theme's image and the next run failed the other two instances with a 0.98 mismatch ratio. Read the theme in the test:
+Vitest names reference screenshots `<name>-<browser>-<platform>.png` ([guide](https://vitest.dev/guide/browser/visual-regression-testing)), and all three instances are `chromium`. Without the theme in the name, they share one file: in our run, the first pass kept one theme's image and the next run failed the other two instances with a 0.98 mismatch ratio. Vitest 5.1 warns when two instances write the same file. Read the theme in the test:
 
 ```ts
 // src/Card.test.ts (excerpt)

@@ -1,10 +1,10 @@
 ---
-title: "The 9 best visual regression testing tools in 2026"
-description: "We ranked the 9 best visual regression testing tools of 2026 by pricing, capture model, and review workflow. Verdicts, real numbers and sources."
+title: "The 9 best visual regression testing tools in 2027"
+description: "We ranked the 9 best visual regression testing tools of 2027 by pricing, capture model, and review workflow. Verdicts, real numbers and sources."
 category: guides
 author: jeremy
 date: 2026-07-23
-updatedAt: 2026-10-21
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a three by three grid of tool cards with one highlighted as the top pick"
 related:
@@ -13,28 +13,26 @@ related:
   - visual-testing-pricing
 ---
 
-The best visual regression testing tools in 2026 are **Argos** (open source, local capture in your real test browser, free up to 5,000 screenshots/month, then $100/month flat), **Chromatic** (best for Storybook-centric teams, from $179/month), and **Percy** (cloud cross-browser re-rendering, from $199/month billed annually). Free options like Playwright's `toHaveScreenshot`, Vitest browser mode, and BackstopJS work for solo developers but lack a team review workflow. Here's the full ranking, with pricing and trade-offs checked as of October 2026.
+Our top visual regression testing tools in 2027 are **Argos** (open source, local capture in your real test browser, free up to 5,000 screenshots/month, then $100/month), **Chromatic** (best for Storybook-centric teams, from $179/month), and **Percy** (cloud cross-browser re-rendering, from $199/month billed annually). Free options like Playwright's `toHaveScreenshot`, Vitest browser mode, and BackstopJS work for solo developers but lack a team review workflow. Here's the full ranking, with pricing and trade-offs checked in January 2027. We build Argos, so read our first place with that in mind.
 
 <MainImage />
 
 ## How we picked these tools
 
-Most "best visual testing tools" lists are written by a vendor that ranks itself first and pads the rest with copy-pasted feature blurbs. We build Argos, so yes, we have a horse in this race. The difference is we state our criteria up front and give you real numbers so you can disagree with us:
+Here are our criteria, with numbers and sources for each tool, so you can disagree with us:
 
-1. **Capture model.** Where do screenshots come from: your test browser, a cloud re-render, or committed baselines? This determines debuggability and flakiness.
+1. **Capture model.** Where do screenshots come from: your test browser, or a cloud re-render? This determines how you debug a diff, and how flaky it is.
 2. **Pricing.** The actual entry price and how it scales with screenshots, viewports, and parallelization.
 3. **Review workflow.** Can a team approve or reject diffs in a UI, or are you reviewing PNG diffs in Git?
-4. **Openness.** Open source code and a migration path out matter when a tool gets acquired or sunset. Two tools on last year's lists (Percy and Lost Pixel) prove the point.
-5. **Maintenance and momentum.** Shipped features in the last 12 months, not roadmap promises.
-
-If you're new to the practice itself, start with [what visual testing is](/blog/what-is-visual-testing) and come back.
+4. **Openness.** Open source code and a migration path out matter when a tool gets acquired (Percy, in 2020) or sunset (Lost Pixel, in 2026).
+5. **Maintenance.** What shipped in the last 12 months, not roadmap promises.
 
 ## Comparison table
 
-| Tool                              | Entry pricing (October 2026)                          | Open source | Capture model                                  | Team review UI           |
+| Tool                              | Entry pricing (January 2027)                          | Open source | Capture model                                  | Team review UI           |
 | --------------------------------- | ----------------------------------------------------- | ----------- | ---------------------------------------------- | ------------------------ |
 | **Argos**                         | Free 5k screenshots/mo, then $100/mo flat (35k incl.) | ✔️          | Local, in your real test browser               | ✔️                       |
-| **Chromatic**                     | From $179/mo                                          | ❌          | Cloud rendering (Chromatic infra)              | ✔️                       |
+| **Chromatic**                     | Free 5k/mo (Chrome only), then $179/mo (35k incl.)    | ❌          | Cloud rendering (Chromatic infra)              | ✔️                       |
 | **Percy**                         | Free 5k/mo, then $199/mo billed annually (10k incl.)  | ❌          | DOM upload + cloud re-render                   | ✔️                       |
 | **Applitools**                    | From $667/mo (Starter, billed annually)               | ❌          | Cloud + Visual AI comparison                   | ✔️                       |
 | **Playwright `toHaveScreenshot`** | Free                                                  | ✔️          | Local, baselines in Git                        | ❌                       |
@@ -43,41 +41,41 @@ If you're new to the practice itself, start with [what visual testing is](/blog/
 | **reg-suit**                      | Free (BYO storage)                                    | ✔️          | BYO images, reports to S3/GCS                  | ❌                       |
 | **Lost Pixel**                    | Sunsetting (team joined Figma, April 2026)            | ✔️          | Local capture                                  | ✔️ (cloud, being sunset) |
 
-## 1. Argos — best overall for most teams
+## 1. Argos: best overall for most teams
 
-[Argos](/diff) is an open source visual testing platform built by frontend developers. Its defining choice is the **capture model: screenshots are taken locally, in the real browser your tests already run** (your Playwright or Cypress browser in CI), then uploaded for diffing. What you see in your test is exactly what gets diffed. No cloud re-rendering step, no second browser config to keep in sync.
+[Argos](/diff) is an open source visual testing platform, used by MUI and other open source projects. Its defining choice is the **capture model: screenshots are taken in the browser your tests already run** (your Playwright, Cypress, or Vitest browser in CI), then uploaded for diffing. What your test rendered is what gets diffed.
 
-**Best at:** price-to-capability ratio and workflow fit. Baselines are picked automatically from Git history, unlimited parallelization is included, and screenshot stabilization (fonts, images, `aria-busy` loaders, hidden carets) is built into the SDKs ([how that works](/blog/screenshot-stabilization)). Beyond images, Argos does [snapshot testing of any file](/diff): Markdown, JSON, HTML. It also hosts [PR-preview deployments for any static build](/deploy), not just Storybook, and ships an [agent-ready CLI and API](/ai-agents) so AI agents can inspect and review builds (`argos build snapshots <ref> --needs-review --json`).
+**Best at:** covering end-to-end tests and components in one review. Baselines are picked from your Git history, parallel CI jobs cost nothing extra, and screenshot stabilization (fonts, images, `aria-busy` loaders, hidden carets) is built into the SDKs ([how that works](/blog/screenshot-stabilization)). Argos also [diffs any file](/diff) (Markdown, JSON, HTML), hosts [previews for any static build](/deploy), and gives agents a [CLI, an MCP server, and an API](/ai-agents) to read and review builds (`argos build snapshots <ref> --needs-review --json`).
 
-**Pricing:** free Hobby plan for individual developers with 5,000 screenshots/month, commercial use included. Pro is **$100/month flat** with 35,000 screenshots included, then $0.003 per extra ($0.0015 for Storybook screenshots), with a budget limit to cap spending. See [pricing](/pricing).
+**Pricing:** free Hobby plan for individual developers with 5,000 screenshots/month, commercial use included. Pro is **$100/month** with 35,000 screenshots included, then $0.003 per extra ($0.0015 for Storybook screenshots), with an optional spend limit. See [pricing](/pricing).
 
-**Limits:** it diffs what your test browser renders, so if you need rendering from a browser you don't run in CI, a cloud re-render tool like Percy covers that case differently. Used in production by MUI and other large OSS projects.
+**Limits:** it runs no browsers, so you can't get Safari or Edge renders unless your CI runs them. It is a cloud service: the code is open, but self-hosting isn't supported. And the free plan is for one person, where Chromatic's and Percy's allow a whole team.
 
-## 2. Chromatic — best for Storybook-centric teams
+## 2. Chromatic: best for Storybook-centric teams
 
-Chromatic is made by the Storybook maintainers, and it shows: the deepest Storybook integration on the market, a polished review UI, and steady shipping (accessibility testing in 2025, SteadySnap anti-flake rendering in September 2025, Storybook MCP servers in March 2026, Vitest and React Native previews in May 2026, and Chromatic for Vitest launched in September 2026). It also supports Playwright and Cypress.
+Chromatic is made by the Storybook maintainers, and it shows: the deepest Storybook integration on the market, a polished review UI, accessibility testing, and steady shipping. In the last months of 2026 it launched [Chromatic for Vitest](https://www.chromatic.com/blog/introducing-chromatic-for-vitest-browser-mode/) (September), [React Native support](https://www.chromatic.com/blog/chromatic-for-react-native/) (October), and an [MCP server and skills for coding agents](https://www.chromatic.com/blog/chromatic-for-agents-beta/) (beta, November). It also supports Playwright and Cypress.
 
-**Pricing:** from $179/month. Snapshot-based billing grows with each viewport and browser you add, so multi-viewport suites get expensive faster than the sticker price suggests.
+**Pricing:** free for 5,000 snapshots a month on Chrome, then [from $179/month](https://www.chromatic.com/pricing) for 35,000. Each viewport and browser multiplies the count. [TurboSnap](https://www.chromatic.com/docs/turbosnap/), on by default for Storybook builds since December 2026, brings it down by billing stories your change can't affect at a fifth.
 
-**Limits:** captures happen in Chromatic's cloud infrastructure, not your test browser, and deployments are limited to Storybook. If your visual tests live in Playwright E2E suites rather than stories, the fit is weaker. Full breakdown in [Argos vs Chromatic](/compare/chromatic), and there's a [migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-chromatic).
+**Limits:** captures happen in Chromatic's cloud, not your test browser, and it only hosts Storybooks. If your visual tests live in Playwright end-to-end suites rather than stories, the fit is weaker. Full breakdown in [Argos vs Chromatic](/compare/chromatic), and there's a [migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-chromatic).
 
-## 3. Percy — best for cloud cross-browser rendering
+## 3. Percy: best for cloud cross-browser rendering
 
-Percy (owned by BrowserStack) uploads your page's DOM, CSS, and assets, then **re-renders snapshots in its cloud** at the widths set in `.percy.yml` and in the browsers enabled in the project's settings. That gives you real cross-browser rendering without running those browsers yourself. Percy announced an AI Visual Review Agent in June 2025 and launched it broadly in October 2025, and the BrowserStack MCP server has had Percy tools since mid-2025.
+Percy (owned by BrowserStack) uploads your page's DOM, CSS, and assets, then **re-renders snapshots in its cloud** at the widths you set and in the browsers enabled in the project's settings. That gives you real cross-browser rendering, Safari included, without running those browsers yourself. Paid plans add an AI Visual Review Agent (launched in October 2025), and the BrowserStack MCP server has Percy tools.
 
 **Pricing:** a free plan with 5,000 screenshots a month. [Desktop](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually ($249 month to month) for 10,000 screenshots, then $0.036 each; Desktop & Mobile is $599/month billed annually for 25,000. Each browser and width a snapshot renders in counts as one screenshot.
 
-**Limits:** the re-render is the weakness as much as the strength. What Percy diffs is not exactly what your test rendered, and complex JS states can re-render differently in its cloud, producing flakiness that's hard to debug. If you're shopping around, see [Percy alternatives](/blog/percy-alternatives) and the [Percy migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-percy) (mostly `percySnapshot(page, "Name")` → `argosScreenshot(page, "Name")`).
+**Limits:** what Percy diffs is not exactly what your test rendered. JavaScript is off during the render by default, and WebGL, cross-origin iframes, or hover states can get lost ([what we measured](/blog/dom-snapshots-vs-screenshots)). If you're shopping around, see [Percy alternatives](/blog/percy-alternatives) and the [Percy migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-percy).
 
-## 4. Applitools — best for large enterprises
+## 4. Applitools: best for large enterprises
 
-Applitools' Visual AI compares screenshots the way a human would: it ignores anti-aliasing and rendering noise and flags meaningful differences. For very large suites where per-pixel thresholds generate too much noise, that's valuable, and its enterprise story (SSO, compliance, agentic-SDLC positioning) is strong.
+Applitools' Visual AI ignores anti-aliasing and rendering noise and flags the differences a person would notice. Its Ultrafast Grid renders one capture in many browsers and devices. For very large suites that's valuable, and the top plans add single sign-on, a dedicated cloud, and even an on-premises option.
 
-**Pricing:** Starter is $667/month, paid annually, for 100,000 component or 1,000 page checkpoints; Professional and Enterprise are quoted.
+**Pricing:** [Starter](https://applitools.com/platform-pricing/) is $667/month, paid annually, for 100,000 component or 1,000 page checkpoints; Professional and Enterprise are quoted.
 
-**Limits:** that pricing is overkill for most product teams, and the platform's complexity matches its enterprise focus. Comparison: [Argos vs Applitools](/compare/applitools).
+**Limits:** the price is hard to justify for most product teams, there is no free plan, and Visual AI's decisions are proprietary. Comparison: [Applitools alternatives](/blog/applitools-alternatives).
 
-## 5. Playwright `toHaveScreenshot` — best free option for solo devs
+## 5. Playwright `toHaveScreenshot`: best free option for solo devs
 
 Playwright's built-in assertion is one line, free, and requires nothing external:
 
@@ -85,56 +83,57 @@ Playwright's built-in assertion is one line, free, and requires nothing external
 await expect(page).toHaveScreenshot("checkout.png");
 ```
 
-**Limits:** it breaks down with a team. Rendering is platform-dependent (you need the same OS and browser to regenerate baselines), screenshots bloat the repo and cause merge conflicts, there's no review UI, and updating baselines means re-running locally or committing from CI. We wrote up [why Playwright visual testing doesn't scale](/blog/playwright-visual-testing-limits), and there's a [migration path](/docs/learn/how-to-guides/migrate-to-argos/from-playwright-native-screenshots) that keeps your tests and swaps the assertion.
+**Limits:** it gets hard with a team. Rendering is platform-dependent (you need the same OS and browser to regenerate baselines), screenshots bloat the repo and cause merge conflicts, there's no review UI, and updating baselines means re-running locally or committing from CI. The details are in [Playwright visual testing limits](/blog/playwright-visual-testing-limits), and there's a [migration path](/docs/learn/how-to-guides/migrate-to-argos/from-playwright-native-screenshots) that keeps your tests and swaps the assertion.
 
-## 6. Vitest browser mode — best for component-level checks in Vitest
+## 6. Vitest browser mode: best for component-level checks in Vitest
 
-Vitest now has an official [visual regression testing guide](https://vitest.dev/guide/browser/visual-regression-testing) for browser mode: a `toMatchScreenshot()` assertion, baselines stored per browser and platform (`button-chromium-darwin.png`), and stability detection that retries capture until the page settles. If your unit tests already run in Vitest browser mode, it's the shortest path to component screenshots.
+Vitest has an official [visual regression testing guide](https://vitest.dev/guide/browser/visual-regression-testing) for browser mode: a `toMatchScreenshot()` assertion, baselines stored per browser and platform (`button-chromium-darwin.png`), and stability detection that retries capture until the page settles. If your unit tests already run in Vitest browser mode, it's the shortest path to component screenshots.
 
-**Limits:** the docs themselves warn that rendering "is not perfectly deterministic across environments" and strongly recommend Docker containers, CI-only workflows, or a cloud service. Baselines live in Git with the same team-scale problems as Playwright's native approach. Argos's Vitest SDK (`@argos-ci/vitest`) adds cloud baselines and team review on top, and Chromatic for Vitest launched in September 2026.
+**Limits:** the docs themselves warn that rendering "is not perfectly deterministic across environments" and strongly recommend Docker containers, CI-only workflows, or a cloud service. Baselines live in Git with the same team-scale problems as Playwright's native approach. [Argos's Vitest SDK](/integrations/vitest) (`@argos-ci/vitest`) and Chromatic for Vitest both add cloud baselines and team review on top.
 
-## 7. BackstopJS — best self-hosted scenario runner
+## 7. BackstopJS: best self-hosted scenario runner
 
 BackstopJS is a free, open source veteran: scenarios in `backstop.json`, Puppeteer or Playwright engines, and self-contained HTML diff reports. For teams that want zero external services and full control, it still does the job.
 
-**Limits:** no release since September 2024 (a new maintainer joined in October 2026), baselines live in Git, flakiness is handled manually, and there's no team review workflow, approving changes means regenerating and committing images. See [Argos vs BackstopJS](/compare/backstopjs) and the [BackstopJS migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-backstopjs).
+**Limits:** no release since [September 2024](https://www.npmjs.com/package/backstopjs). A volunteer maintainer got access in [October 2026](https://github.com/garris/BackstopJS/issues/1625), but nothing has shipped since. Baselines live in Git, flakiness is handled manually, and there's no team review: approving a change means regenerating and committing images. See our [BackstopJS alternative guide](/blog/backstopjs-alternative).
 
-## 8. reg-suit — best diff engine for a DIY pipeline
+## 8. reg-suit: best diff engine for a DIY pipeline
 
 [reg-suit](https://github.com/reg-viz/reg-suit) takes a different shape: you bring the images (from any capture tool), and it diffs them against baselines keyed to Git history, publishes reports to S3 or Google Cloud Storage, and notifies GitHub, GitLab, or Slack. MIT-licensed and still maintained (latest GitHub release v0.14.6, March 2026).
 
-**Limits:** it's a toolkit, not a product. You assemble capture, storage, and CI wiring yourself, and review happens in static HTML reports rather than a collaborative UI.
+**Limits:** it's a toolkit, not a product. You assemble capture, storage, and CI wiring yourself, and review happens in static HTML reports. We set it up, next to other tools you can run yourself, in [self-hosted visual regression testing](/blog/self-hosted-visual-regression-testing).
 
-## 9. Lost Pixel — sunsetting, do not adopt
+## 9. Lost Pixel: being sunset, do not adopt
 
-Lost Pixel was a solid open source option with Playwright, Storybook, Cypress, and Ladle support. But the team [announced they are joining Figma](https://www.lost-pixel.com/blog/lost-pixel-team-is-joining-figma) on April 22, 2026, and the product is being discontinued. It's on this list only so you don't pick it from an outdated article. If you're a Lost Pixel user, we covered your options in [Lost Pixel alternatives](/blog/lost-pixel-alternatives).
+Lost Pixel was a solid open source option for Storybook, Ladle, Histoire, and page screenshots. But the team [announced they are joining Figma](https://www.lost-pixel.com/blog/lost-pixel-team-is-joining-figma) on April 22, 2026, and the repository is archived. It's on this list only so you don't pick it from an outdated article. If you use it, see [Lost Pixel alternatives](/blog/lost-pixel-alternatives).
 
 ## Verdict: which visual regression testing tool should you pick?
 
-- **Most teams:** Argos. Local capture in your real test browser, automatic Git-based baselines, a real review workflow, and the lowest published paid entry point ($100/month flat vs. $179 Chromatic, $199 Percy billed annually, and $667 Applitools). [Getting started](/docs/quickstart) takes a few minutes on an existing Playwright or Cypress suite.
-- **Storybook is your whole world:** Chromatic is excellent, just watch snapshot billing as viewports multiply.
-- **You need rendering in browsers you don't run:** Percy's cloud re-render covers that, at a price.
+- **Most teams:** Argos. Local capture in your real test browser, baselines from Git history, team review, and the lowest monthly plan of the four platforms above ($100, vs. $179 for Chromatic, $199 for Percy billed annually, and $667 for Applitools). [Getting started](/docs/quickstart) takes a few minutes on an existing Playwright or Cypress suite.
+- **Storybook is your whole world:** Chromatic is excellent. Watch the snapshot count as viewports multiply.
+- **You need rendering in browsers you don't run:** Percy's cloud re-render covers that, at a price. If your volume is low, also look at [Happo](https://happo.io/pricing), which we didn't rank: it renders in its own cloud browsers and bills by use (5,000 snapshots a month free, then $4 per 1,000).
 - **Enterprise with massive suites and budget:** Applitools.
-- **Solo project, zero budget:** Playwright `toHaveScreenshot` or Vitest browser mode, with eyes open about [the scaling wall](/blog/playwright-visual-testing-limits).
+- **Solo project, zero budget:** Playwright `toHaveScreenshot` or Vitest browser mode, until [their limits](/blog/playwright-visual-testing-limits) start to cost you time.
+- **Nothing can leave your infrastructure:** BackstopJS, reg-suit, or one of the other [self-hosted tools](/blog/self-hosted-visual-regression-testing).
 
 ## FAQ
 
 ### What is visual regression testing?
 
-Visual regression testing captures screenshots of your UI and compares them against approved baselines to catch unintended visual changes: broken layouts, missing styles, overlapping elements. It catches the class of bugs that assertion-based tests miss because the DOM can be correct while the page looks wrong.
+Visual regression testing captures screenshots of your UI and compares them against approved baselines to catch unintended visual changes: broken layouts, missing styles, overlapping elements. It catches the bugs that assertion-based tests miss, because the DOM can be correct while the page looks wrong. Start with [what visual testing is](/blog/what-is-visual-testing).
 
 ### What's the difference between local capture and cloud rendering?
 
-Local capture tools (Argos, Playwright, Vitest, BackstopJS) screenshot the browser your tests already run, so the diff matches exactly what your test saw. Cloud rendering tools (Percy, Chromatic) re-render your pages or stories on their own infrastructure, which enables cross-browser matrices but means the diffed image isn't the one your test produced, and re-renders can behave differently with complex JavaScript.
+Local capture tools (Argos, Playwright, Vitest, BackstopJS) screenshot the browser your tests already run, so the diff matches exactly what your test saw. Cloud rendering tools (Percy, Chromatic) re-render your pages or stories on their own infrastructure, which gives you several browsers from one capture but means the diffed image isn't the one your test produced. [DOM snapshots vs screenshots](/blog/dom-snapshots-vs-screenshots) covers the trade-off.
 
 ### Are free visual regression testing tools good enough?
 
-For a solo developer, yes: Playwright's `toHaveScreenshot` or Vitest browser mode cost nothing and catch real bugs. In a team, Git-committed baselines cause merge conflicts, platform-dependent rendering, and review-by-PNG. That's usually the moment to move to a platform with a review UI; Argos's free Hobby plan covers an individual developer up to 5,000 screenshots/month, and teams start at $100/month flat.
+For a solo developer, yes: Playwright's `toHaveScreenshot` or Vitest browser mode cost nothing and catch real bugs. In a team, Git-committed baselines cause merge conflicts, platform-dependent rendering, and review-by-PNG. That's usually the moment to move to a platform with a review UI. Chromatic's and Percy's free plans allow unlimited users up to 5,000 captures a month; Argos's covers one developer, and teams start at $100/month.
 
-### How much does visual regression testing cost in 2026?
+### How much does visual regression testing cost in 2027?
 
-Open source tools are free but self-managed. Among platforms, as of October 2026: Argos starts free for individual developers (5,000 screenshots/month) with Pro at $100/month flat, Chromatic starts at $179/month with snapshot-based billing, Percy starts at $199/month billed annually, and Applitools Starter is $667/month billed annually. We break down billing models in [visual testing pricing](/blog/visual-testing-pricing).
+Open source tools are free but self-managed. Among platforms, as of January 2027: Argos starts free for individual developers (5,000 screenshots/month) with Pro at $100/month for 35,000, Chromatic starts at $179/month for 35,000, Percy at $199/month billed annually for 10,000, and Applitools Starter is $667/month billed annually. Chromatic and Percy have free plans too, and Happo bills by use. We work through the billing models in [visual testing pricing](/blog/visual-testing-pricing).
 
 ### Can AI agents use these tools?
 
-Increasingly, yes. Argos ships an agent-ready CLI and REST API with structured JSON output and open-source agent skills, so agents can inspect and review builds ([how it works](/blog/review-builds-ai-agents)). Percy has offered an AI Visual Review Agent since 2025 and exposes Percy tools through the BrowserStack MCP server, Applitools has an Eyes MCP server for Playwright, and since March 2026 Chromatic lets teams publish Storybook MCP servers for their component docs.
+Yes, the four platforms now all have an MCP server. Argos adds a CLI with JSON output, an API, and open-source agent skills, so agents can read and review builds ([how it works](/blog/review-builds-ai-agents)). [Chromatic's](https://www.chromatic.com/docs/mcp/), in beta since November 2026, reads builds and can accept or deny changes with your approval. Percy has tools in the [BrowserStack MCP server](https://www.browserstack.com/docs/browserstack-mcp-server/tools/percy) and an AI Visual Review Agent, and [Applitools' MCP server](https://applitools.com/docs/eyes/integrations/mcp-servers/applitools-mcp) comes with its plans. We compare them in [visual testing MCP servers](/blog/visual-testing-mcp-servers).
