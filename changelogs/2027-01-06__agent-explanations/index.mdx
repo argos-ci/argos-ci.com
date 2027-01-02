@@ -1,0 +1,39 @@
+---
+title: Agent explanations
+homeTitle: Let your coding agent explain the changes it made
+description: Your coding agent can now say why the snapshots of a build changed, next to the diffs, so you approve what it expected together and look closely at the rest.
+slug: agent-explanations
+date: 2027-01-06
+image: /assets/changelogs/agent-explanations/agent-explanations.jpg
+icon: bot
+---
+
+![A speech bubble with a robot icon points at three stacked screenshots: the front one has its changed region outlined, and all three carry a green check mark](/assets/changelogs/agent-explanations/agent-explanations.jpg)
+
+A build shows what changed in your UI, not why. The coding agent that wrote the code knows. With **agent explanations**, it tells reviewers right next to the diffs, with one explanation for each cause.
+
+- **A verdict and a reason**: the agent says if a change is expected, unexpected, or if it isn't sure, and why. For example: "The card padding goes from 12px to 16px, which pushes the content below it down."
+- **Expected changes, approved together**: **Approve** marks every change of an expected explanation as accepted, in one click. The others only offer a closer look.
+- **What needs you comes first**: unexpected and unsure changes are at the top of the build, and the ones the agent didn't explain are counted too.
+- **Kept on the next commits**: an explanation stays on the changes that are identical in the next builds of the branch.
+
+An explanation approves nothing. A person still reviews the build, and sees who wrote each explanation and with which agent.
+
+## Ask your agent
+
+Install the Argos skills, and sign in as yourself:
+
+```bash
+npx skills add https://argos-ci.com
+npx @argos-ci/cli login
+```
+
+Once Argos has compared the build, ask for the explanations:
+
+```text
+Use $argos-explain-changes on the build of this branch.
+```
+
+The agent looks for the cause of each change in your code. When a change is a mistake, the skill tells it to fix the code instead of explaining it.
+
+Explanations are also in the CLI (`argos explanation`, from version 7.6.0), the MCP server and the REST API. Learn more in the [agent explanations documentation](https://argos-ci.com/docs/learn/review-workflow/explain-changes-with-ai-agents).
