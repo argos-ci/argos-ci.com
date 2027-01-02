@@ -23,7 +23,7 @@ export function AddStepMenu() {
   return (
     <div className="relative mx-auto flex w-full max-w-md items-start justify-center gap-4 px-3">
       <Glow />
-      <div className="flex w-40 shrink-0 flex-col items-center pt-6 max-sm:hidden">
+      <div className="flex w-40 shrink-0 flex-col items-center pt-6 max-sm:hidden md:max-lg:hidden">
         <WorkflowNode
           icon={STEP_ICONS.trigger}
           kind="Trigger"
