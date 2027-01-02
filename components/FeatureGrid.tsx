@@ -5,23 +5,14 @@ import { Button } from "./Button";
 import { Container } from "./Container";
 import { Link } from "./Link";
 
-export function FeatureGrid(props: {
-  children: React.ReactNode;
-  cols?: 2 | 3;
-}) {
-  const { children, cols = 2 } = props;
+/** Features two by two, a line between each. */
+export function FeatureGrid(props: { children: React.ReactNode }) {
   return (
     <Container
       noGutter
-      className={clsx(
-        "relative grid grid-cols-1 border-x border-b max-md:divide-y md:divide-x",
-        {
-          2: "md:grid-cols-2",
-          3: "md:grid-cols-3",
-        }[cols],
-      )}
+      className="relative grid grid-cols-1 border-x border-b max-md:divide-y md:grid-cols-2 md:*:not-nth-[2n]:border-r md:*:nth-[n+3]:border-t"
     >
-      {children}
+      {props.children}
     </Container>
   );
 }

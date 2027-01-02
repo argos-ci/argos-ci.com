@@ -1,6 +1,7 @@
 import {
   amberDark,
   blueDark,
+  cyanDark,
   greenDark,
   mauveDark,
   orangeDark,
@@ -70,6 +71,7 @@ export const OG_PALETTE: Record<OgColor, Swatch> = {
   plum: swatch(plumDark, "plum"),
   green: swatch(greenDark, "green"),
   orange: swatch(orangeDark, "orange"),
+  cyan: swatch(cyanDark, "cyan"),
   mauve: swatch(mauveDark, "mauve"),
 };
 
@@ -115,6 +117,11 @@ const SECTIONS: Record<string, OgTheme> = {
     eyebrow: "Automations",
     color: "orange",
     visual: { type: "icon", icon: "workflow" },
+  },
+  "test-balancing": {
+    eyebrow: "Test Balancing",
+    color: "cyan",
+    visual: { type: "icon", icon: "scale" },
   },
   integrations: {
     eyebrow: "Integrations",

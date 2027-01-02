@@ -16,13 +16,13 @@ import { Button } from "@/components/Button";
 import { CodeBlock } from "@/components/CodeBlock";
 import { Container } from "@/components/Container";
 import { CopyCommand } from "@/components/CopyCommand";
+import { FrameworkTabs } from "@/components/FrameworkTabs";
+import { NumberedStep } from "@/components/NumberedStep";
 import { PlayInView } from "@/components/PlayInView";
 import { SectionHeader, SectionHeaderTexts } from "@/components/SectionHeader";
 import { Terminal } from "@/components/Terminal";
 import { ThemeImage } from "@/components/ThemeImage";
 import { SectionDescription, SectionTitle } from "@/components/Typography";
-
-import { SdkTabs } from "./SdkTabs";
 
 /** The SDKs with a page of their own, in the order the site lists them. */
 const SDKS: { slug: IntegrationSlug; brand: Brand }[] = [
@@ -79,34 +79,26 @@ export function GetStarted() {
           </ul>
         </div>
         <div className="min-w-0 lg:border-l">
-          <SdkTabs
+          <FrameworkTabs
+            label="How to install Argos"
+            isFirstWide
             tabs={[
               {
                 key: "agent",
-                label: (
-                  <>
-                    <BotIcon
-                      aria-hidden
-                      className="size-8 text-(--primary-10)"
-                      strokeWidth={1.25}
-                    />
-                    <span className="text-xs font-semibold sm:text-sm">
-                      Ask your agent
-                    </span>
-                  </>
+                name: "Ask your agent",
+                icon: (
+                  <BotIcon
+                    aria-hidden
+                    className="size-8 text-(--primary-10)"
+                    strokeWidth={1.25}
+                  />
                 ),
                 panel: <AgentSteps />,
               },
               ...SDKS.map(({ slug, brand }) => ({
                 key: slug,
-                label: (
-                  <>
-                    <ThemeImage src={brand.logo} alt="" className="size-8" />
-                    <span className="text-xs font-semibold sm:text-sm">
-                      {brand.name}
-                    </span>
-                  </>
-                ),
+                name: brand.name,
+                icon: <ThemeImage src={brand.logo} alt="" className="size-8" />,
                 panel: <SdkSteps slug={slug} name={brand.name} />,
               })),
             ]}
@@ -121,10 +113,13 @@ export function GetStarted() {
 function AgentSteps() {
   return (
     <ol className="flex h-full flex-col divide-y">
-      <Step index={1} title="Paste this into Claude Code, Codex or Grok Build">
+      <NumberedStep
+        index={1}
+        title="Paste this into Claude Code, Codex or Grok Build"
+      >
         <CopyCommand command={SETUP_PROMPT} sign="›" />
-      </Step>
-      <Step
+      </NumberedStep>
+      <NumberedStep
         index={2}
         title="It installs the SDK and takes the screenshots"
         className="grow"
@@ -145,7 +140,7 @@ function AgentSteps() {
             your CI as ARGOS_TOKEN.
           </AgentCard>
         </PlayInView>
-      </Step>
+      </NumberedStep>
       <PullRequestStep
         href="/docs/quickstart#install-with-an-ai-agent"
         link="Read what the agent is asked to do"
@@ -159,18 +154,18 @@ function SdkSteps(props: { slug: IntegrationSlug; name: string }) {
   const { install, filename, lang, code } = FIRST_SNAPSHOTS[slug];
   return (
     <ol className="flex h-full flex-col divide-y">
-      <Step index={1} title="Install the SDK">
+      <NumberedStep index={1} title="Install the SDK">
         <CopyCommand command={install} />
-      </Step>
-      <Step index={2} title="Take a screenshot" className="grow">
+      </NumberedStep>
+      <NumberedStep index={2} title="Take a screenshot" className="grow">
         <Terminal title={filename} className="max-w-none">
           <CodeBlock
             code={highlightCapture(code)}
             lang={lang}
-            className="text-xxs sm:text-xs [&_.highlighted]:bg-linear-to-r [&_.highlighted]:from-(--primary-4) [&_.highlighted]:to-transparent [&_pre]:overflow-x-auto"
+            className="text-xxs sm:text-xs [&_pre]:overflow-x-auto"
           />
         </Terminal>
-      </Step>
+      </NumberedStep>
       <PullRequestStep
         href={`/integrations/${slug}`}
         link={`Set up Argos with ${name}`}
@@ -183,7 +178,7 @@ function SdkSteps(props: { slug: IntegrationSlug; name: string }) {
 function PullRequestStep(props: { href: string; link: string }) {
   const { href, link } = props;
   return (
-    <Step index={3} title="Open a pull request">
+    <NumberedStep index={3} title="Open a pull request">
       <CheckRow
         title="argos"
         description="2 changed — waiting for your decision"
@@ -200,33 +195,7 @@ function PullRequestStep(props: { href: string; link: string }) {
           className="size-4 transition group-hover:translate-x-0.5"
         />
       </Link>
-    </Step>
-  );
-}
-
-/** A step, its number in a cell of its own. */
-function Step(props: {
-  index: number;
-  title: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  const { index, title, className, children } = props;
-  return (
-    <li className={className}>
-      <div className="grid h-full grid-cols-[--spacing(10)_minmax(0,1fr)] sm:grid-cols-[calc(--spacing(15)-1px)_minmax(0,1fr)]">
-        <span
-          aria-hidden
-          className="border-r pt-5 text-center font-mono text-sm text-low"
-        >
-          {index}
-        </span>
-        <div className="p-4 pt-5 sm:px-6 sm:pb-6">
-          <h3 className="mb-3 text-sm font-semibold">{title}</h3>
-          {children}
-        </div>
-      </div>
-    </li>
+    </NumberedStep>
   );
 }
 

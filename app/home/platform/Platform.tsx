@@ -4,7 +4,7 @@ import {
   BotIcon,
   ImageUpIcon,
   type LucideIcon,
-  PlugIcon,
+  ScaleIcon,
   WorkflowIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -49,11 +49,11 @@ const ACROSS: Item[] = [
     color: "plum",
   },
   {
-    name: "Integrations",
-    short: "Playwright, Storybook, GitHub, Slack",
-    href: "/integrations",
-    icon: PlugIcon,
-    color: "green",
+    name: "Test balancing",
+    short: "Faster tests, smaller CI bill",
+    href: "/test-balancing",
+    icon: ScaleIcon,
+    color: "cyan",
   },
 ];
 

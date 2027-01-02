@@ -137,11 +137,11 @@ export const PRICING_QUESTIONS: FAQQuestion[] = [
     answer: (
       <>
         One minute of a test running in CI.{" "}
-        <Link href="/docs/learn/test-balancing">Test balancing</Link> uses them:
-        Argos splits your Playwright and Vitest shards by how long each test
-        takes, so they finish together. Argos adds up the time your tests take,
-        across shards and workers, so test minutes are not the runner minutes
-        your CI provider bills. Retries count, skipped tests don&apos;t.
+        <Link href="/test-balancing">Test balancing</Link> uses them: Argos
+        splits your Playwright and Vitest shards by how long each test takes, so
+        they finish together. Argos adds up the time your tests take, across
+        shards and workers, so test minutes are not the runner minutes your CI
+        provider bills. Retries count, skipped tests don&apos;t.
       </>
     ),
     textAnswer:

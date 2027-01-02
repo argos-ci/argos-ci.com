@@ -94,6 +94,10 @@ export const MAIN_SITEMAP_PAGES: readonly MainSitemapPage[] = [
   pillarPage("media-sharing"),
   pillarPage("automations"),
   {
+    path: "/test-balancing",
+    sources: ["app/test-balancing", "lib/ci-pricing.ts", "lib/constants.ts"],
+  },
+  {
     path: "/integrations",
     sources: [
       "app/integrations/page.tsx",
