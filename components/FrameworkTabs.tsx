@@ -17,7 +17,12 @@ export function FrameworkTabs(props: {
    * own on phones.
    */
   isFirstWide?: boolean;
-  tabs: { key: string; label: React.ReactNode; panel: React.ReactNode }[];
+  tabs: {
+    key: string;
+    name: string;
+    icon: React.ReactNode;
+    panel: React.ReactNode;
+  }[];
 }) {
   const { label, isFirstWide = false, tabs } = props;
   const [index, setIndex] = useState(0);
@@ -46,7 +51,8 @@ export function FrameworkTabs(props: {
                   : "sm:border-l max-sm:not-nth-2:border-l"),
             )}
           >
-            {tab.label}
+            {tab.icon}
+            <span className="text-xs font-semibold sm:text-sm">{tab.name}</span>
           </CellTab>
         ))}
       </div>

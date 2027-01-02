@@ -14,6 +14,8 @@ import {
   ARGOS_THOUSAND_TEST_MINUTES_PRICE,
 } from "@/lib/constants";
 
+import { MIN_PLAYWRIGHT, MIN_VITEST } from "./configs";
+
 export const TEST_BALANCING_QUESTIONS: FAQQuestion[] = [
   {
     name: "What is test balancing?",
@@ -50,19 +52,18 @@ export const TEST_BALANCING_QUESTIONS: FAQQuestion[] = [
     name: "Which test frameworks does it support?",
     answer: (
       <p>
-        Playwright 1.65 or later, Vitest 4 or later, and stories run with the
-        Storybook Vitest addon. Other test runners, such as Cypress or Jest,
-        aren&apos;t supported. It works on any CI: where Argos doesn&apos;t
-        detect yours, set <Code>ARGOS_PARALLEL_NONCE</Code> to a value the
-        shards share, such as the pipeline ID. See the{" "}
+        Playwright {MIN_PLAYWRIGHT} or later, Vitest {MIN_VITEST} or later, and
+        stories run with the Storybook Vitest addon. Other test runners, such as
+        Cypress or Jest, aren&apos;t supported. It works on any CI: where Argos
+        doesn&apos;t detect yours, set <Code>ARGOS_PARALLEL_NONCE</Code> to a
+        value the shards share, such as the pipeline ID. See the{" "}
         <Link href="/docs/learn/test-balancing/balance-shards#requirements">
           requirements
         </Link>
         .
       </p>
     ),
-    textAnswer:
-      "Playwright 1.65 or later, Vitest 4 or later, and stories run with the Storybook Vitest addon. Other test runners, such as Cypress or Jest, aren't supported. It works on any CI: where Argos doesn't detect yours, set ARGOS_PARALLEL_NONCE to a value the shards share, such as the pipeline ID. See the <a href=\"/docs/learn/test-balancing/balance-shards#requirements\">requirements</a>.",
+    textAnswer: `Playwright ${MIN_PLAYWRIGHT} or later, Vitest ${MIN_VITEST} or later, and stories run with the Storybook Vitest addon. Other test runners, such as Cypress or Jest, aren't supported. It works on any CI: where Argos doesn't detect yours, set ARGOS_PARALLEL_NONCE to a value the shards share, such as the pipeline ID. See the <a href="/docs/learn/test-balancing/balance-shards#requirements">requirements</a>.`,
   },
   {
     name: "Do I need visual tests to use it?",

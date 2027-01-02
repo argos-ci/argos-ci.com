@@ -48,10 +48,9 @@ import {
   formatDuration,
   getMachineTime,
   RUNS_IN_PRO,
+  SAVED_DURATION,
   SETUP_DURATION,
-  SHARD_COUNT,
-  splitByCount,
-  splitByTime,
+  SHARD_OPTIONS,
   TEST_FILES,
   TEST_MINUTES_PER_RUN,
   TESTS_PER_FILE,
@@ -561,16 +560,6 @@ SLA, SAML SSO with SCIM provisioning, dedicated support, invoicing.
 /** `/test-balancing`, with the page's example computed from the same suite. */
 function getTestBalancingMarkdown(): string {
   const docs = `${SITE_URL}/docs/learn/test-balancing`;
-  const count = splitByCount(SHARD_COUNT);
-  const time = splitByTime(SHARD_COUNT);
-  const options = [
-    { name: `${SHARD_COUNT} shards, split by count`, split: count },
-    {
-      name: `${SHARD_COUNT * 2} shards, split by count`,
-      split: splitByCount(SHARD_COUNT * 2),
-    },
-    { name: `${SHARD_COUNT} shards, balanced by Argos`, split: time },
-  ];
   return [
     docHeader({
       title: "Argos test balancing: stop waiting for your slowest shard",
@@ -591,9 +580,9 @@ ${TEST_FILES.length} files of ${TESTS_PER_FILE} tests, on machines that each tak
 
 | Shards | Each shard finishes after | CI is done after | Machine time |
 | --- | --- | --- | --- |
-${options.map(({ name, split }) => `| ${name} | ${split.ends.map(formatDuration).join(", ")} | ${formatDuration(split.duration)} | ${formatDuration(getMachineTime(split))} |`).join("\n")}
+${SHARD_OPTIONS.map(({ note, split }) => `| ${split.ends.length} shards, ${note.toLowerCase()} | ${split.ends.map(formatDuration).join(", ")} | ${formatDuration(split.duration)} | ${formatDuration(getMachineTime(split))} |`).join("\n")}
 
-Balancing saves ${formatDuration(count.duration - time.duration)} a run here. Balance the shards you have first, then add one
+Balancing saves ${formatDuration(SAVED_DURATION)} a run here. Balance the shards you have first, then add one
 if the run is still too long: another shard is another machine that installs the
 project before its first test, and the slow files still end up together.
 
@@ -612,7 +601,7 @@ ${docs}/balance-shards
 
 Needs ${config.requirements}.
 
-\`\`\`${config.lang}
+\`\`\`ts
 // ${config.filename}
 ${config.code}
 \`\`\`

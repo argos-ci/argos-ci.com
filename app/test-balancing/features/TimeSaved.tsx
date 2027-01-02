@@ -2,15 +2,10 @@ import { playwright } from "@/app/assets/brands/library";
 import { Card } from "@/components/Card";
 import { ThemeImage } from "@/components/ThemeImage";
 
-import {
-  formatDuration,
-  SHARD_COUNT,
-  splitByCount,
-  splitByTime,
-} from "../suite";
+import { formatDuration, SAVED_DURATION, SPLITS } from "../suite";
 
-const BEFORE = splitByCount(SHARD_COUNT).duration;
-const AFTER = splitByTime(SHARD_COUNT).duration;
+const BEFORE = SPLITS.count.duration;
+const AFTER = SPLITS.time.duration;
 
 /** The card at the top of Test insights, for the suite of the page. */
 export function TimeSaved() {
@@ -27,13 +22,13 @@ export function TimeSaved() {
         </div>
         <div className="mt-1 flex items-baseline gap-1.5">
           <span className="font-accent text-3xl font-semibold text-(--success-11) tabular-nums">
-            {formatDuration(BEFORE - AFTER)}
+            {formatDuration(SAVED_DURATION)}
           </span>
           <span className="font-medium">less per run</span>
         </div>
         <div className="text-xs text-low">
-          Your CI waits {Math.round((1 - AFTER / BEFORE) * 100)}% less for this
-          suite.
+          Your CI waits {Math.round((SAVED_DURATION / BEFORE) * 100)}% less for
+          this suite.
         </div>
       </div>
       <div className="flex flex-col gap-3 text-xs">

@@ -6,7 +6,6 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 
-import { playwright } from "@/app/assets/brands/library";
 import { TrustedBy } from "@/app/common/TrustedBy";
 import { AgentSection } from "@/components/AgentSection";
 import { CallToActionSection } from "@/components/CallToActionSection";
@@ -34,7 +33,14 @@ import { Pricing } from "./features/Pricing";
 import { Setup } from "./features/Setup";
 import { ShardRace } from "./features/ShardRace";
 import { TimeSaved } from "./features/TimeSaved";
-import { SHARD_COUNT, TEST_FILES, TESTS_PER_FILE } from "./suite";
+import {
+  formatDuration,
+  SETUP_DURATION,
+  SHARD_COUNT,
+  TEST_COUNT,
+  TEST_FILES,
+  TESTS_PER_FILE,
+} from "./suite";
 
 /** The hero heading, also the headline of the page's social image. */
 const heroTitle = "Stop waiting for your slowest shard";
@@ -75,10 +81,10 @@ export default function Page() {
           <ShardRace />
           <p className="border-t px-4 py-4 text-xs text-low sm:px-10">
             An example: {TEST_FILES.length} files of {TESTS_PER_FILE} tests on{" "}
-            {SHARD_COUNT} machines that each take a minute to install.
-            Playwright gives every shard{" "}
-            {(TEST_FILES.length * TESTS_PER_FILE) / SHARD_COUNT} tests, and the
-            second one gets the checkout.
+            {SHARD_COUNT} machines that each take{" "}
+            {formatDuration(SETUP_DURATION)} to install the project. Playwright
+            gives every shard {TEST_COUNT / SHARD_COUNT} tests, and two of the
+            slow checkout files land on the same one.
           </p>
         </Container>
       </section>
@@ -206,7 +212,7 @@ export default function Page() {
           />
           <FeatureGridFeatureSmall
             title="Argos for Playwright"
-            description={`The same reporter uploads the screenshots and the traces of your ${playwright.name} tests, and reviews them on the pull request.`}
+            description="The same reporter uploads the screenshots and the traces of your Playwright tests, to review on the pull request."
             href="/integrations/playwright"
             icon={PlugIcon}
             iconClassName={TEXT_COLORS.green}

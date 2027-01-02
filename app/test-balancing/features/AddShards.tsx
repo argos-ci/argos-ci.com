@@ -9,17 +9,9 @@ import {
   getMachineTime,
   SETUP_DURATION,
   SHARD_COUNT,
-  type Split,
-  splitByCount,
-  splitByTime,
+  SHARD_OPTIONS,
 } from "../suite";
 import { MINUTE, MINUTE_LINES, toLength } from "./timeline";
-
-const OPTIONS: { split: Split; note: string; isArgos?: boolean }[] = [
-  { split: splitByCount(SHARD_COUNT), note: "Split by count" },
-  { split: splitByCount(SHARD_COUNT * 2), note: "Split by count" },
-  { split: splitByTime(SHARD_COUNT), note: "Balanced", isArgos: true },
-];
 
 /**
  * The other way to a faster CI, twice the machines, against balancing the ones
@@ -41,7 +33,7 @@ export function AddShards() {
           </SectionHeaderTexts>
         </SectionHeader>
         <dl className={clsx(MINUTE, "divide-y border-t bg-subtle")}>
-          {OPTIONS.map(({ split, note, isArgos }, index) => (
+          {SHARD_OPTIONS.map(({ split, note, isArgos }, index) => (
             <div
               key={index}
               className="grid grid-cols-[1fr_auto] items-center gap-y-3 max-md:py-5 md:h-30 md:grid-cols-[6.5rem_1fr_auto] xl:grid-cols-[calc(--spacing(45)-1px)_1fr_--spacing(45)]"

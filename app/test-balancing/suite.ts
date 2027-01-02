@@ -44,6 +44,7 @@ export const RUNS_IN_PRO =
   Math.round(ARGOS_PRO_TEST_MINUTE_COUNT / TEST_MINUTES / 10) * 10;
 
 export const TESTS_PER_FILE = 6;
+export const TEST_COUNT = TEST_FILES.length * TESTS_PER_FILE;
 export const SHARD_COUNT = 4;
 
 /** What a machine does before its first test: install, start the server. */
@@ -55,7 +56,7 @@ export type PlacedFile = TestFile & {
   start: number;
 };
 
-export type Split = {
+type Split = {
   files: PlacedFile[];
   /** When each shard finishes, in seconds. */
   ends: number[];
@@ -79,7 +80,7 @@ function place(shards: TestFile[][]): Split {
 }
 
 /** What `--shard` does on its own: as many tests each, in file order. */
-export function splitByCount(shardCount: number): Split {
+function splitByCount(shardCount: number): Split {
   const size = TEST_FILES.length / shardCount;
   return place(
     Array.from({ length: shardCount }, (_, shard) =>
@@ -89,7 +90,7 @@ export function splitByCount(shardCount: number): Split {
 }
 
 /** What Argos does: longest first, each to the shard with the least work. */
-export function splitByTime(shardCount: number): Split {
+function splitByTime(shardCount: number): Split {
   const shards = Array.from({ length: shardCount }, () => ({
     files: [] as TestFile[],
     work: 0,
@@ -104,6 +105,25 @@ export function splitByTime(shardCount: number): Split {
   }
   return place(shards.map((shard) => shard.files));
 }
+
+/** The suite on the machines it has. */
+export const SPLITS = {
+  count: splitByCount(SHARD_COUNT),
+  time: splitByTime(SHARD_COUNT),
+};
+/** What balancing saves on each run, in seconds. */
+export const SAVED_DURATION = SPLITS.count.duration - SPLITS.time.duration;
+
+/** The ways to a faster run, from the one the suite starts with. */
+export const SHARD_OPTIONS: {
+  split: Split;
+  note: string;
+  isArgos?: boolean;
+}[] = [
+  { split: SPLITS.count, note: "Split by count" },
+  { split: splitByCount(SHARD_COUNT * 2), note: "Split by count" },
+  { split: SPLITS.time, note: "Balanced", isArgos: true },
+];
 
 /** What the CI provider bills, all shards together, in seconds. */
 export function getMachineTime(split: Split): number {

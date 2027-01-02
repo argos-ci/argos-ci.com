@@ -85,30 +85,20 @@ export function GetStarted() {
             tabs={[
               {
                 key: "agent",
-                label: (
-                  <>
-                    <BotIcon
-                      aria-hidden
-                      className="size-8 text-(--primary-10)"
-                      strokeWidth={1.25}
-                    />
-                    <span className="text-xs font-semibold sm:text-sm">
-                      Ask your agent
-                    </span>
-                  </>
+                name: "Ask your agent",
+                icon: (
+                  <BotIcon
+                    aria-hidden
+                    className="size-8 text-(--primary-10)"
+                    strokeWidth={1.25}
+                  />
                 ),
                 panel: <AgentSteps />,
               },
               ...SDKS.map(({ slug, brand }) => ({
                 key: slug,
-                label: (
-                  <>
-                    <ThemeImage src={brand.logo} alt="" className="size-8" />
-                    <span className="text-xs font-semibold sm:text-sm">
-                      {brand.name}
-                    </span>
-                  </>
-                ),
+                name: brand.name,
+                icon: <ThemeImage src={brand.logo} alt="" className="size-8" />,
                 panel: <SdkSteps slug={slug} name={brand.name} />,
               })),
             ]}
@@ -172,7 +162,7 @@ function SdkSteps(props: { slug: IntegrationSlug; name: string }) {
           <CodeBlock
             code={highlightCapture(code)}
             lang={lang}
-            className="text-xxs sm:text-xs [&_.highlighted]:bg-linear-to-r [&_.highlighted]:from-(--primary-4) [&_.highlighted]:to-transparent [&_pre]:overflow-x-auto"
+            className="text-xxs sm:text-xs [&_pre]:overflow-x-auto"
           />
         </Terminal>
       </NumberedStep>

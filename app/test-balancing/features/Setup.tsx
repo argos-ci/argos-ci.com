@@ -44,17 +44,13 @@ export function Setup() {
             label="Test framework"
             tabs={BALANCING_CONFIGS.map((config) => ({
               key: config.key,
-              label: (
-                <>
-                  <ThemeImage
-                    src={BRANDS[config.key].logo}
-                    alt=""
-                    className="size-8"
-                  />
-                  <span className="text-xs font-semibold sm:text-sm">
-                    {config.name}
-                  </span>
-                </>
+              name: config.name,
+              icon: (
+                <ThemeImage
+                  src={BRANDS[config.key].logo}
+                  alt=""
+                  className="size-8"
+                />
               ),
               panel: (
                 <ol className="flex h-full flex-col divide-y">
@@ -69,8 +65,8 @@ export function Setup() {
                           "balancing: true,",
                           "$& // [!code highlight]",
                         )}
-                        lang={config.lang}
-                        className="text-xxs sm:text-xs [&_.highlighted]:bg-linear-to-r [&_.highlighted]:from-(--primary-4) [&_.highlighted]:to-transparent [&_pre]:overflow-x-auto"
+                        lang="ts"
+                        className="text-xxs sm:text-xs [&_pre]:overflow-x-auto"
                       />
                     </Terminal>
                     <p className="mt-3 text-xs text-low">

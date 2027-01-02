@@ -1,5 +1,3 @@
-import clsx from "clsx";
-
 import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
 
@@ -27,7 +25,7 @@ export function FileDurations() {
             key={file.name}
             name={file.name}
             duration={file.duration}
-            className={["", "animate-delay-100", "animate-delay-200"][index]}
+            index={index}
           >
             <span className="flex h-6 items-end gap-0.5">
               {RUNS.map((_, run) => (
@@ -42,11 +40,7 @@ export function FileDurations() {
             </span>
           </Row>
         ))}
-        <Row
-          name="wishlist"
-          duration={MEDIAN_DURATION}
-          className="animate-delay-300"
-        >
+        <Row name="wishlist" duration={MEDIAN_DURATION} index={FILES.length}>
           <Chip variant="primary" className="text-xxxs">
             New: median
           </Chip>
@@ -59,16 +53,14 @@ export function FileDurations() {
 function Row(props: {
   name: string;
   duration: number;
-  className?: string;
+  index: number;
   children: React.ReactNode;
 }) {
-  const { name, duration, className, children } = props;
+  const { name, duration, index, children } = props;
   return (
     <div
-      className={clsx(
-        "grid h-12 animate-slide-up-fade grid-cols-[1fr_5rem_4rem] items-center gap-3 px-4 text-xs animate-duration-500 fill-mode-both motion-reduce:animate-fade-in",
-        className,
-      )}
+      style={{ animationDelay: `${index * 100}ms` }}
+      className="grid h-12 animate-slide-up-fade grid-cols-[1fr_5rem_4rem] items-center gap-3 px-4 text-xs animate-duration-500 fill-mode-both motion-reduce:animate-fade-in"
     >
       <span className="truncate font-mono text-xxs">{name}.spec.ts</span>
       {children}

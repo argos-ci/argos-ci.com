@@ -1,4 +1,6 @@
-import type { BundledLanguage } from "@/lib/shiki";
+/** The oldest versions that can balance. */
+export const MIN_PLAYWRIGHT = "1.65";
+export const MIN_VITEST = "4";
 
 /**
  * Where `balancing: true` goes, per framework, as in
@@ -9,7 +11,6 @@ export const BALANCING_CONFIGS: {
   key: "playwright" | "vitest" | "storybook";
   name: string;
   filename: string;
-  lang: BundledLanguage;
   code: string;
   command: string;
   requirements: string;
@@ -18,7 +19,6 @@ export const BALANCING_CONFIGS: {
     key: "playwright",
     name: "Playwright",
     filename: "playwright.config.ts",
-    lang: "ts",
     code: `reporter: [
   [
     "@argos-ci/playwright/reporter",
@@ -29,13 +29,12 @@ export const BALANCING_CONFIGS: {
   ],
 ],`,
     command: "npx playwright test --shard=1/4",
-    requirements: "Playwright 1.65 and @argos-ci/playwright 8.3, or later",
+    requirements: `Playwright ${MIN_PLAYWRIGHT} and @argos-ci/playwright 8.3, or later`,
   },
   {
     key: "vitest",
     name: "Vitest",
     filename: "vitest.config.ts",
-    lang: "ts",
     code: `plugins: [
   argosVitestPlugin({
     uploadToArgos: !!process.env.CI,
@@ -43,13 +42,12 @@ export const BALANCING_CONFIGS: {
   }),
 ],`,
     command: "npx vitest run --shard=1/4",
-    requirements: "Vitest 4 and @argos-ci/vitest 0.14, or later",
+    requirements: `Vitest ${MIN_VITEST} and @argos-ci/vitest 0.14, or later`,
   },
   {
     key: "storybook",
     name: "Storybook",
     filename: "vitest.config.ts",
-    lang: "ts",
     code: `plugins: [
   storybookTest({ configDir: path.join(dirname, ".storybook") }),
   argosVitestPlugin({
@@ -58,8 +56,7 @@ export const BALANCING_CONFIGS: {
   }),
 ],`,
     command: "npx vitest run --shard=1/4",
-    requirements:
-      "the Storybook Vitest addon with Vitest 4 and @argos-ci/storybook 7.2, or later",
+    requirements: `the Storybook Vitest addon with Vitest ${MIN_VITEST} and @argos-ci/storybook 7.2, or later`,
   },
 ];
 

@@ -1,30 +1,22 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useState } from "react";
 
 import { CellTab } from "@/components/CellTab";
-import { useInViewport } from "@/components/useInViewport";
-import { usePrefersReducedMotion } from "@/components/usePrefersReducedMotion";
+import { useScript } from "@/components/useScript";
 
 import {
   formatDuration,
   type PlacedFile,
+  SAVED_DURATION,
   SETUP_DURATION,
   SHARD_COUNT,
-  type Split,
-  splitByCount,
-  splitByTime,
+  SPLITS,
   TEST_FILES,
 } from "../suite";
 import { MINUTE, MINUTE_LINES, toLength } from "./timeline";
 
-type Mode = "count" | "time";
-
-const SPLITS: Record<Mode, Split> = {
-  count: splitByCount(SHARD_COUNT),
-  time: splitByTime(SHARD_COUNT),
-};
+type Mode = keyof typeof SPLITS;
 
 const TABS: { mode: Mode; title: string; text: string }[] = [
   {
@@ -38,8 +30,9 @@ const TABS: { mode: Mode; title: string; text: string }[] = [
 /** As many minutes as it takes to show the slowest run, up to a line. */
 const MINUTES = Math.ceil(SPLITS.count.duration / 60);
 
-/** How long the problem stays on screen before Argos solves it. */
-const HOLD = 1800;
+/** The problem stays on screen for a while, then Argos solves it. */
+const SCRIPT: Mode[] = ["count", "time"];
+const TIMES = [1800];
 
 /**
  * The same files on the same machines, split by count then by time. One minute
@@ -49,22 +42,8 @@ const HOLD = 1800;
  * once. A reader who picks a tab, or asked for less motion, is left alone.
  */
 export function ShardRace() {
-  const [picked, setPicked] = useState<Mode | null>(null);
-  const [hasPlayed, setHasPlayed] = useState(false);
-  const isReduced = usePrefersReducedMotion();
-  const { ref, hasEntered } = useInViewport<HTMLDivElement>();
-  const mode = picked ?? (isReduced || hasPlayed ? "time" : "count");
+  const { ref, value: mode, setValue: setMode } = useScript(SCRIPT, TIMES);
   const { files, ends, duration } = SPLITS[mode];
-  const slowest = SPLITS.count.duration;
-
-  useEffect(() => {
-    if (!hasEntered || isReduced) {
-      return;
-    }
-    const timeout = window.setTimeout(() => setHasPlayed(true), HOLD);
-    return () => window.clearTimeout(timeout);
-  }, [hasEntered, isReduced]);
-
   return (
     <div>
       <div
@@ -76,7 +55,7 @@ export function ShardRace() {
           <CellTab
             key={tab.mode}
             isCurrent={tab.mode === mode}
-            onClick={() => setPicked(tab.mode)}
+            onClick={() => setMode(tab.mode)}
             className="justify-between gap-x-4 gap-y-1 px-4 py-4 sm:flex-row! sm:items-center sm:px-6 md:h-30 md:px-10"
           >
             <span>
@@ -123,7 +102,7 @@ export function ShardRace() {
                 <span className="max-sm:hidden">shard&nbsp;</span>
                 {shard + 1}/{SHARD_COUNT}
               </span>
-              <Block start={0} length={SETUP_DURATION}>
+              <Block start={0} length={SETUP_DURATION} className="py-2">
                 <span className="block size-full rounded-sm bg-(--neutral-5)" />
               </Block>
               {/* What the other machines do until the slowest is done. */}
@@ -131,7 +110,7 @@ export function ShardRace() {
                 key={mode}
                 start={end}
                 length={duration - end}
-                className="animate-fade-in animate-delay-500 animate-duration-500 fill-mode-both motion-reduce:animate-none"
+                className="animate-fade-in py-2 animate-delay-500 animate-duration-500 fill-mode-both motion-reduce:animate-none"
               >
                 <span
                   className="flex size-full items-center overflow-hidden rounded-sm pl-2 text-xxxs font-medium whitespace-nowrap text-low sm:pl-3 sm:text-xs"
@@ -164,16 +143,16 @@ export function ShardRace() {
           />
           {/* What is left of the other split's run, once Argos is done. */}
           <Block
-            start={duration}
-            length={slowest - duration}
+            start={SPLITS.time.duration}
+            length={SAVED_DURATION}
             className={clsx(
-              "h-full! py-0! transition-opacity duration-500 motion-reduce:transition-none",
+              "transition-opacity duration-500 motion-reduce:transition-none",
               mode === "time" ? "opacity-100 delay-500" : "opacity-0",
             )}
           >
             <span className="flex size-full items-center justify-center bg-linear-to-r from-(--success-4) to-(--success-3)/40">
               <span className="text-center font-accent text-sm leading-tight font-medium text-(--success-11) sm:text-xl">
-                {formatDuration(slowest - SPLITS.time.duration)}
+                {formatDuration(SAVED_DURATION)}
                 <span className="block font-sans text-xxs sm:text-xs">
                   saved per run
                 </span>
@@ -215,7 +194,7 @@ function Block(props: {
   return (
     <span
       aria-hidden
-      className={clsx("absolute top-0 h-[59px] py-2 pr-0.5 pl-px", className)}
+      className={clsx("absolute inset-y-0 pr-0.5 pl-px", className)}
       style={{
         left: `calc(var(--label) + ${toLength(start)})`,
         width: toLength(length),
