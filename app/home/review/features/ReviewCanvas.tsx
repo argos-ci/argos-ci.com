@@ -1,134 +1,174 @@
+"use client";
+
 import clsx from "clsx";
-import {
-  ArrowUpIcon,
-  CheckIcon,
-  GitPullRequestArrowIcon,
-  XIcon,
-} from "lucide-react";
+import { ArrowUpIcon } from "lucide-react";
+import { useState } from "react";
 
 import { andrewAvatar, ninaAvatar } from "@/app/assets/people/library";
 import { Badge } from "@/components/Badge";
-import { Card } from "@/components/Card";
 import { DotIndicator } from "@/components/DotIndicator";
-import { ProductShot } from "@/components/ProductShot";
-import { ThemeImage, type ThemeImageProps } from "@/components/ThemeImage";
-import { SmallTitle } from "@/components/Typography";
+import { PersonAvatar } from "@/components/PersonAvatar";
+import { PRODUCT_SHOT_SIZE, ProductShot } from "@/components/ProductShot";
+import { SceneCard, SceneHeader } from "@/components/SceneCard";
+import type { ThemeImageProps } from "@/components/ThemeImage";
 
+import { PullRequestTitle } from "./PullRequestTitle";
+
+/** Where the reader pinned a comment, in percents of the screenshot. */
+type Spot = { x: number; y: number };
+
+/**
+ * A build under review. Clicking the changes pins a comment of the reader's
+ * own, at the end of the thread.
+ */
 export function ReviewCanvas() {
+  const [spot, setSpot] = useState<Spot | null>(null);
   return (
-    <Card
-      shadow="high"
-      // On phones the panes step aside (see Panes) and the card is only the
-      // toolbar and the rail: the story, at a width that fits the screen.
-      className="mx-auto w-full max-w-4xl animate-fade-in-up overflow-hidden animate-duration-500 fill-mode-both motion-reduce:animate-fade-in"
-    >
+    <SceneCard>
       <Toolbar />
-      <div className="grid md:grid-cols-[1fr_17rem]">
-        <Panes />
-        <Activity />
+      <div className="grid min-h-0 flex-1 sm:grid-cols-[1fr_17rem]">
+        <Panes spot={spot} onPin={setSpot} />
+        <Activity spot={spot} />
       </div>
-    </Card>
+    </SceneCard>
   );
 }
 
 function Toolbar() {
   return (
-    <div className="flex items-center justify-between gap-3 border-b-[0.5px] px-3 py-2">
-      <SmallTitle className="min-w-0">
-        <GitPullRequestArrowIcon className="size-3.5 shrink-0 text-(--pink-11)" />
-        <span className="truncate">enlarge the product image</span>
-        <span className="shrink-0 text-low">#4</span>
-      </SmallTitle>
+    <SceneHeader>
+      <PullRequestTitle />
       <div className="flex shrink-0 items-center gap-2">
         <Badge className="gap-1.5 border-(--success-7) text-xxs text-(--success-11) max-sm:hidden">
           <DotIndicator variant="success" />
           Approved
         </Badge>
         <div className="flex -space-x-1.5">
-          <Avatar src={andrewAvatar} />
-          <Avatar src={ninaAvatar} />
+          <PersonAvatar src={andrewAvatar} className="size-6" />
+          <PersonAvatar src={ninaAvatar} className="size-6" />
         </div>
       </div>
+    </SceneHeader>
+  );
+}
+
+function Panes(props: { spot: Spot | null; onPin: (spot: Spot) => void }) {
+  const { spot, onPin } = props;
+  return (
+    // Below a tablet's width the baseline steps aside: the changes and the
+    // thread tell the story.
+    <div className="grid content-center gap-4 border-b-[0.5px] bg-subtle p-4 sm:border-r-[0.5px] sm:border-b-0 sm:p-5 md:grid-cols-2">
+      <Pane title="Baseline" className="max-md:hidden">
+        <ProductShot state="baseline" className={SHOT} />
+      </Pane>
+      <Pane title="Changes" isDanger>
+        <button
+          type="button"
+          aria-label="Pin a comment on the changes"
+          className="block w-full cursor-crosshair text-left"
+          onClick={(event) => {
+            const box = event.currentTarget.getBoundingClientRect();
+            // From the keyboard there is no point: the middle of the picture.
+            const isPointed = event.detail > 0;
+            onPin({
+              x: isPointed
+                ? ((event.clientX - box.left) / box.width) * 100
+                : 32,
+              y: isPointed
+                ? ((event.clientY - box.top) / box.height) * 100
+                : 57,
+            });
+          }}
+        >
+          <ProductShot state="regression" mask className={SHOT} />
+        </button>
+        {/* Right of the price the change lost. */}
+        <Pin number={1} x={84} y={36} isPinging={!spot} />
+        {spot ? <Pin key={`${spot.x}-${spot.y}`} number={2} {...spot} /> : null}
+      </Pane>
     </div>
   );
 }
 
-function Panes() {
-  return (
-    <div className="grid grid-cols-2 content-center gap-3 bg-subtle p-4 max-md:border-b-[0.5px] max-sm:hidden md:gap-4 md:border-r-[0.5px] md:p-6">
-      <Pane tone="baseline" />
-      <Pane tone="changes" />
-    </div>
-  );
-}
+const SHOT = "w-full rounded-lg border-[0.5px] shadow-xs";
 
-function Pane(props: { tone: "baseline" | "changes" }) {
-  const { tone } = props;
-  const isChanges = tone === "changes";
+function Pane(props: {
+  title: string;
+  isDanger?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const { title, isDanger = false, className, children } = props;
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className={clsx("flex flex-col gap-2.5", className)}>
       <div
         className={clsx(
           "text-xxs inline-flex items-center justify-center gap-1.5 rounded-lg border-[0.5px] py-0.5 font-semibold md:py-1",
-          isChanges ? "border-(--danger-6)" : "border-(--neutral-6)",
+          isDanger ? "border-(--danger-6)" : "border-(--neutral-6)",
         )}
       >
-        <DotIndicator variant={isChanges ? "danger" : "neutral"} />
-        {isChanges ? "Changes" : "Baseline"}
+        <DotIndicator variant={isDanger ? "danger" : "neutral"} />
+        {title}
       </div>
-      <div className="relative">
-        <ProductShot
-          state={isChanges ? "regression" : "baseline"}
-          mask={isChanges}
-          className="w-full rounded-lg border-[0.5px] shadow-xs"
-        />
-        {isChanges ? <Pin /> : null}
-      </div>
+      <div className="relative">{children}</div>
     </div>
   );
 }
 
-function Pin() {
+function Pin(props: {
+  number: number;
+  x: number;
+  y: number;
+  isPinging?: boolean;
+}) {
+  const { number, x, y, isPinging = false } = props;
   return (
     <span
-      className="absolute -translate-x-1/2 -translate-y-1/2"
-      // Right of the price the change lost.
-      style={{ left: "84%", top: "36%" }}
+      className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+      style={{ left: `${x}%`, top: `${y}%` }}
       aria-hidden
     >
-      <span className="absolute inset-0 animate-ping rounded-full bg-(--pink-9) opacity-40" />
-      <span className="relative grid size-5 place-items-center rounded-full bg-(--pink-9) text-xxs font-semibold text-white shadow-md/20 ring-2 ring-(--neutral-1)">
-        1
+      {isPinging ? (
+        <span className="absolute inset-0 animate-ping rounded-full bg-(--pink-9) opacity-40 motion-reduce:hidden" />
+      ) : null}
+      <span className="relative grid size-5 animate-pop place-items-center rounded-full bg-(--pink-9) text-xxs font-semibold text-white shadow-md/20 ring-2 ring-(--neutral-1) motion-reduce:animate-none">
+        {number}
       </span>
     </span>
   );
 }
 
+/** What the reader says, from where they pinned it. */
+function getComment(spot: Spot) {
+  const x = (spot.x / 100) * PRODUCT_SHOT_SIZE.width;
+  const y = (spot.y / 100) * PRODUCT_SHOT_SIZE.height;
+  if (y < 38) {
+    return "The header didn’t move, good.";
+  }
+  if (x < 190) {
+    return "Love how big the picture is now.";
+  }
+  return y < 104
+    ? "The price has to stay right here."
+    : "Everything fits, even on one line.";
+}
+
 /**
- * What each kind of event puts on the rail.
- *
  * The verdicts get a coloured chip on the avatar, a comment gets none: the
  * missing chip is what tells the eye a reply is not a decision.
  */
-const EVENT_KINDS = {
-  approved: {
-    chip: "bg-(--success-9)",
-    icon: <CheckIcon className="size-2.5 text-white" strokeWidth={3.5} />,
-    text: "text-(--success-11)",
-  },
-  rejected: {
-    chip: "bg-(--danger-9)",
-    icon: <XIcon className="size-2.5 text-white" strokeWidth={3.5} />,
-    text: "text-(--danger-11)",
-  },
-  comment: { chip: null, icon: null, text: "text-low" },
+const VERDICT_COLORS = {
+  approved: "text-(--success-11)",
+  rejected: "text-(--danger-11)",
 };
 
 type ActivityEvent = {
   name: string;
-  avatar: ThemeImageProps["src"];
-  kind: keyof typeof EVENT_KINDS;
-  action: string;
+  /** Without one, it is the reader. */
+  avatar?: ThemeImageProps["src"];
+  verdict?: keyof typeof VERDICT_COLORS;
+  /** What they did, when it is not a verdict. */
+  action?: string;
   time: string;
   comment?: React.ReactNode;
   /** Number of the pin on the screenshot this comment is attached to. */
@@ -150,15 +190,13 @@ const ACTIVITY: ActivityEvent[] = [
   {
     name: "Andrew",
     avatar: andrewAvatar,
-    kind: "approved",
-    action: "approved",
+    verdict: "approved",
     time: "12m ago",
   },
   {
     name: "Nina",
     avatar: ninaAvatar,
-    kind: "rejected",
-    action: "rejected",
+    verdict: "rejected",
     time: "8m ago",
     comment: (
       <>
@@ -172,7 +210,6 @@ const ACTIVITY: ActivityEvent[] = [
   {
     name: "Andrew",
     avatar: andrewAvatar,
-    kind: "comment",
     action: "replied",
     time: "5m ago",
     comment: "Good catch, fixing now.",
@@ -180,29 +217,44 @@ const ACTIVITY: ActivityEvent[] = [
   {
     name: "Nina",
     avatar: ninaAvatar,
-    kind: "approved",
-    action: "approved",
+    verdict: "approved",
     time: "just now",
     comment: "Fixed in 3f2a1c, looks right.",
   },
 ];
 
-function Activity() {
+function Activity(props: { spot: Spot | null }) {
+  const { spot } = props;
+  const events: ActivityEvent[] = spot
+    ? [
+        ...ACTIVITY,
+        {
+          name: "You",
+          action: "commented",
+          time: "just now",
+          comment: getComment(spot),
+          pin: 2,
+        },
+      ]
+    : ACTIVITY;
   return (
-    <div className="flex flex-col">
-      <div className="border-b-[0.5px] px-3 py-2">
-        <SmallTitle className="text-low">Activity</SmallTitle>
+    <div className="flex min-h-0 flex-col">
+      {/* As tall as the card: a comment more pushes the oldest event out at
+          the top, like a thread scrolled to its end. */}
+      <div className="relative min-h-0 flex-1 overflow-hidden mask-t-from-95% sm:flex sm:flex-col sm:justify-end">
+        <ol aria-label="Activity" className="flex flex-col gap-4 p-3">
+          {events.map((event, index) => (
+            <ActivityRow
+              key={`${event.name}-${event.time}`}
+              event={event}
+              // The thread comes in one event at a time, until the reader
+              // writes: then only their comment does.
+              delay={spot ? (event.avatar ? null : 0) : 300 + index * 350}
+              last={index === events.length - 1}
+            />
+          ))}
+        </ol>
       </div>
-      <ol className="flex flex-col gap-4 p-3">
-        {ACTIVITY.map((event, index) => (
-          <ActivityRow
-            key={`${event.name}-${event.time}`}
-            event={event}
-            index={index}
-            last={index === ACTIVITY.length - 1}
-          />
-        ))}
-      </ol>
       {/* Pinned to the bottom: the rail is short next to two screenshot panes,
           and the composer is what says the thread is still open. */}
       <div className="mt-auto flex items-center gap-2 border-t-[0.5px] px-3 py-2">
@@ -217,15 +269,20 @@ function Activity() {
 
 function ActivityRow(props: {
   event: ActivityEvent;
-  index: number;
+  /** When it comes in, in milliseconds; null when it is already there. */
+  delay: number | null;
   last: boolean;
 }) {
-  const { event, index, last } = props;
-  const kind = EVENT_KINDS[event.kind];
+  const { event, delay, last } = props;
   return (
     <li
-      style={{ animationDelay: `${300 + index * 350}ms` }}
-      className="relative flex animate-slide-up-fade gap-2.5 animate-duration-500 fill-mode-both motion-reduce:animate-none"
+      style={{ animationDelay: `${delay ?? 0}ms` }}
+      className={clsx(
+        "relative flex gap-2.5",
+        delay === null
+          ? null
+          : "animate-slide-up-fade animate-duration-500 fill-mode-both motion-reduce:animate-none",
+      )}
     >
       {/* The rail runs from under this avatar into the gap below, so it stops
           at the last event rather than trailing off the end of the list. */}
@@ -235,29 +292,23 @@ function ActivityRow(props: {
           aria-hidden
         />
       )}
-      {/* `self-start` keeps this box the size of the avatar; stretched to the
-          row it would drop the verdict chip to the bottom of the comment. */}
-      <span className="relative shrink-0 self-start">
-        <ThemeImage
-          src={event.avatar}
-          alt=""
-          className="size-6 rounded-full border-[0.5px] object-cover"
-        />
-        {kind.chip ? (
-          <span
-            className={clsx(
-              "absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full ring-2 ring-(--neutral-1)",
-              kind.chip,
-            )}
-          >
-            {kind.icon}
-          </span>
-        ) : null}
-      </span>
+      <PersonAvatar
+        src={event.avatar}
+        verdict={event.verdict}
+        // The size of the avatar, not of the row: the chip is on its corner.
+        className="size-6 self-start"
+      />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           <span className="text-xs font-medium">{event.name}</span>
-          <span className={clsx("text-xs", kind.text)}>{event.action}</span>
+          <span
+            className={clsx(
+              "text-xs",
+              event.verdict ? VERDICT_COLORS[event.verdict] : "text-low",
+            )}
+          >
+            {event.verdict ?? event.action}
+          </span>
           <span className="text-xxs text-low"> • {event.time}</span>
         </div>
         {event.comment ? (
@@ -282,15 +333,5 @@ function PinRef(props: { children: React.ReactNode }) {
     <span className="mr-1 inline-grid size-3.5 translate-y-px place-items-center rounded-full bg-(--pink-9) align-middle text-xxxs font-semibold text-white">
       {props.children}
     </span>
-  );
-}
-
-function Avatar(props: { src: ThemeImageProps["src"] }) {
-  return (
-    <ThemeImage
-      src={props.src}
-      alt=""
-      className="size-6 shrink-0 rounded-full border-[0.5px] object-cover ring-2 ring-(--neutral-1)"
-    />
   );
 }

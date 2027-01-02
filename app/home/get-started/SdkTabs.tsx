@@ -6,7 +6,8 @@ import { useState } from "react";
 import { CellTab } from "@/components/CellTab";
 
 /**
- * One framework at a time. The panels share a cell, so the section keeps the
+ * One way to install at a time. The first tab is twice as wide as the others, a
+ * row of its own on phones. The panels share a cell, so the section keeps the
  * height of the tallest, and all of them are in the HTML.
  */
 export function SdkTabs(props: {
@@ -18,15 +19,20 @@ export function SdkTabs(props: {
     <>
       <div
         role="group"
-        aria-label="Test framework"
-        className="grid grid-cols-4 divide-x"
+        aria-label="How to install Argos"
+        className="grid grid-cols-4 sm:grid-cols-6"
       >
         {tabs.map((tab, tabIndex) => (
           <CellTab
             key={tab.key}
             isCurrent={tabIndex === index}
             onClick={() => setIndex(tabIndex)}
-            className="items-center justify-center gap-2 px-1 py-4 md:h-30"
+            className={clsx(
+              "items-center justify-center gap-2 px-1 py-4 md:h-30",
+              tabIndex === 0
+                ? "col-span-4 max-sm:border-b sm:col-span-2"
+                : "sm:border-l max-sm:not-nth-2:border-l",
+            )}
           >
             {tab.label}
           </CellTab>

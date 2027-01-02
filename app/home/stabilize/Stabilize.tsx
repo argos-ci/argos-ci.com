@@ -19,6 +19,7 @@ export function Stabilize() {
           title: "A flaky badge on every change",
           text: "Every changed test in a build review carries the flakiness Argos measured on your auto-approved builds. Select it to open the test's full history.",
           main: <FlakyIndicator />,
+          hint: "Select a test",
           href: "/stabilize",
         },
         {
@@ -27,6 +28,7 @@ export function Stabilize() {
           title: "Ignore noise, keep signal",
           text: "Ignore a recurring change in one click, or let Argos do it after it comes back enough times. An ignore is scoped to one diff fingerprint, so a new regression still shows up.",
           main: <IgnoreChanges />,
+          hint: "Ignore the change, or bring it back",
           href: "/stabilize",
         },
         {
@@ -35,6 +37,7 @@ export function Stabilize() {
           title: "Debug from the trace",
           text: "The Argos reporter uploads the Playwright trace and the failure screenshot of every attempt. Replay the failure in Argos, with no artifact to download.",
           main: <PlaywrightTrace />,
+          hint: "Move along the film strip",
           href: "/stabilize#debug",
         },
       ]}

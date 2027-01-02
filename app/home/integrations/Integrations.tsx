@@ -65,15 +65,15 @@ export function Integrations() {
                 <path
                   d={d}
                   vectorEffect="non-scaling-stroke"
-                  className="stroke-(--primary-7)"
+                  className="stroke-(--primary-6)"
                 />
                 <path
                   d={d}
                   pathLength={1}
-                  strokeWidth="0.035"
+                  strokeWidth="0.02"
                   strokeDasharray="0.2 2"
-                  className="animate-signal-path stroke-(--primary-9) motion-reduce:hidden"
-                  style={{ animationDelay: `${index * 0.7}s` }}
+                  className="animate-signal-path stroke-(--primary-8) motion-reduce:hidden"
+                  style={{ animationDelay: `${index * 1.8}s` }}
                 />
               </g>
             ))}

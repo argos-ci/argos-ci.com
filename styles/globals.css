@@ -416,21 +416,78 @@
     }
   }
 
-  /* A screenshot or a result going along a line of the grid, then a pause: a
-     fifth of a straight line in the hero (app/home/hero/HeroSignals.tsx), a
-     dash of "0.2 2" on a path of length 1 where lines turn
-     (app/home/integrations/Integrations.tsx). */
-  --animate-signal: signal 4s cubic-bezier(0.5, 0, 0.5, 1) infinite backwards;
-  --animate-signal-path: signalPath 4s cubic-bezier(0.5, 0, 0.5, 1) infinite
+  /*
+    The robot changing what it holds (app/home/agents/AgentShowcase.tsx): the
+    window goes down with the arm, out of the scene, then the next one comes up
+    with it. The moments below are the same in the three of them.
+  */
+  --animate-arm-swap: armSwap 1550ms both;
+  --animate-window-out: windowOut 420ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  --animate-window-in: windowIn 800ms cubic-bezier(0.3, 1.35, 0.5, 1) 750ms both;
+
+  @keyframes armSwap {
+    0% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    27% {
+      transform: rotate(105deg);
+    }
+    48% {
+      transform: rotate(105deg);
+      animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes windowOut {
+    to {
+      transform: translateY(135%);
+    }
+  }
+
+  @keyframes windowIn {
+    from {
+      transform: translateY(135%);
+    }
+  }
+
+  /* A command being typed, and a word said (components/AgentCard.tsx, which
+     sets when). */
+  --animate-type: type both;
+  --animate-appear: appear 120ms both;
+
+  @keyframes type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* A faint light going along a line of the grid, then a pause: half of a
+     straight line (components/SignalLine.tsx), a dash of "0.2 2" on a path of
+     length 1 where lines turn (app/home/integrations/Integrations.tsx). */
+  --animate-signal: signal 10s cubic-bezier(0.4, 0, 0.6, 1) infinite backwards;
+  --animate-signal-path: signalPath 9s cubic-bezier(0.4, 0, 0.6, 1) infinite
     backwards;
 
   @keyframes signal {
     0% {
       transform: translateY(-100%);
     }
-    40%,
+    45%,
     100% {
-      transform: translateY(500%);
+      transform: translateY(200%);
     }
   }
 
@@ -463,6 +520,25 @@
     }
   }
 
+  /* Something new in an illustration: a verdict, a step, a pin. */
+  --animate-pop: pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+
+  /* A bar of a chart (app/home/stabilize/features/FlakyIndicator.tsx). */
+  --animate-grow-up: growUp 400ms var(--ease-outer) both;
+
+  @keyframes growUp {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
   /* Dashes moving along a path, one "2 5" period at a time. */
   --animate-dashes: dashes 700ms linear infinite;
 
@@ -478,45 +554,6 @@
   @keyframes noise {
     50% {
       opacity: 0.15;
-    }
-  }
-
-  /* The film strip of app/home/stabilize/features/PlaywrightTrace.tsx, played
-     up to the failure. */
-  --animate-playhead: playhead 1.8s cubic-bezier(0.5, 0, 0.2, 1) both;
-
-  @keyframes playhead {
-    from {
-      left: 2%;
-    }
-  }
-
-  /* The merge of app/deploy/features/EnvironmentPromotion.tsx: the arrow
-     pushes, and production goes from the old page to the preview's. */
-  --animate-promote: promote 8s ease infinite;
-  --animate-promote-push: promotePush 8s ease infinite;
-
-  @keyframes promotePush {
-    0%,
-    16%,
-    30%,
-    100% {
-      transform: none;
-    }
-    23% {
-      transform: translateX(6px);
-    }
-  }
-
-  @keyframes promote {
-    0%,
-    24%,
-    100% {
-      opacity: 1;
-    }
-    30%,
-    95% {
-      opacity: 0;
     }
   }
 

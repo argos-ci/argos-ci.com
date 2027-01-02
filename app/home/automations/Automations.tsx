@@ -1,11 +1,12 @@
 import { CalendarClockIcon, HourglassIcon, WorkflowIcon } from "lucide-react";
 import Link from "next/link";
 
-import { ActivitySummary } from "@/app/automations/features/ActivitySummary";
-import { AddStepMenu } from "@/app/automations/features/AddStepMenu";
-import { FollowUpRun } from "@/app/automations/features/FollowUpRun";
 import { Button } from "@/components/Button";
 import { FeatureSection } from "@/components/feature-section/FeatureSection";
+
+import { FollowUp } from "./features/FollowUp";
+import { Summary } from "./features/Summary";
+import { WorkflowEditor } from "./features/WorkflowEditor";
 
 /**
  * Extends Review, which it extends: Review is where a build gets
@@ -20,7 +21,8 @@ export function Automations() {
           icon: <WorkflowIcon />,
           title: "Every step on one canvas",
           text: "Post in Slack, Teams, or Discord, send an email, request a review, or call a webhook. Split into paths, add a delay, or wait for the review.",
-          main: <AddStepMenu />,
+          main: <WorkflowEditor />,
+          hint: "Pick an outcome, then a step",
           href: "/automations",
         },
         {
@@ -28,7 +30,8 @@ export function Automations() {
           icon: <HourglassIcon />,
           title: "Follow up when a review stalls",
           text: "Wait a day for the review, then remind the channel and ask someone else. A newer build of the pull request cancels the wait.",
-          main: <FollowUpRun />,
+          main: <FollowUp />,
+          hint: "Go through the run",
           href: "/automations",
         },
         {
@@ -36,7 +39,8 @@ export function Automations() {
           icon: <CalendarClockIcon />,
           title: "A summary on schedule",
           text: "Every day, weekday, or week: the project's builds, approvals, rejections, and regressed tests, by email or in chat.",
-          main: <ActivitySummary />,
+          main: <Summary />,
+          hint: "Change the schedule or the channel",
           href: "/automations",
         },
       ]}

@@ -8,10 +8,12 @@ import { SmallTitle } from "./Typography";
 export function ScreenshotCard(props: {
   title: string;
   variant?: React.ComponentProps<typeof DotIndicator>["variant"];
+  /** At the end of the title bar. */
+  right?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
 }) {
-  const { title, variant = "neutral", className, children } = props;
+  const { title, variant = "neutral", right, className, children } = props;
   return (
     <Card
       shadow="high"
@@ -20,11 +22,12 @@ export function ScreenshotCard(props: {
         className,
       )}
     >
-      <div className="border-b-[0.5px] px-3 py-2">
+      <div className="flex items-center justify-between gap-2 border-b-[0.5px] px-3 py-2">
         <SmallTitle className="min-w-0">
           <DotIndicator variant={variant} />
           <span className="truncate">{title}</span>
         </SmallTitle>
+        {right}
       </div>
       {children}
     </Card>

@@ -244,11 +244,19 @@ here:
 - One story runs through the illustrations: pull request #4 of SNKR.shop
   enlarges the product picture and loses the price. Draw it with `ProductShot`
   (`state`, `mask`) rather than a new mock page.
+- The homepage's illustrations can be played with. Each one runs a short script
+  once in view (`useScript`), and the reader's first choice ends it: real
+  `<button>`s (`aria-pressed` only when the label stays the same), a `hint` on
+  the carousel's feature, and nothing that only works with a mouse. Carousel
+  illustrations share one frame, `SceneCard` (14 cells by 6) split with
+  `ScenePane`, so none looks small beside the next. `FollowPointer` is for
+  eyes only.
 - Dark mode is automatic when you use semantic/Radix tokens — avoid `dark:`
   branches except for raster images (`ThemeImage`).
 - Entry animation: `animate-slide-up-fade animate-duration-500 fill-mode-both
-  motion-reduce:animate-fade-in`, staggered with `animate-delay-*`. Keep looping
-  motion light and add `motion-reduce:animate-none`; the base style is the
+  motion-reduce:animate-fade-in`, staggered with `animate-delay-*`. Don't
+  swap content with a fade: type it, move it, or let something carry it. Keep
+  looping motion light and add `motion-reduce:animate-none`; the base style is the
   finished state, which is what the visual tests capture.
 - Check every change at mobile (375px) and desktop widths, in light and dark.
 

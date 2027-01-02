@@ -53,7 +53,7 @@ export function HeroSignals() {
           key={column}
           className={SIGNAL}
           style={getSignalBox(column + 1, row + 1)}
-          delay={index * 0.9}
+          delay={index * 2.5}
         />
       ))}
       {DESTINATIONS.map(({ column, row }, index) => (
@@ -62,7 +62,7 @@ export function HeroSignals() {
           className={SIGNAL}
           style={getSignalBox(column, row + 1)}
           direction="up"
-          delay={(index + 0.5) * 0.9}
+          delay={(index + 0.5) * 2.5}
         />
       ))}
       {[...SOURCES, ...DESTINATIONS].map(({ brand, column, row }) => (
@@ -79,7 +79,7 @@ export function HeroSignals() {
   );
 }
 
-const SIGNAL = "bg-(--primary-6) text-(--primary-9)";
+const SIGNAL = "bg-(--primary-5) text-(--primary-8)";
 
 /** From the bottom of a tool, down to the screenshot. */
 function getSignalBox(column: number, row: number) {

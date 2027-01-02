@@ -73,7 +73,7 @@ function SeeThenMerge() {
         <Grid x={-1} y={-1} className="max-sm:hidden" />
         <Grid x={-1} y={-1} size={42} className="sm:hidden" />
       </div>
-      <SignalLine className="inset-y-0 left-[calc(var(--cell)*(var(--x)+3))] bg-night-violet/60 text-night-lilac" />
+      <SignalLine className="inset-y-0 left-[calc(var(--cell)*(var(--x)+3))] bg-night-line text-night-violet" />
       <div className="absolute top-[calc(var(--cell)*1)] left-[calc(var(--cell)*var(--x))] flex h-[calc(var(--cell)*5+1px)] w-[calc(var(--cell)*6+1px)] items-center px-[calc(var(--cell)*0.25)]">
         <ScreenshotCard
           title="Build 12, 1 change"
