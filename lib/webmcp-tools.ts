@@ -281,7 +281,7 @@ export const WEBMCP_TOOLS: WebMcpTool[] = [
   {
     name: "get_pricing",
     description:
-      "Argos plans and prices: Hobby (free), Pro (flat monthly price plus per-screenshot overage), Enterprise, add-ons, what counts as a screenshot, and the pricing FAQ. Use estimate_monthly_cost to price a specific usage.",
+      "Argos plans and prices: Hobby (free), Pro (flat monthly price plus extra screenshots and test minutes), Enterprise, add-ons, what counts as a screenshot, what a test minute is, and the pricing FAQ. Use estimate_monthly_cost to price a specific usage.",
     inputSchema: NO_ARGS_SCHEMA,
     annotations: READ_ONLY,
     execute: async (_input, options) =>
@@ -290,7 +290,7 @@ export const WEBMCP_TOOLS: WebMcpTool[] = [
   {
     name: "estimate_monthly_cost",
     description:
-      "Estimate what Argos costs per month for a given usage: screenshots, Storybook screenshots, media uploads (images and videos), and the GitHub SSO or SAML SSO add-ons. Uses the same arithmetic as the pricing page.",
+      "Estimate what Argos costs per month for a given usage: screenshots, Storybook screenshots, media uploads (images and videos), and the GitHub SSO or SAML SSO add-ons. Uses the same arithmetic as the pricing page. Leaves out the test minutes of test balancing: get_pricing has their price.",
     inputSchema: {
       type: "object",
       properties: {

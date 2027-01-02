@@ -53,12 +53,16 @@ import {
 } from "./api/changelog";
 import {
   ARGOS_HOBBY_SCREENSHOT_COUNT,
+  ARGOS_HOBBY_TEST_MINUTE_COUNT,
   ARGOS_MEDIA_IMAGE_SCREENSHOT_COUNT,
   ARGOS_MEDIA_VIDEO_SCREENSHOT_COUNT,
   ARGOS_PRO_FLAT_PRICE,
   ARGOS_PRO_FLAT_SCREENSHOT_COUNT,
+  ARGOS_PRO_TEST_MINUTE_COUNT,
   ARGOS_SCREENSHOT_PRICE,
   ARGOS_STORYBOOK_SCREENSHOT_PRICE,
+  ARGOS_TEST_MINUTES_MIN_GAIN,
+  ARGOS_THOUSAND_TEST_MINUTES_PRICE,
   GITHUB_SSO_PRICE,
   SAML_SSO_PRICE,
 } from "./constants";
@@ -503,6 +507,7 @@ function getPricingMarkdown(): string {
 For individual developers. Commercial use and private organization repositories are allowed.
 
 - Up to ${formatCount(ARGOS_HOBBY_SCREENSHOT_COUNT)} screenshots per month
+- Test balancing (${SITE_URL}/docs/learn/test-balancing): up to ${formatCount(ARGOS_HOBBY_TEST_MINUTE_COUNT)} test minutes per month
 - Visual and snapshot testing, GitHub/GitLab integration, community support
 - Media sharing (${SITE_URL}/media-sharing): public share pages, 30-day retention, 50 MB per file
 
@@ -512,6 +517,8 @@ For teams. 14-day free trial.
 
 - Includes ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots per month
 - Extra screenshots: $${ARGOS_SCREENSHOT_PRICE} each ($${ARGOS_STORYBOOK_SCREENSHOT_PRICE} for Storybook screenshots)
+- Test balancing: includes ${formatCount(ARGOS_PRO_TEST_MINUTE_COUNT)} test minutes per month
+- Extra test minutes: $${ARGOS_THOUSAND_TEST_MINUTES_PRICE.toFixed(2)} per 1,000, only for suites Argos makes at least ${ARGOS_TEST_MINUTES_MIN_GAIN * 100}% faster
 - Unlimited team members and projects, team audit log, automations (Slack, Microsoft Teams, Discord, email), priority support
 - Media sharing: team-scoped or public share pages, 1-year retention, 500 MB per file
 - Add-ons: GitHub Single Sign-On ($${GITHUB_SSO_PRICE}/month), SAML SSO with SCIM provisioning ($${SAML_SSO_PRICE}/month)
@@ -522,7 +529,7 @@ re-uploading identical bytes is free.
 
 ## Enterprise — custom
 
-For organizations with specific needs: custom screenshot volume, 99.99% uptime
+For organizations with specific needs: custom screenshots and test minutes, 99.99% uptime
 SLA, SAML SSO with SCIM provisioning, dedicated support, invoicing.
 [Contact us](${SITE_URL}/contact/sale).
 `,

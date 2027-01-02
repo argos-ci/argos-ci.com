@@ -14,10 +14,13 @@ import {
 import { SITE_URL } from "./agents";
 import {
   ARGOS_HOBBY_SCREENSHOT_COUNT,
+  ARGOS_HOBBY_TEST_MINUTE_COUNT,
   ARGOS_PRO_FLAT_PRICE,
   ARGOS_PRO_FLAT_SCREENSHOT_COUNT,
+  ARGOS_PRO_TEST_MINUTE_COUNT,
   ARGOS_SCREENSHOT_PRICE,
   ARGOS_STORYBOOK_SCREENSHOT_PRICE,
+  ARGOS_THOUSAND_TEST_MINUTES_PRICE,
 } from "./constants";
 import { argosDefinition, argosPillarsSentence } from "./metadata";
 
@@ -128,7 +131,7 @@ export const softwareApplicationJsonLd: SoftwareApplication = {
       name: "Hobby",
       price: 0,
       priceCurrency: "USD",
-      description: `Free for individual developers, up to ${ARGOS_HOBBY_SCREENSHOT_COUNT.toLocaleString("en-US")} screenshots a month.`,
+      description: `Free for individual developers, up to ${ARGOS_HOBBY_SCREENSHOT_COUNT.toLocaleString("en-US")} screenshots and ${ARGOS_HOBBY_TEST_MINUTE_COUNT.toLocaleString("en-US")} test minutes a month.`,
       url: `${SITE_URL}/pricing`,
     },
     {
@@ -136,7 +139,7 @@ export const softwareApplicationJsonLd: SoftwareApplication = {
       name: "Pro",
       price: ARGOS_PRO_FLAT_PRICE,
       priceCurrency: "USD",
-      description: `${ARGOS_PRO_FLAT_SCREENSHOT_COUNT.toLocaleString("en-US")} screenshots a month included, then $${ARGOS_SCREENSHOT_PRICE} per screenshot ($${ARGOS_STORYBOOK_SCREENSHOT_PRICE} per Storybook screenshot).`,
+      description: `${ARGOS_PRO_FLAT_SCREENSHOT_COUNT.toLocaleString("en-US")} screenshots a month included, then $${ARGOS_SCREENSHOT_PRICE} per screenshot ($${ARGOS_STORYBOOK_SCREENSHOT_PRICE} per Storybook screenshot). ${ARGOS_PRO_TEST_MINUTE_COUNT.toLocaleString("en-US")} test minutes a month included for test balancing, then $${ARGOS_THOUSAND_TEST_MINUTES_PRICE.toFixed(2)} per 1,000.`,
       url: `${SITE_URL}/pricing`,
       priceSpecification: {
         "@type": "UnitPriceSpecification",
