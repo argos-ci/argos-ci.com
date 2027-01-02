@@ -92,7 +92,9 @@ export function PullRequest() {
             provider="argos"
             status={isApproved ? "success" : "fail"}
             description={
-              isApproved ? "Changes approved" : "1 changed, needs a review"
+              isApproved
+                ? "Changes approved"
+                : "4 changed, waiting for a review"
             }
             action={
               <button
@@ -147,7 +149,8 @@ function Row(props: { name: string; children: React.ReactNode }) {
   return (
     <div className="flex h-10 items-center gap-3 px-3">
       <dt className="w-20 shrink-0 font-semibold">{props.name}</dt>
-      <dd className="min-w-0 truncate">{props.children}</dd>
+      {/* No `truncate` here: it would cut the border of a chip. */}
+      <dd className="flex min-w-0">{props.children}</dd>
     </div>
   );
 }

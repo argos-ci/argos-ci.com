@@ -58,7 +58,7 @@ export function Agents() {
                 the three verbs after it are one per step, in order. */}
             <SectionDescription className="max-w-2xl text-night-low">
               They read what their change did, fix what they broke, show their
-              work, and only bring you what’s left.
+              work, and explain what’s left for you to approve.
             </SectionDescription>
           </SectionHeaderTexts>
           <Button variant="outline-night" asChild>

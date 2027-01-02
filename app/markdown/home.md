@@ -38,12 +38,17 @@ Machine-readable map: https://argos-ci.com/llms.txt
 - Side-by-side or overlay views, keyboard shortcuts (`Y`/`N` to accept or
   reject), comments pinned to the exact pixel, an area or a text line,
   threads with mentions, reactions and resolve, all in real time.
-- Request several reviewers and track each verdict: one rejection blocks,
-  otherwise one approval passes. Agents review too, from the CLI
+- Your agent says why: the coding agent that wrote the change explains it next
+  to the diff, one reason per cause, as expected, unexpected or unsure. You
+  check it and approve the expected changes together; an explanation approves
+  nothing by itself
+  ([how it works](https://argos-ci.com/docs/learn/review-workflow/explain-changes-with-ai-agents)).
+- Ask the people you need and follow each verdict: one rejection blocks the
+  build, and without one a single approval passes it. Agents review too, from the CLI
   (`argos review create`), the MCP server or the REST API, with a personal
   API key so every verdict is attributed to a user.
 - The result lands on the pull request as a check you can require and one
-  comment kept current, and [automations](https://argos-ci.com/automations)
+  comment Argos keeps up to date, and [automations](https://argos-ci.com/automations)
   tell the right people and follow up when a review stalls.
 - Review from your phone: on a phone, the build page switches to a review
   screen made for touch (step through the changes, hold to see the baseline,
@@ -69,7 +74,7 @@ Machine-readable map: https://argos-ci.com/llms.txt
   gets a URL that follows its latest build, and production gets
   `<slug>.argos-ci.live` or your own custom domain (one CNAME, automatic TLS).
 - Standard protection keeps previews behind Argos sign-in and production
-  public; Team plans can lock every deployment.
+  public; Pro can lock every deployment.
 - The URL lands in the Argos pull request comment next to the visual build,
   with an `argos-deploy/<project>` status you can require in branch
   protection. Deployments never expire and don't count toward the screenshot
@@ -95,13 +100,14 @@ Machine-readable map: https://argos-ci.com/llms.txt
 ## For AI agents: your agents check their own work
 
 They read what their change did, fix what they broke, show their work, and
-only bring you what's left.
+explain what's left for you to approve.
 
 - Agents fix what they broke: when Argos surfaces a change nobody asked for,
   the agent reads the build (`argos build snapshots <build> --needs-review`),
   corrects it and pushes again.
-- You only review what's left: the regressions an agent catches never reach
-  you, and what lands in your queue is the change that needs a human.
+- Agents explain what's left: for each change that stays, the agent says why
+  next to the diff (`argos explanation create`, or the
+  `argos-explain-changes` skill). You check the reason and approve.
 - Every pillar is reachable from the CLI (`@argos-ci/cli`), the
   [MCP server](https://argos-ci.com/docs/agents/mcp-server) at
   https://mcp.argos-ci.com (OAuth or personal API key) and the REST API

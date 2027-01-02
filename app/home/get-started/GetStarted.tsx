@@ -51,7 +51,7 @@ export function GetStarted() {
         <div className="flex flex-col justify-between max-lg:border-b">
           <SectionHeader className="container-gutter lg:pr-6!">
             <SectionHeaderTexts>
-              <SectionTitle>Add your first snapshot in seconds</SectionTitle>
+              <SectionTitle>Add your first snapshot in minutes</SectionTitle>
               <SectionDescription>
                 Argos plugs into the tests you already have. Let your agent set
                 it up, or install the SDK yourself.

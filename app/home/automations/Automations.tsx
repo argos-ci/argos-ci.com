@@ -9,8 +9,8 @@ import { Summary } from "./features/Summary";
 import { WorkflowEditor } from "./features/WorkflowEditor";
 
 /**
- * Extends Review, which it extends: Review is where a build gets
- * approved, Automations make sure someone gets to it.
+ * Extends Review: that is where a build gets approved, Automations make sure
+ * someone gets to it.
  */
 export function Automations() {
   return (

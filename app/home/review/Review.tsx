@@ -1,5 +1,6 @@
 import {
   GitPullRequestIcon,
+  MessageSquareTextIcon,
   MessagesSquareIcon,
   UsersIcon,
 } from "lucide-react";
@@ -9,6 +10,7 @@ import { gitbookAgentQuote } from "@/app/assets/customers/library/gitbook";
 import { Button } from "@/components/Button";
 import { FeatureSection } from "@/components/feature-section/FeatureSection";
 
+import { Explanations } from "./features/Explanations";
 import { PullRequest } from "./features/PullRequest";
 import { ReviewCanvas } from "./features/ReviewCanvas";
 import { Verdicts } from "./features/Verdicts";
@@ -21,16 +23,25 @@ export function Review() {
           key: "canvas",
           icon: <MessagesSquareIcon />,
           title: "Pin it, discuss it",
-          text: "Pin a comment to the exact pixel, an area or a line, discuss it in a thread, and resolve it when it's settled, all in real time.",
+          text: "Comment on the exact pixel, an area or a line of text. The thread stays with the change until it's settled, in real time.",
           main: <ReviewCanvas />,
           hint: "Click the changes to pin a comment",
           href: "/review#together",
         },
         {
+          key: "explanations",
+          icon: <MessageSquareTextIcon />,
+          title: "Your agent says why",
+          text: "The agent that wrote the change explains it next to the diff, one reason per cause. Check it, then approve the expected changes together.",
+          main: <Explanations />,
+          hint: "Approve the expected changes",
+          href: "/review#explanations",
+        },
+        {
           key: "reviewers",
           icon: <UsersIcon />,
           title: "Every verdict counts",
-          text: "Request reviewers and track each verdict on its own. One rejection blocks; otherwise one approval passes, whether a person or an agent submitted it.",
+          text: "Ask the people you need and follow each verdict. One rejection blocks the build. Without one, a single approval passes it, from a person or an agent.",
           main: <Verdicts />,
           hint: "Change a verdict",
           href: "/review#together",
@@ -39,7 +50,7 @@ export function Review() {
           key: "pr-check",
           icon: <GitPullRequestIcon />,
           title: "Lands on the pull request",
-          text: "A commit status you can require in branch protection, one PR comment kept current, and automations that post in Slack, Teams, or Discord, email, or remind reviewers when it matters.",
+          text: "A status check you can require before merging, and one comment that Argos updates with every build and every review.",
           main: <PullRequest />,
           hint: "Approve, then merge",
           href: "/review#ship",
@@ -48,7 +59,7 @@ export function Review() {
       color="pink"
       featureName="Review"
       title="Approve what changed, together"
-      description={`Pin comments to the exact pixel and cast your verdict, at your desk or on your phone.\nHumans and agents review in the same thread, and the result lands on the PR.`}
+      description={`Your team and your agents look at the same changes and talk in the same threads.\nReview at your desk or on your phone: the result lands on the pull request.`}
       story={{
         quote: gitbookAgentQuote,
         href: "/customers/gitbook",

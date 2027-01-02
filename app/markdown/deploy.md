@@ -48,7 +48,7 @@ to the pull request. The Hobby plan includes Storybook and static deployments.
   requires a team.
 - **Access protection**, per project: Public; Standard (login required on
   preview URLs, production domain public; all plans); All deployments (login
-  required everywhere; Team plans). Viewers must have access to the project.
+  required everywhere; on Pro). Viewers must have access to the project.
 - The Deployments tab lists every build across branches and commits with all
   of its URLs, and marks the deployment currently serving production.
 
