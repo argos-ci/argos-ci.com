@@ -9,7 +9,7 @@ import { CellTab } from "@/components/CellTab";
  * One framework at a time. The panels share a cell, so the section keeps the
  * height of the tallest, and all of them are in the HTML.
  */
-export function SdkTabs(props: {
+export function FrameworkTabs(props: {
   tabs: { key: string; label: React.ReactNode; panel: React.ReactNode }[];
 }) {
   const { tabs } = props;
@@ -19,7 +19,7 @@ export function SdkTabs(props: {
       <div
         role="group"
         aria-label="Test framework"
-        className="grid grid-cols-4 divide-x"
+        className="grid auto-cols-fr grid-flow-col divide-x"
       >
         {tabs.map((tab, tabIndex) => (
           <CellTab

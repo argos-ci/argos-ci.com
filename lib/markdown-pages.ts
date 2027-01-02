@@ -34,6 +34,7 @@ export const MARKDOWN_PAGES = [
   { path: "/ai-agents", section: false },
   { path: "/media-sharing", section: false },
   { path: "/automations", section: false },
+  { path: "/test-balancing", section: false },
   { path: "/pricing", section: false },
   { path: "/security", section: false },
   { path: "/compare/applitools", section: false },

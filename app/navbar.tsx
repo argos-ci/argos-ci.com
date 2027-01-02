@@ -13,6 +13,7 @@ import {
   MapIcon,
   MessageCircleIcon,
   PlugIcon,
+  ScaleIcon,
   ShieldCheckIcon,
   SparklesIcon,
   UsersIcon,
@@ -101,7 +102,8 @@ function SecondaryNavbar() {
                 <SectionList>
                   {/* The four pillars, in the order visitors come for them
                       (see lib/pillars.ts), then Automations, which follows a
-                      pull request across them. */}
+                      pull request across them, and Test Balancing, which
+                      works on any test. */}
                   {PILLARS.map((pillar) => (
                     <li key={pillar.slug}>
                       <LinkCard
@@ -120,6 +122,15 @@ function SecondaryNavbar() {
                       color="orange"
                       title="Automations"
                       description="Workflows that keep reviews moving"
+                    />
+                  </li>
+                  <li>
+                    <LinkCard
+                      href="/test-balancing"
+                      icon={ScaleIcon}
+                      color="cyan"
+                      title="Test Balancing"
+                      description="CI shards that finish together"
                     />
                   </li>
                 </SectionList>
@@ -409,6 +420,7 @@ function LinkCard(props: {
                   "group-hover:border-(--green-10) group-hover:bg-(--green-10)",
                 orange:
                   "group-hover:border-(--orange-10) group-hover:bg-(--orange-10)",
+                cyan: "group-hover:border-(--cyan-10) group-hover:bg-(--cyan-10)",
               }[color]
             : "src" in Icon
               ? "group-hover:bg-(--neutral-2)"

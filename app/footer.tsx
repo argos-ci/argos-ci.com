@@ -76,6 +76,7 @@ export const AppFooter: React.FC = () => (
             </FooterLink>
           ))}
           <FooterLink href="/automations">Automations</FooterLink>
+          <FooterLink href="/test-balancing">Test Balancing</FooterLink>
           <FooterLink href="/ai-agents">For AI Agents</FooterLink>
           <FooterLink href="/media-sharing">Media Sharing</FooterLink>
         </FooterSection>

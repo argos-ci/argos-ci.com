@@ -34,6 +34,8 @@
 @import "@radix-ui/colors/blue-dark" layer(base);
 @import "@radix-ui/colors/jade" layer(base);
 @import "@radix-ui/colors/jade-dark" layer(base);
+@import "@radix-ui/colors/cyan" layer(base);
+@import "@radix-ui/colors/cyan-dark" layer(base);
 @import "@radix-ui/colors/orange" layer(base);
 @import "@radix-ui/colors/orange-dark" layer(base);
 @import "@radix-ui/colors/sky" layer(base);

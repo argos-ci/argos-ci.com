@@ -33,7 +33,7 @@ export function Cost() {
               screenshots and your whole team, then ${ARGOS_SCREENSHOT_PRICE}{" "}
               each, or ${ARGOS_STORYBOOK_SCREENSHOT_PRICE} from Storybook.{" "}
               <Link
-                href="/docs/learn/test-balancing"
+                href="/test-balancing"
                 className="underline underline-offset-4 hover:text-default"
               >
                 Test balancing

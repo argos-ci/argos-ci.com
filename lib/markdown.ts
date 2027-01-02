@@ -39,6 +39,23 @@ import {
 } from "@/app/security/security-controls";
 import { SECURITY_QUESTIONS } from "@/app/security/security-faq";
 import { STABILIZE_QUESTIONS } from "@/app/stabilize/faq";
+import {
+  BALANCING_AGENT_COMMANDS,
+  BALANCING_CONFIGS,
+} from "@/app/test-balancing/configs";
+import { TEST_BALANCING_QUESTIONS } from "@/app/test-balancing/faq";
+import {
+  formatDuration,
+  getMachineTime,
+  RUNS_IN_PRO,
+  SETUP_DURATION,
+  SHARD_COUNT,
+  splitByCount,
+  splitByTime,
+  TEST_FILES,
+  TEST_MINUTES_PER_RUN,
+  TESTS_PER_FILE,
+} from "@/app/test-balancing/suite";
 import type { FAQQuestion } from "@/components/FAQAccordion";
 
 import { SITE_URL } from "./agents";
@@ -53,6 +70,7 @@ import {
   getChangelogSummaries,
 } from "./api/changelog";
 import {
+  ARGOS_FREE_BALANCED_RUN_COUNT,
   ARGOS_HOBBY_SCREENSHOT_COUNT,
   ARGOS_HOBBY_TEST_MINUTE_COUNT,
   ARGOS_MEDIA_IMAGE_SCREENSHOT_COUNT,
@@ -508,7 +526,7 @@ function getPricingMarkdown(): string {
 For individual developers. Commercial use and private organization repositories are allowed.
 
 - Up to ${formatCount(ARGOS_HOBBY_SCREENSHOT_COUNT)} screenshots per month
-- Test balancing (${SITE_URL}/docs/learn/test-balancing): up to ${formatCount(ARGOS_HOBBY_TEST_MINUTE_COUNT)} test minutes per month
+- Test balancing (${SITE_URL}/test-balancing): up to ${formatCount(ARGOS_HOBBY_TEST_MINUTE_COUNT)} test minutes per month
 - Visual and snapshot testing, GitHub/GitLab integration, community support
 - Media sharing (${SITE_URL}/media-sharing): public share pages, 30-day retention, 50 MB per file
 
@@ -537,6 +555,112 @@ SLA, SAML SSO with SCIM provisioning, dedicated support, invoicing.
     faqMarkdown(PRICING_QUESTIONS),
     `Full details: ${SITE_URL}/pricing
 `,
+  ].join("\n");
+}
+
+/** `/test-balancing`, with the page's example computed from the same suite. */
+function getTestBalancingMarkdown(): string {
+  const docs = `${SITE_URL}/docs/learn/test-balancing`;
+  const count = splitByCount(SHARD_COUNT);
+  const time = splitByTime(SHARD_COUNT);
+  const options = [
+    { name: `${SHARD_COUNT} shards, split by count`, split: count },
+    {
+      name: `${SHARD_COUNT * 2} shards, split by count`,
+      split: splitByCount(SHARD_COUNT * 2),
+    },
+    { name: `${SHARD_COUNT} shards, balanced by Argos`, split: time },
+  ];
+  return [
+    docHeader({
+      title: "Argos test balancing: stop waiting for your slowest shard",
+      description:
+        "Argos splits Playwright and Vitest shards by how long each test takes, not by how many there are, so they finish together and CI is done sooner on the same machines.",
+      canonical: `${SITE_URL}/test-balancing`,
+    }),
+    `Documentation: ${docs}
+
+With \`--shard\`, Playwright gives each shard the same number of tests and Vitest
+the same number of files, however long they take. One shard gets the slow ones,
+and CI waits for it. Argos measures the tests in CI and gives every shard the
+same amount of work instead.
+
+## Example
+
+${TEST_FILES.length} files of ${TESTS_PER_FILE} tests, on machines that each take ${formatDuration(SETUP_DURATION)} to install the project:
+
+| Shards | Each shard finishes after | CI is done after | Machine time |
+| --- | --- | --- | --- |
+${options.map(({ name, split }) => `| ${name} | ${split.ends.map(formatDuration).join(", ")} | ${formatDuration(split.duration)} | ${formatDuration(getMachineTime(split))} |`).join("\n")}
+
+Balancing saves ${formatDuration(count.duration - time.duration)} a run here. Balance the shards you have first, then add one
+if the run is still too long: another shard is another machine that installs the
+project before its first test, and the slow files still end up together.
+
+## Set it up
+
+1. Add \`balancing: true\` to the Argos reporter.
+2. Keep the same CI jobs and the same \`--shard\` flags.
+3. Run the tests in CI. The first run tells Argos how long each test takes. From
+   the next commit, the shards finish together.
+
+It works for any test these frameworks run, with or without screenshots. Guide:
+${docs}/balance-shards
+`,
+    ...BALANCING_CONFIGS.map(
+      (config) => `### ${config.name}
+
+Needs ${config.requirements}.
+
+\`\`\`${config.lang}
+// ${config.filename}
+${config.code}
+\`\`\`
+
+\`\`\`bash
+${config.command}
+\`\`\`
+`,
+    ),
+    `## How it behaves
+
+- **Every test runs, once.** All the shards of a commit get the same durations
+  and compute the same split. A failed job that runs again gets the same tests.
+- **It keeps up with the suite.** Each file counts for its mean over the last 14
+  days, from the runs that passed on their first attempt. A new one counts as the
+  median.
+- **The time it saves is visible.** Test insights compares each suite with the
+  same run without balancing, ranks the slowest files and tests, and says what
+  balancing would save before you turn it on: ${docs}/test-insights
+- **It never guesses.** Without durations, the test runner splits the tests
+  itself and the run goes on. A shard that can't reach Argos fails instead: its
+  own split could skip tests while CI passes.
+
+## Pricing
+
+Balanced runs use test minutes, and only for suites Argos makes at least ${ARGOS_TEST_MINUTES_MIN_GAIN * 100}%
+faster. The first ${ARGOS_FREE_BALANCED_RUN_COUNT} balanced runs of a suite are free.
+
+- **Hobby**: ${formatCount(ARGOS_HOBBY_TEST_MINUTE_COUNT)} test minutes a month, free. Past them, the test runner
+  splits the tests itself and CI keeps passing.
+- **Pro**: ${formatCount(ARGOS_PRO_TEST_MINUTE_COUNT)} test minutes a month, then $${ARGOS_THOUSAND_TEST_MINUTES_PRICE.toFixed(2)} per 1,000, which
+  count toward the spend limit.
+- **Enterprise**: set in the contract.
+
+A test minute is one minute of a test running in CI, added up across shards and
+workers. The suite above uses ${TEST_MINUTES_PER_RUN} a run, so Pro covers about ${RUNS_IN_PRO} runs a
+month. All plans: ${SITE_URL}/pricing
+
+## For AI agents
+
+The same figures are in the CLI, the MCP server (\`getTestInsights\`,
+\`listTestRuns\`, \`listTestCases\`) and the REST API:
+
+\`\`\`bash
+${BALANCING_AGENT_COMMANDS}
+\`\`\`
+`,
+    faqMarkdown(TEST_BALANCING_QUESTIONS),
   ].join("\n");
 }
 
@@ -588,7 +712,7 @@ function getHomePricingMarkdown(): string {
   }));
   const tools = scenarios[0]?.prices ?? [];
   return [
-    `Pro is $${ARGOS_PRO_FLAT_PRICE} a month for ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots and your whole team, then $${ARGOS_SCREENSHOT_PRICE} per screenshot, or $${ARGOS_STORYBOOK_SCREENSHOT_PRICE} from Storybook. [Test balancing](${SITE_URL}/docs/learn/test-balancing), which splits Playwright and Vitest shards by time so they finish together, is included with ${formatCount(ARGOS_PRO_TEST_MINUTE_COUNT)} test minutes a month. Hobby is free for individual developers: ${formatCount(ARGOS_HOBBY_SCREENSHOT_COUNT)} screenshots and ${formatCount(ARGOS_HOBBY_TEST_MINUTE_COUNT)} test minutes a month.`,
+    `Pro is $${ARGOS_PRO_FLAT_PRICE} a month for ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots and your whole team, then $${ARGOS_SCREENSHOT_PRICE} per screenshot, or $${ARGOS_STORYBOOK_SCREENSHOT_PRICE} from Storybook. [Test balancing](${SITE_URL}/test-balancing), which splits Playwright and Vitest shards by time so they finish together, is included with ${formatCount(ARGOS_PRO_TEST_MINUTE_COUNT)} test minutes a month. Hobby is free for individual developers: ${formatCount(ARGOS_HOBBY_SCREENSHOT_COUNT)} screenshots and ${formatCount(ARGOS_HOBBY_TEST_MINUTE_COUNT)} test minutes a month.`,
     "",
     `| A month | ${tools.map((tool) => `${tool.name} (${tool.note})`).join(" | ")} |`,
     `| --- |${" --- |".repeat(tools.length)}`,
@@ -930,6 +1054,8 @@ const resolvers: Record<
     rest.length === 0
       ? getCuratedPageMarkdown("automations.md", AUTOMATIONS_QUESTIONS)
       : null,
+  "/test-balancing": (rest) =>
+    rest.length === 0 ? getTestBalancingMarkdown() : null,
   "/pricing": (rest) => (rest.length === 0 ? getPricingMarkdown() : null),
   "/security": (rest) => (rest.length === 0 ? getSecurityMarkdown() : null),
   "/compare/applitools": (rest) =>

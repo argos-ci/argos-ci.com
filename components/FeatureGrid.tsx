@@ -14,10 +14,10 @@ export function FeatureGrid(props: {
     <Container
       noGutter
       className={clsx(
-        "relative grid grid-cols-1 border-x border-b max-md:divide-y md:divide-x",
+        "relative grid grid-cols-1 border-x border-b max-md:divide-y",
         {
-          2: "md:grid-cols-2",
-          3: "md:grid-cols-3",
+          2: "md:grid-cols-2 md:*:not-nth-[2n]:border-r md:*:nth-[n+3]:border-t",
+          3: "md:grid-cols-3 md:*:not-nth-[3n]:border-r md:*:nth-[n+4]:border-t",
         }[cols],
       )}
     >
