@@ -2,8 +2,11 @@ import {
   ARGOS_PRO_FLAT_PRICE,
   ARGOS_PRO_FLAT_SCREENSHOT_COUNT,
 } from "@/lib/constants";
+import { formatCheckedAt } from "@/lib/pricing";
 
 import type { Comparison } from "../features";
+
+const CHECKED_AT = "2027-01-02";
 
 export const comparison: Comparison = {
   slug: "applitools",
@@ -13,8 +16,7 @@ export const comparison: Comparison = {
   description:
     "Choose Argos if you want deterministic pixel diffs you can inspect, a published monthly price and open-source code. Choose Applitools if you run very large cross-browser suites, want Visual AI to judge the noise, and an annual contract fits your budget.",
   migrationHref: "/docs/learn/how-to-guides/migrate-to-argos/from-applitools",
-  pricingNote:
-    "Applitools Starter is $667/month, paid annually, for 100,000 component or 1,000 page checkpoints (applitools.com/pricing, checked October 2026).",
+  pricingNote: `Applitools Starter is $667/month, paid annually, for 100,000 component or 1,000 page checkpoints (applitools.com/platform-pricing, checked ${formatCheckedAt(CHECKED_AT)}).`,
   features: {
     pricing: {
       argos: `$${ARGOS_PRO_FLAT_PRICE}/mo`,
@@ -23,7 +25,7 @@ export const comparison: Comparison = {
     snapshotTesting: { argos: "✔️", competitor: "❌" },
     deployments: { argos: "✔️", competitor: "❌" },
     collaborativeReviews: { argos: "✔️", competitor: "✔️" },
-    agentReady: { argos: "✔️", competitor: "MCP (Playwright)" },
+    agentReady: { argos: "✔️", competitor: "Via MCP" },
     playwrightDebugging: { argos: "✔️", competitor: "❌" },
     playwrightTestRetries: { argos: "✔️", competitor: "❌" },
     githubSso: { argos: "✔️", competitor: "❌" },
@@ -49,10 +51,13 @@ export const comparison: Comparison = {
     "You want AI-driven functional testing and codeless authoring in the same platform.",
   ],
   sources: [
-    { label: "Applitools pricing", href: "https://applitools.com/pricing/" },
+    {
+      label: "Applitools pricing",
+      href: "https://applitools.com/platform-pricing/",
+    },
     {
       label: "Match levels",
-      href: "https://applitools.com/docs/eyes/concepts/best-practices/match-levels",
+      href: "https://applitools.com/docs/eyes/concepts/working-with-eyes/match-levels",
     },
     {
       label: "Remarks and issues",
@@ -63,5 +68,5 @@ export const comparison: Comparison = {
       href: "https://applitools.com/docs/eyes/integrations/mcp-servers/applitools-mcp",
     },
   ],
-  checkedAt: "2026-10-04",
+  checkedAt: CHECKED_AT,
 };

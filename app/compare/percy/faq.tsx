@@ -6,6 +6,7 @@ import {
   ARGOS_PRO_FLAT_SCREENSHOT_COUNT,
   ARGOS_SCREENSHOT_PRICE,
 } from "@/lib/constants";
+import { COMPETITORS, formatCheckedAt } from "@/lib/pricing";
 
 const hobby = ARGOS_HOBBY_SCREENSHOT_COUNT.toLocaleString("en-US");
 const included = ARGOS_PRO_FLAT_SCREENSHOT_COUNT.toLocaleString("en-US");
@@ -21,7 +22,7 @@ export const PERCY_QUESTIONS: FAQQuestion[] = [
   ),
   faq(
     "How much does Percy cost compared to Argos?",
-    `As of October 2026, BrowserStack's [pricing page](https://www.browserstack.com/pricing?product=percy) lists three Percy plans: Free, with 5,000 screenshots a month; Desktop, $199/month billed annually ($249 month to month) for 10,000 screenshots and $0.036 per extra one; and Desktop & Mobile, $599/month billed annually ($729) for 25,000 and $0.048 per extra one. Percy counts each browser and width a snapshot renders in as one screenshot. Argos has a free Hobby plan for individual developers with ${hobby} screenshots a month, and Pro at $${ARGOS_PRO_FLAT_PRICE}/month flat with ${included} screenshots included and $${ARGOS_SCREENSHOT_PRICE} per extra one.`,
+    `As of ${formatCheckedAt(COMPETITORS.percy.checkedAt)}, BrowserStack's [pricing page](https://www.browserstack.com/pricing?product=percy) lists three Percy plans: Free, with 5,000 screenshots a month; Desktop, $199/month billed annually ($249 month to month) for 10,000 screenshots and $0.036 per extra one; and Desktop & Mobile, $599/month billed annually ($729) for 25,000 and $0.048 per extra one. Percy counts each browser and width a snapshot renders in as one screenshot. Argos has a free Hobby plan for individual developers with ${hobby} screenshots a month, and Pro at $${ARGOS_PRO_FLAT_PRICE}/month flat with ${included} screenshots included and $${ARGOS_SCREENSHOT_PRICE} per extra one.`,
   ),
   faq(
     "Do I have to rewrite my tests to migrate from Percy?",

@@ -98,7 +98,7 @@ export const COMPETITORS = {
     // browserstack.com/percy/pricing (a 404): grep the raw HTML, summaries
     // of that page drop the plan cards.
     source: "https://www.browserstack.com/pricing?product=percy",
-    checkedAt: "2026-10-21",
+    checkedAt: "2027-01-02",
     // Percy counts each browser × width a snapshot renders in as one
     // screenshot, Storybook included.
     screenshotPrice: 0.036,
@@ -113,7 +113,7 @@ export const COMPETITORS = {
     name: "Chromatic",
     subtitle: "80% TurboSnap",
     source: "https://www.chromatic.com/pricing",
-    checkedAt: "2026-10-04",
+    checkedAt: "2027-01-02",
     screenshotPrice: 0.008,
     storybookScreenshotPrice: 0.008 * 0.2 + 0.008 * TURBO_SNAP_RATIO * 0.8, // 80% TurboSnap
     steps: [
