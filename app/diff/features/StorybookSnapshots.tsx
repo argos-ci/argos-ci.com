@@ -45,7 +45,7 @@ export function StorybookSnapshots() {
       <Glow position="left" />
       <Glow position="right" />
 
-      <div className="relative grid gap-5 lg:grid-cols-2">
+      <div className="relative grid gap-5 sm:grid-cols-2">
         <Card
           className={clsx(
             "relative overflow-hidden border bg-[linear-gradient(220deg,--alpha(var(--plum-3)/70%),var(--neutral-1))] p-5 shadow-md",
@@ -61,7 +61,7 @@ export function StorybookSnapshots() {
             />
             Stories in Storybook
           </SmallTitle>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
             {STORIES.map((story) => (
               <StoryCard
                 key={story.key}
