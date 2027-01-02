@@ -1,7 +1,18 @@
 import { FAQAccordion, FAQQuestion } from "@/components/FAQAccordion";
-import { LocalString } from "@/components/IntlFormat";
+import {
+  LocalDollar,
+  LocalPercentage,
+  LocalString,
+} from "@/components/IntlFormat";
 import { Link } from "@/components/Link";
-import { ARGOS_HOBBY_SCREENSHOT_COUNT } from "@/lib/constants";
+import {
+  ARGOS_FREE_BALANCED_RUN_COUNT,
+  ARGOS_HOBBY_SCREENSHOT_COUNT,
+  ARGOS_HOBBY_TEST_MINUTE_COUNT,
+  ARGOS_PRO_TEST_MINUTE_COUNT,
+  ARGOS_TEST_MINUTES_MIN_GAIN,
+  ARGOS_THOUSAND_TEST_MINUTES_PRICE,
+} from "@/lib/constants";
 
 export const PRICING_QUESTIONS: FAQQuestion[] = [
   {
@@ -96,11 +107,11 @@ export const PRICING_QUESTIONS: FAQQuestion[] = [
         Usage is the number of screenshots your builds upload. A build counts
         once its upload completes, including when its tests failed or its
         comparison errored. A build that never finishes uploading counts
-        nothing.
+        nothing. Test balancing is counted apart, in test minutes.
       </>
     ),
     textAnswer:
-      "Usage is the number of screenshots your builds upload. A build counts once its upload completes, including when its tests failed or its comparison errored. A build that never finishes uploading counts nothing.",
+      "Usage is the number of screenshots your builds upload. A build counts once its upload completes, including when its tests failed or its comparison errored. A build that never finishes uploading counts nothing. Test balancing is counted apart, in test minutes.",
   },
   {
     name: "What happens if I exceed the plan's screenshot limit?",
@@ -120,6 +131,53 @@ export const PRICING_QUESTIONS: FAQQuestion[] = [
     ),
     textAnswer:
       "Regular plans: you will not be able to upload any additional screenshots until your billing period renews. Owners and billing members get an email at 90% of the limit, and again when uploads are refused. Usage-based plans: you will be charged for every additional screenshot.",
+  },
+  {
+    name: "What is a test minute?",
+    answer: (
+      <>
+        One minute of a test running in CI.{" "}
+        <Link href="/docs/learn/test-balancing">Test balancing</Link> uses them:
+        Argos splits your Playwright and Vitest shards by how long each test
+        takes, so they finish together. Argos adds up the time your tests take,
+        across shards and workers, so test minutes are not the runner minutes
+        your CI provider bills. Retries count, skipped tests don&apos;t.
+      </>
+    ),
+    textAnswer:
+      "One minute of a test running in CI. Test balancing uses them: Argos splits your Playwright and Vitest shards by how long each test takes, so they finish together. Argos adds up the time your tests take, across shards and workers, so test minutes are not the runner minutes your CI provider bills. Retries count, skipped tests don't.",
+  },
+  {
+    name: "When do I pay for test balancing?",
+    answer: (
+      <>
+        Only for balanced runs of suites Argos makes at least{" "}
+        <LocalPercentage value={ARGOS_TEST_MINUTES_MIN_GAIN} /> faster. The
+        first {ARGOS_FREE_BALANCED_RUN_COUNT} balanced runs of a suite are free.
+        Hobby includes <LocalString value={ARGOS_HOBBY_TEST_MINUTE_COUNT} />{" "}
+        test minutes a month: past them, your test runner splits the tests
+        itself, and your CI keeps passing. Pro includes{" "}
+        <LocalString value={ARGOS_PRO_TEST_MINUTE_COUNT} />, then bills{" "}
+        <LocalDollar value={ARGOS_THOUSAND_TEST_MINUTES_PRICE} cents /> per
+        1,000. Test reports, flaky tests and the rankings of your slowest tests
+        are free on every plan.
+      </>
+    ),
+    textAnswer: `Only for balanced runs of suites Argos makes at least ${ARGOS_TEST_MINUTES_MIN_GAIN * 100}% faster. The first ${ARGOS_FREE_BALANCED_RUN_COUNT} balanced runs of a suite are free. Hobby includes ${ARGOS_HOBBY_TEST_MINUTE_COUNT.toLocaleString("en-US")} test minutes a month: past them, your test runner splits the tests itself, and your CI keeps passing. Pro includes ${ARGOS_PRO_TEST_MINUTE_COUNT.toLocaleString("en-US")}, then bills $${ARGOS_THOUSAND_TEST_MINUTES_PRICE.toFixed(2)} per 1,000. Test reports, flaky tests and the rankings of your slowest tests are free on every plan.`,
+  },
+  {
+    name: "Should I balance my tests or add shards?",
+    answer: (
+      <>
+        Balance the shards you have first. Adding a shard also makes CI faster,
+        but it adds a machine to every run: one more that installs your project
+        before its first test. The tests are still split by count, so one slow
+        shard can still hold the others back. Once your shards finish together,
+        add one if the run is still too long.
+      </>
+    ),
+    textAnswer:
+      "Balance the shards you have first. Adding a shard also makes CI faster, but it adds a machine to every run: one more that installs your project before its first test. The tests are still split by count, so one slow shard can still hold the others back. Once your shards finish together, add one if the run is still too long.",
   },
   {
     name: "How can I get support or provide feedback and feature requests?",
