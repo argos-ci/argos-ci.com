@@ -35,7 +35,13 @@ export function AddShards() {
             </SectionDescription>
           </SectionHeaderTexts>
         </SectionHeader>
-        <dl className={clsx(MINUTE, "divide-y border-t bg-subtle")}>
+        {/* On tablets, a shorter minute leaves room for the totals. */}
+        <dl
+          className={clsx(
+            MINUTE,
+            "divide-y border-t bg-subtle md:max-lg:[--minute:3.25rem]",
+          )}
+        >
           {SHARD_OPTIONS.map(({ split, note, isArgos }, index) => (
             <div
               key={index}
@@ -52,7 +58,7 @@ export function AddShards() {
                 </span>
                 <span className="block text-xs text-low">{note}</span>
               </dt>
-              <dd className="pr-4 text-right md:order-3 xl:px-6 xl:text-left">
+              <dd className="pr-4 text-right whitespace-nowrap md:order-3 xl:px-6 xl:text-left">
                 <span
                   className={clsx(
                     "block font-accent text-2xl font-medium tabular-nums",
