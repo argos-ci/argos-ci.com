@@ -47,14 +47,17 @@ import { PinnedFeedback } from "./features/PinnedFeedback";
 import { VersionStack } from "./features/VersionStack";
 import { LIVE_EXAMPLE_PR_URL, LIVE_EXAMPLE_SHARE_URL } from "./live-example";
 
+/** The hero heading, also the headline of the page's social image. */
+const heroTitle = "See what your agents built. Pin what to fix.";
+
 export const metadata: Metadata = getMetadata({
   title: "Media Sharing",
   absoluteTitle: "Media Sharing · See what your agents built",
-  ogTitle: "See what your agents built",
+  ogTitle: heroTitle,
   subtitle:
-    "Screenshots and recordings from the CLI, SDK, API or MCP, posted to the pull request.",
+    "Screenshots and recordings on the pull request, with comments your agents can act on.",
   description:
-    "Upload a screenshot or a screen recording from the CLI, SDK, API, or MCP and get a share link with ready-to-paste Markdown. Stage media on a branch and Argos posts it to the pull request automatically, so you see what your agents built instead of reading about it.",
+    "Upload a screenshot or a screen recording from the CLI, SDK, API, or MCP, and Argos posts it on the pull request. Pin a comment on the exact spot, and your agent reads it, fixes it, and updates the same link.",
   pathname: "/media-sharing",
 });
 
@@ -80,13 +83,11 @@ export default function Page() {
             <div className={clsx("rounded-full border px-3 py-1.5")}>
               <FeatureIndicator color={color}>Media Sharing</FeatureIndicator>
             </div>
-            <HeroHeading>
-              Your agents can&apos;t show you what they built. Now they can.
-            </HeroHeading>
+            <HeroHeading>{heroTitle}</HeroHeading>
             <HeroDescription>
-              GitHub has no API for attaching an image to a pull request. Argos
-              gives your agents one command, and the screenshot or recording is
-              there the moment the PR opens.
+              One command puts a screenshot or a recording on the pull request.
+              Comment on the exact spot, and your agent reads the pin, fixes it
+              and updates the same link.
             </HeroDescription>
             <HeroActions>
               <Button size="large" asChild>
@@ -149,35 +150,6 @@ export default function Page() {
       <section className="px-4">
         <FeatureGrid>
           <FeatureGridFeature
-            title={<>One command, a link and Markdown</>}
-            description={
-              <>
-                The CLI registers, uploads, and finalizes in one go, then prints
-                a stable share URL and the exact Markdown to paste. For a video,
-                that Markdown is a poster frame wrapped in a link, the only form
-                GitHub renders. PNG and JPEG are compressed to WebP before
-                upload, so a 252 KB screenshot travels at a tenth of the size.
-              </>
-            }
-            href="/docs/learn/media/standalone-media-upload"
-            illustration={<MediaUploadTerminal />}
-            example={liveExample}
-          />
-          <FeatureGridFeature
-            title={<>Before and after, one link</>}
-            description={
-              <>
-                Name two files <Code>-before</Code> and <Code>-after</Code> and
-                they share one identity: a single row in the pull request
-                comment, and a share page that compares both sides with synced
-                pan and zoom. The reviewer sees the change, not two tabs.
-              </>
-            }
-            href="/docs/learn/media/standalone-media-upload#before-and-after-pairs"
-            illustration={<BeforeAfterPair />}
-            example={liveExample}
-          />
-          <FeatureGridFeature
             title={<>Feedback pinned to the pixel</>}
             description={
               <>
@@ -203,6 +175,36 @@ export default function Page() {
             }
             href="/docs/learn/media/standalone-media-upload#versions-re-upload-same-link"
             illustration={<VersionStack />}
+            example={liveExample}
+          />
+          <FeatureGridFeature
+            title={<>Before and after, one link</>}
+            description={
+              <>
+                Name two files <Code>-before</Code> and <Code>-after</Code> and
+                they share one identity: a single row in the pull request
+                comment, and a share page that compares both sides with synced
+                pan and zoom. The reviewer sees the change, not two tabs.
+              </>
+            }
+            href="/docs/learn/media/standalone-media-upload#before-and-after-pairs"
+            illustration={<BeforeAfterPair />}
+            example={liveExample}
+          />
+          <FeatureGridFeature
+            title={<>One command, a link and Markdown</>}
+            description={
+              <>
+                The CLI registers, uploads, and finalizes in one go, then prints
+                a stable share URL and the exact Markdown to paste. For a video,
+                that Markdown is a poster frame wrapped in a link, because
+                GitHub only plays the videos it hosts itself. PNG and JPEG are
+                compressed to WebP before upload, so a 252 KB screenshot travels
+                at a tenth of the size.
+              </>
+            }
+            href="/docs/learn/media/standalone-media-upload"
+            illustration={<MediaUploadTerminal />}
             example={liveExample}
           />
         </FeatureGrid>
