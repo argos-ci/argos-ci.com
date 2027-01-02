@@ -23,14 +23,18 @@ function IntlNumberFormat(props: {
   return value;
 }
 
-export function LocalDollar(props: { value: number }) {
+export function LocalDollar(props: {
+  value: number;
+  /** Always two decimals, as in "$1.50". */
+  cents?: boolean;
+}) {
   return (
     <IntlNumberFormat
       value={props.value}
       initialOptions={{
         style: "currency",
         currency: "USD",
-        maximumSignificantDigits: 10,
+        ...(props.cents ? {} : { maximumSignificantDigits: 10 }),
       }}
     />
   );

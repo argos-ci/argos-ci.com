@@ -15,10 +15,12 @@ import {
   LockKeyholeIcon,
   type LucideIcon,
   RocketIcon,
+  ScaleIcon,
   ScanEyeIcon,
   ScrollTextIcon,
   ShieldIcon,
   SlidersHorizontalIcon,
+  TimerIcon,
   UserCheckIcon,
 } from "lucide-react";
 import NextLink from "next/link";
@@ -34,10 +36,14 @@ import {
 } from "@/components/IntlFormat";
 import {
   ARGOS_HOBBY_SCREENSHOT_COUNT,
+  ARGOS_HOBBY_TEST_MINUTE_COUNT,
   ARGOS_PRO_FLAT_PRICE,
   ARGOS_PRO_FLAT_SCREENSHOT_COUNT,
+  ARGOS_PRO_TEST_MINUTE_COUNT,
   ARGOS_SCREENSHOT_PRICE,
   ARGOS_STORYBOOK_SCREENSHOT_PRICE,
+  ARGOS_TEST_MINUTES_MIN_GAIN,
+  ARGOS_THOUSAND_TEST_MINUTES_PRICE,
   GITHUB_SSO_PRICE,
   SAML_SSO_PRICE,
 } from "@/lib/constants";
@@ -145,6 +151,13 @@ export function PricingCards() {
               Up to <LocalString value={ARGOS_HOBBY_SCREENSHOT_COUNT} />{" "}
               screenshots
             </Feature>
+            <Feature icon={ScaleIcon}>
+              <span>
+                Test balancing, up to{" "}
+                <LocalString value={ARGOS_HOBBY_TEST_MINUTE_COUNT} /> test
+                minutes
+              </span>
+            </Feature>
             <Feature icon={ScanEyeIcon}>
               Visual & snapshot testing for any file
             </Feature>
@@ -195,6 +208,20 @@ export function PricingCards() {
               for Storybook{" "}
               <LocalDollar value={ARGOS_STORYBOOK_SCREENSHOT_PRICE} />
             </Feature>
+            <Feature icon={ScaleIcon}>
+              <span>
+                Test balancing, includes{" "}
+                <LocalString value={ARGOS_PRO_TEST_MINUTE_COUNT} /> test minutes
+              </span>
+            </Feature>
+            <Feature icon={TimerIcon}>
+              <span>
+                Extra test minutes{" "}
+                <LocalDollar value={ARGOS_THOUSAND_TEST_MINUTES_PRICE} cents />{" "}
+                per 1,000, only for suites Argos makes at least{" "}
+                <LocalPercentage value={ARGOS_TEST_MINUTES_MIN_GAIN} /> faster
+              </span>
+            </Feature>
             <Feature icon={HeartHandshakeIcon}>
               Team collaboration & reviews
             </Feature>
@@ -238,7 +265,9 @@ export function PricingCards() {
 
           <Features>
             <FeaturesCaption>Everything in Pro, plus:</FeaturesCaption>
-            <Feature icon={ImagesIcon}>Custom screenshot number</Feature>
+            <Feature icon={ImagesIcon}>
+              Custom screenshots & test minutes
+            </Feature>
             <Feature icon={LockKeyholeIcon}>SAML SSO & SCIM included</Feature>
             <Feature icon={SlidersHorizontalIcon}>
               Fine-grained access control
