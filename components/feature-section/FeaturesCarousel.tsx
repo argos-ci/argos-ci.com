@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { MousePointerClickIcon } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Countdown } from "@/components/Countdown";
 import { useInViewport } from "@/components/useInViewport";
@@ -26,13 +26,6 @@ export type Feature = {
 
 const DURATION = 6000;
 
-function getInitialState() {
-  return {
-    index: 0,
-    direction: [1, 1, 1],
-  };
-}
-
 export function FeaturesCarousel(props: {
   features: Feature[];
   color: FeatureColor;
@@ -46,40 +39,17 @@ export function FeaturesCarousel(props: {
   // Reduced motion is the reader taking control before the first advance.
   const isStopped = usePrefersReducedMotion() || isUserStopped;
   const isPlaying = !isStopped && !isHovered && inViewport;
-  const [state, setState] = useState(getInitialState);
-  const move = useCallback((to: number) => {
-    setState((state) => {
-      if (state.index === to) {
-        return state;
-      }
-      const direction = to > state.index ? -1 : 1;
-      return {
-        index: to,
-        direction:
-          to === 0
-            ? [direction, direction, direction]
-            : to === 2
-              ? [direction, direction, direction]
-              : direction === 1
-                ? [-1, 1, 1]
-                : [-1, -1, 1],
-      };
-    });
-  }, []);
+  const [currentIndex, setCurrentIndex] = useState(0);
   useEffect(() => {
     if (!isPlaying) {
       return;
     }
-    const timeout = window.setTimeout(() => {
-      const next = state.index === total - 1 ? 0 : state.index + 1;
-      move(next);
-    }, DURATION);
+    const timeout = window.setTimeout(
+      () => setCurrentIndex((currentIndex + 1) % total),
+      DURATION,
+    );
     return () => window.clearTimeout(timeout);
-  }, [isPlaying, state, total, move]);
-  const current = features[state.index];
-  if (!current) {
-    throw new Error(`Invalid index ${state.index}`);
-  }
+  }, [isPlaying, currentIndex, total]);
   return (
     <div ref={ref} className="border-y bg-subtle">
       {/* Desktop: a fixed-height band, panels absolutely stacked. Mobile: the
@@ -100,8 +70,9 @@ export function FeaturesCarousel(props: {
               return (
                 <FeaturePanel
                   key={feature.key}
-                  direction={state.direction[index]}
-                  isCurrent={index === state.index}
+                  // The panels wait on their own side of the current one.
+                  direction={index < currentIndex ? -1 : 1}
+                  isCurrent={index === currentIndex}
                   hasEntered={hasEntered}
                   hint={feature.hint}
                 >
@@ -112,14 +83,14 @@ export function FeaturesCarousel(props: {
           </div>
         </div>
       </div>
-      <div className="relative -ml-px flex flex-col items-start justify-center gap-10 py-8 pt-4 md:ml-0 md:flex-row md:pt-8">
+      <div className="relative -ml-px flex flex-col items-start justify-center gap-10 py-8 pt-4 md:ml-0 md:flex-row md:pt-8 md:max-lg:gap-5 md:max-lg:pr-6">
         {features.map((feature, index) => {
-          const isCurrent = index === state.index;
+          const isCurrent = index === currentIndex;
           return (
             <div
               key={feature.key}
               data-current={isCurrent}
-              className="relative flex flex-col items-start px-6 text-sm transition-opacity duration-300 data-[current=false]:opacity-65 data-[current=false]:hover:opacity-100 md:max-w-56 md:pr-0"
+              className="relative flex flex-col items-start px-6 text-sm transition-opacity duration-300 data-[current=false]:opacity-65 data-[current=false]:hover:opacity-100 md:max-w-56 md:flex-1 md:pr-0"
             >
               <div
                 className={clsx(
@@ -141,7 +112,7 @@ export function FeaturesCarousel(props: {
                 aria-pressed={isCurrent}
                 onClick={() => {
                   setIsUserStopped(true);
-                  move(index);
+                  setCurrentIndex(index);
                 }}
                 className="flex cursor-pointer flex-col text-left after:absolute after:inset-0"
               >

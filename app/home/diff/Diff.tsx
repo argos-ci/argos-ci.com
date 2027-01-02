@@ -58,7 +58,7 @@ export function Diff() {
         <FeatureCell
           color="blue"
           title="Changed words, highlighted"
-          text="When a text changes, iris picks out the words: red for the ones that are gone, green for the new ones. A new price takes one look, not two."
+          text="When a text changes, iris picks out the words: red for the ones that are gone, green for the new ones. You read a new price without looking for it."
           href={`${DIFF_DOCS}#changed-words`}
         >
           <ChangedWords />

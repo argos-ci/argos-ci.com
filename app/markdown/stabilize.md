@@ -146,7 +146,7 @@ argos test get <testId> --json
 # Its changes, most frequent first, with screenshots
 argos test changes <testId> --json
 
-# Silence what cannot be fixed (personal access token)
+# Silence what cannot be fixed (personal API key)
 argos change ignore <changeId> --project acme/app
 
 # Once the fix merges, hear about it if the test flakes again
@@ -156,11 +156,11 @@ argos test resolve <testId> --commit <sha> --project acme/app
 argos test comment create <testId> --project acme/app --body "Flaky since the carousel landed."
 ```
 
-- **Tokens**: a project token is enough to read a test and its changes.
+- **API keys**: a project API key is enough to read a test and its changes.
   Ignoring a change, resolving a test and posting comments act as a user and
-  need a personal access token with review permission.
+  need a personal API key with review permission.
 - **Skills**: `npx skills add https://argos-ci.com` installs the `argos-cli`
-  skill, which covers the flakiness commands, flags and token rules.
+  skill, which covers the flakiness commands, flags and API key rules.
 - **MCP**: the `getTest` and `listTestChanges` tools of
   https://mcp.argos-ci.com return the same data, `resolveTest` and
   `unresolveTest` mark the fix, and the server's events extension delivers

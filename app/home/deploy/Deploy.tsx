@@ -35,7 +35,7 @@ export function Deploy() {
           key: "protection",
           icon: <LockKeyholeIcon />,
           title: "Private previews, public production",
-          text: "Require an Argos login on preview URLs while production stays open, or lock every deployment behind a login on Team plans.",
+          text: "Require an Argos login on preview URLs while production stays open, or lock every deployment behind a login on Pro.",
           main: <DeployPreview />,
           hint: "Sign in to the preview",
           href: "/deploy",

@@ -517,11 +517,11 @@ export default function Page() {
         cards={[
           {
             icon: TerminalIcon,
-            title: "Read-only with the CI token",
+            title: "Read-only with your CI's API key",
             description: (
               <>
                 <Code>build get</Code> and <Code>build snapshots</Code> work
-                with the project token your CI already has.{" "}
+                with the project API key your CI already has.{" "}
                 <Code>--needs-review --json</Code> returns only the diffs
                 awaiting a decision.
               </>

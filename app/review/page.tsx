@@ -11,12 +11,14 @@ import {
   LinkIcon,
   ListChecksIcon,
   ListIcon,
+  ListTreeIcon,
   LocateFixedIcon,
   MessageSquareTextIcon,
   PanelBottomIcon,
   PlugIcon,
   RadioIcon,
   SlidersHorizontalIcon,
+  ShieldCheckIcon,
   SmartphoneIcon,
   TerminalIcon,
   ThumbsUpIcon,
@@ -30,6 +32,7 @@ import Link from "next/link";
 
 import { leMondeReviewsQuote } from "@/app/assets/customers/library/le-monde";
 import { TrustedBy } from "@/app/common/TrustedBy";
+import { Explanations } from "@/app/home/review/features/Explanations";
 import { MediaFlow } from "@/app/media-sharing/features/MediaFlow";
 import { AgentSection } from "@/components/AgentSection";
 import { Button } from "@/components/Button";
@@ -76,15 +79,17 @@ export const metadata: Metadata = getMetadata({
 
 const color = "pink" as const;
 
+const EXPLANATION_DOCS =
+  "/docs/learn/review-workflow/explain-changes-with-ai-agents";
 const REVIEW_DOCS = "/docs/learn/review-workflow/review-a-build";
 
 const agentCode = `npx skills add https://argos-ci.com
 
-# Read: a project token is enough
+# Read: a project API key is enough
 argos build get <build>
 argos build snapshots <build> --needs-review --json
 
-# Decide: needs a personal access token
+# Decide: needs a personal API key
 argos review create <build> --event approve \\
   --body "Matches the PR intent."
 argos comment list <build> --json`;
@@ -434,6 +439,74 @@ export default function Page() {
         </div>
       </section>
 
+      <section id="explanations" className="scroll-mt-24">
+        <div className="border-b px-4">
+          <Container className="border-x bg-linear-to-b from-transparent to-(--neutral-2) pb-12">
+            <SectionHeader
+              align="center"
+              className="max-w-2xl container-gutter"
+            >
+              <Chip icon={MessageSquareTextIcon}>Explanations</Chip>
+              <SectionHeaderTexts>
+                <SectionTitle>Know why it changed</SectionTitle>
+                <SectionDescription>
+                  A diff shows what changed, not why. The agent that wrote the
+                  code knows: it explains each change next to the diff, so you
+                  check a reason instead of looking for one.
+                </SectionDescription>
+              </SectionHeaderTexts>
+            </SectionHeader>
+            <div className="flex justify-center">
+              <Explanations />
+            </div>
+          </Container>
+        </div>
+        <div className="px-4">
+          <Container
+            noGutter
+            className="relative grid grid-cols-1 border-x border-b max-md:divide-y md:grid-cols-3 md:divide-x"
+          >
+            <FeatureGridFeatureSmall
+              title="One reason per cause"
+              description={
+                <>
+                  A new padding moves thirty snapshots? The agent explains it
+                  once, for all of them, as <strong>Expected</strong>,{" "}
+                  <strong>Unexpected</strong> or <strong>Unsure</strong>.
+                </>
+              }
+              href={`${EXPLANATION_DOCS}#what-an-explanation-says`}
+              icon={ListTreeIcon}
+            />
+            <FeatureGridFeatureSmall
+              title="Approve the expected changes together"
+              description={
+                <>
+                  One click accepts every change of an expected explanation. The
+                  unexpected and unsure ones come first, for you to look at
+                  closely.
+                </>
+              }
+              href={`${EXPLANATION_DOCS}#review-an-explained-build`}
+              icon={ListChecksIcon}
+            />
+            <FeatureGridFeatureSmall
+              title="The decision stays yours"
+              description={
+                <>
+                  An explanation never approves anything, and changes the agent
+                  left out are listed too. Your agent needs one skill,{" "}
+                  <Code>argos-explain-changes</Code>, and your login.
+                </>
+              }
+              href={`${EXPLANATION_DOCS}#ask-your-agent-for-explanations`}
+              icon={ShieldCheckIcon}
+            />
+          </Container>
+          <Container className="h-12 border-x border-b" />
+        </div>
+      </section>
+
       <section id="ship" className="scroll-mt-24 px-4">
         <Container className="border-x bg-linear-to-b from-transparent to-(--neutral-2)">
           <SectionHeader align="center" className="max-w-2xl container-gutter">
@@ -598,7 +671,7 @@ export default function Page() {
             description: (
               <>
                 Submit, list, and dismiss reviews; create comments and replies,
-                react, resolve. Project tokens read, personal tokens decide.
+                react, resolve. Project API keys read, personal API keys decide.
                 Agents use build data as review evidence; they do not replace
                 your team&apos;s ownership of review decisions.
               </>

@@ -59,7 +59,7 @@ them, opening on the before/after compare view.
 
 ```bash
 npm i --save-dev @argos-ci/cli
-ARGOS_TOKEN=<project-token> npx argos media upload after.png --branch my-branch
+ARGOS_TOKEN=<project-api-key> npx argos media upload after.png --branch my-branch
 ```
 
 The command prints the share URL and the exact Markdown to paste. Reading

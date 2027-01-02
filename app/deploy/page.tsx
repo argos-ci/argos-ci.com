@@ -247,8 +247,8 @@ export default function Page() {
               description={
                 <>
                   Public, or Standard: previews require an Argos login while
-                  production stays open, on every plan. Team plans can require a
-                  login for all deployments, production included.
+                  production stays open, on every plan. Pro can require a login
+                  for all deployments, production included.
                 </>
               }
               href="/docs/learn/deployments/access-protection"

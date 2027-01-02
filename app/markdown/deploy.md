@@ -48,7 +48,7 @@ to the pull request. The Hobby plan includes Storybook and static deployments.
   requires a team.
 - **Access protection**, per project: Public; Standard (login required on
   preview URLs, production domain public; all plans); All deployments (login
-  required everywhere; Team plans). Viewers must have access to the project.
+  required everywhere; on Pro). Viewers must have access to the project.
 - The Deployments tab lists every build across branches and commits with all
   of its URLs, and marks the deployment currently serving production.
 
@@ -121,7 +121,7 @@ claude mcp add --transport http storybook https://design-system-acme.argos-ci.li
 - Access follows the deployment's access protection. A private Storybook asks
   the agent to sign in with Argos the first time; the authorization reads
   every Storybook the user can view under `argos-ci.live`, and nothing else in
-  Argos. A personal access token works for headless agents.
+  Argos. A personal API key works for headless agents.
 - Connect the production domain or a branch URL to keep the agent on your
   latest components. The Deployments tab shows the MCP URL of each deployment.
 - Guide: https://argos-ci.com/docs/agents/storybook-mcp
@@ -137,7 +137,7 @@ argos project domain get --project acme/storybook
 ```
 
 - The CLI: `argos deploy` uses the same authentication as `argos upload` (a
-  project token, or OIDC and tokenless on GitHub Actions). `argos project
+  project API key, or OIDC and tokenless on GitHub Actions). `argos project
   deployments --json` lists a project's deployments, most recent first.
 - The MCP server at https://mcp.argos-ci.com exposes every REST API operation
   as a tool, including reading and updating a project's deployments and

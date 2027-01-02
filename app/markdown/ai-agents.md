@@ -47,8 +47,8 @@ The first command an agent reaches for on each:
   Guide: https://argos-ci.com/docs/agents/mcp-server#setup
 - Authentication: OAuth (the client opens a browser; you choose the
   organizations to share and the scopes to grant; revoke any time under
-  Authorized applications) or a personal access token sent as
-  `Authorization: Bearer <personal-access-token>`. Project tokens are not
+  Authorized applications) or a personal API key sent as
+  `Authorization: Bearer <personal-api-key>`. Project API keys are not
   accepted by the MCP server.
 - Scopes: `projects:read` (projects, builds, tests), `reviews:write` (reviews,
   review requests, ignoring changes), `comments:write` (comments, notification
@@ -105,13 +105,13 @@ The first command an agent reaches for on each:
   for review, Schedule), the channels and people it can reach, and a test
   before saving. It drives the MCP tools or the `argos automation` commands.
   https://argos-ci.com/docs/learn/automations/build-automations-with-ai-agents
-- Tokens: uploads, deployments and read-only commands (`build get`,
+- API keys: uploads, deployments and read-only commands (`build get`,
   `build snapshots`, `test list`, `test get`, `test changes`, `change list`,
   `project get`, `project deployments`, `media list`) work with a project
-  token. Anything attributed to a user (submitting or dismissing a review,
+  API key. Anything attributed to a user (submitting or dismissing a review,
   requesting reviewers, posting comments, ignoring a change, configuring a
-  project, administering a team) needs a personal access token; `argos login`
-  stores one locally.
+  project, administering a team) needs a personal API key, or `argos login` on
+  your machine.
 - Guides: https://argos-ci.com/docs/agents/agent-skills ·
   https://argos-ci.com/docs/learn/review-workflow/review-builds-with-ai-agents ·
   https://argos-ci.com/docs/learn/reliability-and-flakiness/fix-flaky-tests-with-ai-agents ·
@@ -120,7 +120,7 @@ The first command an agent reaches for on each:
 ## REST API and discovery
 
 - REST API base URL: https://api.argos-ci.com/v2, bearer token in the
-  `Authorization` header; a project token reads, a personal access token acts
+  `Authorization` header; a project API key reads, a personal API key acts
   as a user. Reference: https://argos-ci.com/docs/api-reference
 - OpenAPI 3.1 description: https://api.argos-ci.com/v2/openapi.yaml
 - API catalog (RFC 9727): https://argos-ci.com/.well-known/api-catalog · MCP
@@ -157,7 +157,7 @@ codex mcp add argos --url https://mcp.argos-ci.com
 # One command per pillar (each pillar page has the full set)
 argos deploy ./storybook-static
 argos build snapshots <build> --json
-argos review create <build> --event approve   # personal access token
+argos review create <build> --event approve   # personal API key
 argos test changes <testId> --json
 
 # REST API and machine-readable site

@@ -99,6 +99,29 @@ given from a computer.
   Reviewer or Project Administrator role (Enterprise). Dismissing another
   person's review requires an administrator-level role.
 
+## Know why it changed
+
+A diff shows what changed, not why. The coding agent that wrote the code can
+attach an **explanation** to the snapshots, one for each cause, and reviewers
+read it next to the diff.
+
+- Each explanation covers every change with the same cause and has a verdict
+  (**Expected**, **Unexpected** or **Unsure**), a reason in plain text, and its
+  author: the user whose API key or session wrote it, with the agent that did
+  it for them.
+- On the build's overview, the **Explanations** card lists the unexpected and
+  unsure ones first. **Approve** accepts every change of an expected
+  explanation at once; the others only offer a closer look.
+- An explanation approves nothing and doesn't change the build's status. The
+  changes the agent left out are counted and listed under **No explanation**.
+- An explanation follows its changes to the next builds of the branch, while
+  they stay identical.
+- Ask for them with the skill: `Use $argos-explain-changes to explain the
+  snapshot changes of this branch.` Without skills, agents use
+  `argos explanation create` or the MCP server. A personal API key or
+  `argos login` is required, since an explanation is attributed to a user.
+- Guide: https://argos-ci.com/docs/learn/review-workflow/explain-changes-with-ai-agents
+
 ## The verdict lands on your pull request
 
 - GitHub commit statuses, posted on the pull request's head commit: `argos`
@@ -152,8 +175,8 @@ https://argos-ci.com/media-sharing
 
 ## For AI agents
 
-An agent reads a build with a project token and decides with a personal access
-token; the review is attributed to that user and checked against their project
+An agent reads a build with a project API key and decides with a personal API
+key; the review is attributed to that user and checked against their project
 permissions. Argos still performs the deterministic comparison: agents use
 build data as review evidence and do not replace your team's ownership of
 review decisions.
@@ -161,11 +184,11 @@ review decisions.
 ```bash
 npx skills add https://argos-ci.com
 
-# Read: a project token is enough
+# Read: a project API key is enough
 argos build get <build>
 argos build snapshots <build> --needs-review --json
 
-# Decide: needs a personal access token
+# Decide: needs a personal API key
 argos review create <build> --event approve \
   --body "Matches the PR intent."
 argos comment list <build> --json
@@ -181,12 +204,12 @@ argos comment list <build> --json
   [--body]`, `argos review list`, `argos review dismiss`, `argos review reviewer
   list|add|remove`, `argos comment list|create|resolve|react …`. Read-only
   commands (`build get`, `build snapshots --needs-review`) accept a project
-  token; everything attributed to a user needs a personal access token or
+  API key; everything attributed to a user needs a personal API key or
   `argos login`. https://argos-ci.com/docs/reference/argos-command-line-interface-cli#reviewing-and-commenting
 - **MCP**: https://mcp.argos-ci.com exposes every review and comment operation
   as a tool. Scopes: `projects:read` to inspect builds, `reviews:write` for
-  reviews and review requests, `comments:write` for comments. Project tokens
-  are not accepted; authenticate with OAuth or a personal access token.
+  reviews and review requests, `comments:write` for comments. Project API keys
+  are not accepted; authenticate with OAuth or a personal API key.
   https://argos-ci.com/docs/agents/mcp-server
 - **REST API**: submit, list, and dismiss reviews; create, read, update, and
   delete comments and replies; add and remove reactions; resolve or reopen

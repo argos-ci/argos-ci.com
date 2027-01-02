@@ -1,11 +1,17 @@
 "use client";
 
 import clsx from "clsx";
-import { ImageUpIcon, InboxIcon, PlayIcon, RefreshCwIcon } from "lucide-react";
+import {
+  ImageUpIcon,
+  MessageSquareTextIcon,
+  PlayIcon,
+  RefreshCwIcon,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { storybook } from "@/app/assets/brands/library";
 import { AgentCard } from "@/components/AgentCard";
+import { Chip } from "@/components/Chip";
 import { Countdown } from "@/components/Countdown";
 import type { FeatureColor } from "@/components/feature-section/colors";
 import { FeatureIndicator } from "@/components/feature-section/FeatureSection";
@@ -48,8 +54,8 @@ const MEDIA_TAG: Tag = { color: "plum", label: "Media sharing" };
  *
  * The reader asks for a larger picture and never mentions Argos, a build, or a
  * review. Everything the agent does with Argos after that (catching its own
- * regression, putting a demo in front of the reviewer, deciding the PR is
- * ready) is its own initiative, which is the section title argued by the
+ * regression, putting a demo in front of the reviewer, saying why the rest
+ * changed) is its own initiative, which is the section title argued by the
  * content rather than asserted. It is why the prompt is the same in all three
  * steps.
  *
@@ -122,24 +128,30 @@ const STEPS: Step[] = [
       "The preview and a recording of the new page are on the pull request.",
   },
   {
-    key: "queue",
-    icon: InboxIcon,
-    title: "You only review what’s left",
-    text: "The regressions an agent catches never reach you. What lands in your queue is the change that needs a human, with the proof beside it.",
+    key: "explain",
+    icon: MessageSquareTextIcon,
+    title: "Agents explain what’s left",
+    text: "What the agent broke is already fixed. For the change that stays, it says why, next to the diff. You check the reason and approve.",
     tags: [pillarTag("review")],
     window: (
       <ScreenshotCard title="Build 12, 1 change" variant="success">
         <ProductShot state="fixed" />
+        <div className="flex flex-col items-start gap-1.5 border-t-[0.5px] bg-subtle px-3 py-2.5">
+          <Chip className="text-xxxs">Expected</Chip>
+          <p className="text-xxs text-pretty">
+            The product picture is larger, as asked.
+          </p>
+        </div>
       </ScreenshotCard>
     ),
-    commands: ["argos build get 12"],
+    commands: ["argos explanation create 12 --verdict expected …"],
     // Naming what is left is the whole step: "ready for review" alone would
     // only say that the branch is done.
     answer: (
       <>
         The price is back.{" "}
-        <strong>The larger picture is the only change</strong> left, and it’s
-        waiting for your approval.
+        <strong>The larger picture is the only change</strong> left. I said why
+        on the build, and it’s waiting for your approval.
       </>
     ),
   },
