@@ -61,7 +61,7 @@ export const AUDIT_LOG_HIGHLIGHTS: SecurityHighlight[] = [
     icon: ListChecksIcon,
     title: "Every sensitive change",
     description:
-      "Members, invites and roles, SSO, SCIM and sign-in rules, tokens, billing, webhooks and project settings, with the values before and after.",
+      "Members, invites and roles, SSO, SCIM and sign-in rules, API keys, billing, webhooks and project settings, with the values before and after.",
   },
   {
     icon: BotIcon,

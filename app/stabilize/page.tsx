@@ -82,7 +82,7 @@ argos test get <testId> --json
 # Its changes, most frequent first, with screenshots
 argos test changes <testId> --json
 
-# Silence what cannot be fixed (personal access token)
+# Silence what cannot be fixed (personal API key)
 argos change ignore <changeId> --project acme/app
 
 # Once the fix merges, hear about it if the test flakes again
@@ -615,11 +615,11 @@ export default function Page() {
             title: "CLI",
             description: (
               <>
-                A project token reads tests and changes; ignoring a change or
-                resolving a test needs a personal access token.{" "}
+                A project API key reads tests and changes; ignoring a change or
+                resolving a test needs a personal API key.{" "}
                 <Code>npx skills add https://argos-ci.com</Code> installs the{" "}
                 <Code>argos-cli</Code> skill, which covers the flakiness
-                commands and the token rules.
+                commands and the API key rules.
               </>
             ),
             href: "/docs/agents/agent-skills",

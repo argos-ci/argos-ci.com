@@ -32,9 +32,9 @@ export const REVIEW_QUESTIONS: FAQQuestion[] = [
         <p>
           Yes. A review is attributed to an Argos user and checked against that
           user&apos;s project permissions, so the agent needs a{" "}
-          <strong>personal access token</strong>, or a local CLI session opened
-          with <Code>argos login</Code>. A project token is enough to read a
-          build with <Code>argos build get</Code> and{" "}
+          <strong>personal API key</strong>, or a local CLI session opened with{" "}
+          <Code>argos login</Code>. A project API key is enough to read a build
+          with <Code>argos build get</Code> and{" "}
           <Code>argos build snapshots</Code>, but it cannot decide anything. The
           verdict then appears under that user, beside the rest of the team.
         </p>
@@ -53,7 +53,7 @@ export const REVIEW_QUESTIONS: FAQQuestion[] = [
       </>
     ),
     textAnswer:
-      "Yes. A review is attributed to an Argos user and checked against that user's project permissions, so the agent needs a personal access token, or a local CLI session opened with `argos login`. A project token is enough to read a build with `argos build get` and `argos build snapshots`, but it cannot decide anything. The verdict then appears under that user, beside the rest of the team. Install the skills with `npx skills add https://argos-ci.com` and ask your agent to use $argos-pr-review; over MCP, grant the reviews:write scope. Argos still performs the deterministic comparison: agents use build data as review evidence and do not replace your team's ownership of review decisions. See <a href=\"/docs/learn/review-workflow/review-builds-with-ai-agents\">Review builds with AI agents</a>.",
+      "Yes. A review is attributed to an Argos user and checked against that user's project permissions, so the agent needs a personal API key, or a local CLI session opened with `argos login`. A project API key is enough to read a build with `argos build get` and `argos build snapshots`, but it cannot decide anything. The verdict then appears under that user, beside the rest of the team. Install the skills with `npx skills add https://argos-ci.com` and ask your agent to use $argos-pr-review; over MCP, grant the reviews:write scope. Argos still performs the deterministic comparison: agents use build data as review evidence and do not replace your team's ownership of review decisions. See <a href=\"/docs/learn/review-workflow/review-builds-with-ai-agents\">Review builds with AI agents</a>.",
   },
   {
     name: "Can I review a build on my phone?",

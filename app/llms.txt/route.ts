@@ -93,7 +93,7 @@ ${pillarBullets}
 ## Agent surfaces
 
 - [Argos for AI agents](https://argos-ci.com/ai-agents): the entry point for agents, with the commands for each pillar
-- [MCP server](https://argos-ci.com/docs/agents/mcp-server): official remote MCP server at https://mcp.argos-ci.com (Streamable HTTP, OAuth or personal access token)
+- [MCP server](https://argos-ci.com/docs/agents/mcp-server): official remote MCP server at https://mcp.argos-ci.com (Streamable HTTP, OAuth or personal API key)
 - [Storybook MCP](https://argos-ci.com/docs/agents/storybook-mcp): a Storybook deployed on Argos serves its components, props and stories to coding agents at its URL plus \`/mcp\`
 - [Agent skills](https://argos-ci.com/docs/agents/agent-skills): \`npx skills add https://argos-ci.com\` installs the argos-cli, argos-pr-review, argos-explain-changes, argos-upload and argos-automation skills
 - [Media sharing](https://argos-ci.com/media-sharing): upload screenshots and recordings from the CLI/SDK/API/MCP, get a share link + Markdown, and let Argos post them on the pull request
