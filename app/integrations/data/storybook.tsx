@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 
 import { storybook } from "@/app/assets/brands/library";
-import { StorybookSnapshots } from "@/app/diff/features/StorybookSnapshots";
+import { StorySnapshotList } from "@/app/diff/features/StorybookSnapshots";
 import { StoryModes } from "@/app/diff/features/StoryModes";
 import { faq } from "@/components/InlineMarkdown";
 import {
@@ -174,7 +174,7 @@ export const Opened: Story = {
       description:
         "With the Vitest addon, each story is a test and Argos screenshots it. A new story is covered the moment it exists, and its baseline comes from your Git history.",
       href: "/docs/reference/storybook",
-      illustration: <StorybookSnapshots />,
+      illustration: <StorySnapshotList />,
     },
     {
       title: "Themes and viewports with story modes",
