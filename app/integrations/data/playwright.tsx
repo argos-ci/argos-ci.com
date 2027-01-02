@@ -45,7 +45,7 @@ export const playwrightIntegration: Integration = {
     {
       title: "Add the Argos reporter",
       description:
-        "The reporter uploads the screenshots when the tests run in CI, along with the traces and failure screenshots Playwright records. The launch options make text render the same on macOS and on Linux CI.",
+        "The reporter uploads the screenshots when the tests run in CI, along with the traces and failure screenshots Playwright records. The launch options reduce text rendering differences between macOS and Linux CI on pages that use web fonts.",
       filename: "playwright.config.ts",
       lang: "ts",
       code: `import { defineConfig } from "@playwright/test";
@@ -88,7 +88,7 @@ test("homepage", async ({ page }) => {
     {
       title: "Run it in CI",
       description:
-        "Set `ARGOS_TOKEN` to your project token, or use GitHub Actions OIDC and skip the secret. Argos posts a check on the pull request that links to the diffs to review.",
+        "Set `ARGOS_TOKEN` to your project API key, or use GitHub Actions OIDC and skip the secret. Argos posts a check on the pull request that links to the diffs to review.",
       filename: ".github/workflows/argos.yml",
       lang: "yaml",
       code: `name: Argos
@@ -100,8 +100,8 @@ jobs:
   argos:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test

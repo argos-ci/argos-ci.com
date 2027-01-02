@@ -29,7 +29,7 @@ export const cypressIntegration: Integration = {
   title: "Visual testing for Cypress",
   metaTitle: "Cypress Visual Regression Testing · Argos",
   metaDescription:
-    "Visual regression testing for Cypress: add cy.argosScreenshot() to your tests and review every visual change on the pull request, with stable captures and baselines from Git. Cypress 12 to 15.",
+    "Visual regression testing for Cypress: add cy.argosScreenshot() to your tests and review every visual change on the pull request, with stable captures and baselines from Git. Cypress 12 to 16.",
   summary:
     "Argos adds visual regression testing to Cypress. Register the Argos task, call `cy.argosScreenshot()` in your tests, and every pull request gets its visual changes diffed against the baseline from your Git history and reviewed on GitHub. Open source, and free for individual developers.",
   short: "cy.argosScreenshot() in your Cypress tests",
@@ -84,10 +84,10 @@ module.exports = defineConfig({
     {
       title: "Run it in CI",
       description:
-        "Set `ARGOS_TOKEN` to your project token, or use GitHub Actions OIDC and skip the secret.",
+        "Set `ARGOS_TOKEN` to your project API key, or use GitHub Actions OIDC and skip the secret.",
       filename: ".github/workflows/argos.yml",
       lang: "yaml",
-      code: `- uses: cypress-io/github-action@v6
+      code: `- uses: cypress-io/github-action@v7
   with:
     start: npm start # serves your app
   env:
@@ -207,7 +207,7 @@ module.exports = defineConfig({
       "How do I add visual testing to Cypress?",
       "Install `@argos-ci/cypress`, import `@argos-ci/cypress/support` in your support file, register the Argos task in `cypress.config.js`, and call `cy.argosScreenshot(name)` in your tests. Run Cypress in CI with `ARGOS_TOKEN` set and Argos posts the visual changes on the pull request. See the [Cypress quickstart](/docs/quickstart/cypress-quickstart).",
     ),
-    faq("Which Cypress versions are supported?", "Cypress 12 to 15."),
+    faq("Which Cypress versions are supported?", "Cypress 12 to 16."),
     faq(
       "Does it work with component testing?",
       "Yes. Register the Argos task in the `component` section of `cypress.config.js` as well, and call `cy.argosScreenshot()` in your component tests.",

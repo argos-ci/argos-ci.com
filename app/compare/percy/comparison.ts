@@ -2,6 +2,7 @@ import {
   ARGOS_PRO_FLAT_PRICE,
   ARGOS_PRO_FLAT_SCREENSHOT_COUNT,
 } from "@/lib/constants";
+import { COMPETITORS, formatCheckedAt } from "@/lib/pricing";
 
 import type { Comparison } from "../features";
 
@@ -13,8 +14,7 @@ export const comparison: Comparison = {
   description:
     "Choose Argos if you want the diff to show what your test rendered, a lower flat price and open-source code. Choose Percy if you already pay for BrowserStack and want each snapshot re-rendered across browsers and widths in its cloud.",
   migrationHref: "/docs/learn/how-to-guides/migrate-to-argos/from-percy",
-  pricingNote:
-    "Percy prices from browserstack.com/pricing?product=percy (checked October 2026). The estimate uses Percy's Desktop plan billed annually: $199/month for 10,000 screenshots or $449 for 25,000 ($249 and $549 month to month), then $0.036 per extra screenshot. Percy counts each browser and width a snapshot renders in as one screenshot.",
+  pricingNote: `Percy prices from browserstack.com/pricing?product=percy (checked ${formatCheckedAt(COMPETITORS.percy.checkedAt)}). The estimate uses Percy's Desktop plan billed annually: $199/month for 10,000 screenshots or $449 for 25,000 ($249 and $549 month to month), then $0.036 per extra screenshot. Percy counts each browser and width a snapshot renders in as one screenshot.`,
   features: {
     pricing: {
       argos: `$${ARGOS_PRO_FLAT_PRICE}/mo`,
@@ -22,7 +22,7 @@ export const comparison: Comparison = {
     },
     snapshotTesting: { argos: "✔️", competitor: "❌" },
     deployments: { argos: "✔️", competitor: "❌" },
-    collaborativeReviews: { argos: "✔️", competitor: "❌" },
+    collaborativeReviews: { argos: "✔️", competitor: "✔️" },
     agentReady: { argos: "✔️", competitor: "Via BrowserStack MCP" },
     playwrightDebugging: { argos: "✔️", competitor: "❌" },
     playwrightTestRetries: { argos: "✔️", competitor: "❌" },
@@ -31,8 +31,8 @@ export const comparison: Comparison = {
     githubActionsPartialReRuns: { argos: "✔️", competitor: "❌" },
     githubLight: { argos: "✔️", competitor: "❌" },
     monitoringMode: { argos: "✔️", competitor: "✔️" },
-    diffSensitivityPerScreenshot: { argos: "✔️", competitor: "❌" },
-    spendManagement: { argos: "✔️", competitor: "❌" },
+    diffSensitivityPerScreenshot: { argos: "✔️", competitor: "✔️" },
+    spendManagement: { argos: "✔️", competitor: "Alerts only" },
   },
   chooseArgos: [
     "You want the diff to show exactly what your test rendered, captured in your own CI browser.",
@@ -60,9 +60,17 @@ export const comparison: Comparison = {
       href: "https://www.browserstack.com/docs/percy/integrate/percy-sdk-workflow",
     },
     {
+      label: "Percy build results",
+      href: "https://www.browserstack.com/docs/percy/visual-testing-workflows/view-percy-build-results/overview",
+    },
+    {
+      label: "Percy snapshot rules",
+      href: "https://www.browserstack.com/docs/percy/visual-testing-workflows/view-percy-build-results/snapshot-rules",
+    },
+    {
       label: "Percy tools in the BrowserStack MCP server",
       href: "https://www.browserstack.com/docs/browserstack-mcp-server/tools/percy",
     },
   ],
-  checkedAt: "2026-10-21",
+  checkedAt: "2027-01-02",
 };
