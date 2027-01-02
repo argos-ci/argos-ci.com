@@ -1,9 +1,10 @@
 ---
 title: "How to accept one changed Playwright screenshot"
-description: "Playwright has no Accept button: re-run just the changed test with --update-snapshots=changed, use --last-failed, or copy the -actual file over the baseline."
+description: "Playwright has no Accept button: re-run only the changed test with --update-snapshots, use --last-failed, or copy the -actual file over the baseline."
 category: guides
 author: jeremy
 date: 2026-11-05
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a row of screenshot tiles where a single tile is lifted out and stamped with a check mark"
 related:
@@ -12,7 +13,7 @@ related:
   - playwright-screenshots-differ-macos-linux
 ---
 
-To accept one changed Playwright screenshot, re-run only the test that owns it with the update flag: `npx playwright test tests/ui.spec.ts:21 --update-snapshots=changed`, plus `--project=desktop` to limit it to one browser project. Playwright has no Accept button for visual regression tests (the request, [#24310](https://github.com/microsoft/playwright/issues/24310), was closed as not planned in May 2026), so accepting a screenshot means rewriting its baseline file and committing it. We ran every update mode in Playwright 1.63.0 against passing and failing screenshots. Below is what each one rewrote, how to accept the failures of the last run or of a CI run, and a script that accepts them without running the tests again.
+To accept one changed Playwright screenshot, re-run only the test that owns it with the update flag: `npx playwright test tests/ui.spec.ts:21 --update-snapshots=changed`, plus `--project=desktop` to limit it to one browser project. Playwright has no Accept button for visual regression tests (the request, [#24310](https://github.com/microsoft/playwright/issues/24310), was closed as not planned in May 2026), so accepting a screenshot means rewriting its baseline file and committing it. We ran every update mode against passing and failing screenshots, on Playwright 1.63.0 and again on 1.66.1 in January 2027. Below is what each one rewrote, how to accept the failures of the last run or of a CI run, and a script that accepts them without running the tests again.
 
 <MainImage />
 
@@ -69,21 +70,30 @@ After we changed the button color in `ui.css`, both button screenshots failed (3
 
 ## What do --update-snapshots all, changed, missing and none do?
 
-Playwright's [configuration reference](https://playwright.dev/docs/api/class-testconfig#test-config-update-snapshots) defines four modes. `missing` is the default without the flag and only creates baselines that do not exist yet; `none` writes nothing; `changed` rewrites snapshots that did not match; `all` updates every snapshot of the tests that run. The `changed` mode arrived in Playwright 1.50, when `all` stopped meaning "only the failed ones" ([release notes](https://playwright.dev/docs/release-notes#version-150)).
+Playwright's [configuration reference](https://playwright.dev/docs/api/class-testconfig#test-config-update-snapshots) defines five modes. `default`, used without the flag, and `missing` only create baselines that do not exist yet; `none` writes nothing; `changed` rewrites snapshots that did not match; `all` updates every snapshot of the tests that run. The `changed` mode arrived in Playwright 1.50, when `all` stopped meaning "only the failed ones" ([release notes](https://playwright.dev/docs/release-notes#version-150)).
 
 To see the difference, we made a second change, too small to fail: the card border went from `#dddddd` to `#dcdcdc`, under the default `threshold` of 0.2, so the card test kept passing. Then we ran the whole suite in each mode:
 
 | Mode                | Result             | Baselines rewritten                     |
 | ------------------- | ------------------ | --------------------------------------- |
-| No flag (`missing`) | 2 failed, 4 passed | None                                    |
+| No flag (`default`) | 2 failed, 4 passed | None                                    |
 | `none`              | 2 failed, 4 passed | None                                    |
 | `missing`           | 2 failed, 4 passed | None                                    |
 | `changed` (or `-u`) | 6 passed           | Both `button` baselines                 |
 | `all`               | 6 passed           | Both `button` and both `card` baselines |
 
-`all` rewrote the card baselines although their screenshots had passed. In 1.63, that mode skips the comparison and rewrites any baseline whose bytes differ from the new capture, so it accepts every change under your `threshold` and `maxDiffPixels` too. The header baselines, byte-identical, were left alone. Use `changed` unless you want to reset everything. For how the tolerance options decide what passes, see [maxDiffPixels vs maxDiffPixelRatio vs threshold](/blog/playwright-screenshot-threshold).
+`all` rewrote the card baselines although their screenshots had passed. That mode skips the comparison and rewrites any baseline whose bytes differ from the new capture, so it accepts every change under your `threshold` and `maxDiffPixels` too. The header baselines, byte-identical, were left alone. Use `changed` unless you want to reset everything. For how the tolerance options decide what passes, see [maxDiffPixels vs maxDiffPixelRatio vs threshold](/blog/playwright-screenshot-threshold).
 
-A missing baseline behaves differently per mode: `none` fails without writing it, `missing` writes the file and fails the test with "A snapshot doesn't exist at ..., writing actual.", and `changed` and `all` write it and pass.
+A screenshot without a baseline behaves differently per mode:
+
+| Mode                | Writes the baseline | Test result |
+| ------------------- | ------------------- | ----------- |
+| No flag (`default`) | Yes                 | Fails       |
+| `none`              | No                  | Fails       |
+| `missing`           | Yes                 | Passes      |
+| `changed`, `all`    | Yes                 | Passes      |
+
+The `missing` row changed in [Playwright 1.64](https://playwright.dev/docs/release-notes#version-164) (October 2026). Before, `missing` was the name of the no-flag behavior, and the test failed. So `missing` is now the mode for adding new screenshots: it creates the new baselines and still fails if an existing one changed.
 
 ## How do I accept only the screenshots that failed in the last run?
 
@@ -110,11 +120,11 @@ It also works for a CI failure. Upload `test-results/` as an artifact, with `inc
     include-hidden-files: true # keeps test-results/.last-run.json
 ```
 
-Then download it into your checkout with `gh run download <run-id> -n playwright-results` and run `npx playwright test --last-failed --update-snapshots` in the CI image (next sections). We tested this with a `test-results/` folder produced in another checkout directory: the test IDs matched and the same two tests ran. Playwright 1.63 also accepts `--last-failed-file <file>` when the JSON lives elsewhere.
+Then download it into your checkout with `gh run download <run-id> -n playwright-results` and run `npx playwright test --last-failed --update-snapshots` in the CI image (next sections). We tested this with a `test-results/` folder produced in another checkout directory: the test IDs matched and the same two tests ran. Use `--last-failed-file <file>` when the JSON lives elsewhere.
 
 ## Can I accept a screenshot without re-running the test?
 
-No flag does it: [#34376](https://github.com/microsoft/playwright/issues/34376), open since January 2025, asks for exactly that. The failed run already has what you need, though. For each failed `toHaveScreenshot()`, the [JSON reporter](https://playwright.dev/docs/test-reporters) lists an `-expected` attachment whose path is the baseline and an `-actual` attachment with the new capture. This script copies one over the other:
+No flag does it, and none is planned: [#34376](https://github.com/microsoft/playwright/issues/34376) asked for exactly that in January 2025 and was closed as not planned on October 31, 2026. The failed run already has what you need, though. For each failed `toHaveScreenshot()`, the [JSON reporter](https://playwright.dev/docs/test-reporters) lists an `-expected` attachment whose path is the baseline and an `-actual` attachment with the new capture. This script copies one over the other:
 
 ```js
 // scripts/accept-actual.mjs
@@ -164,7 +174,7 @@ Because the baseline you wrote belongs to your machine. On macOS, Playwright wri
 
 ```bash
 docker run --rm --init --ipc=host -v "$PWD":/work -v /work/node_modules -w /work \
-  mcr.microsoft.com/playwright:v1.63.0-noble \
+  mcr.microsoft.com/playwright:v1.66.1-noble \
   /bin/bash -c "npm ci && npx playwright test tests/ui.spec.ts:21 --update-snapshots"
 ```
 
@@ -188,7 +198,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     permissions:
       contents: write
     env:
@@ -213,7 +223,7 @@ Run it on your branch with `gh workflow run update-screenshots.yml --ref my-bran
 
 ## What can go wrong when you accept screenshots?
 
-A broad update accepts regressions along with the intended change, and `all` goes further by rewriting screenshots that passed. Review the new images before merging: GitHub compares PNGs in 2-up, swipe and onion skin views ([GitHub docs](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files#viewing-differences)). Playwright's HTML report shows the diff, actual and expected images, side by side or with a slider, but has no button to accept them. The closest thing is UI Mode (`npx playwright test --ui`), which since 1.56 has an "Update snapshots" setting (All, Changed, Missing, None) applied when you run a test from the sidebar ([release notes](https://playwright.dev/docs/release-notes#version-156)).
+A broad update accepts regressions along with the intended change, and `all` goes further by rewriting screenshots that passed. Review the new images before merging: GitHub compares PNGs in 2-up, swipe and onion skin views ([GitHub docs](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files#viewing-differences)). Playwright's HTML report shows the diff, actual and expected images, side by side, with a slider or, since 1.66, blinking from one to the other, but has no button to accept them. The closest thing is UI Mode (`npx playwright test --ui`), which since 1.56 has an "Update snapshots" setting (Default, All, Changed, Missing, None) applied when you run a test from the sidebar ([release notes](https://playwright.dev/docs/release-notes#version-156)).
 
 An AI coding agent that wants a green run is also one `-u` away from accepting its own change; [stop your AI agent from rewriting screenshot baselines](/blog/stop-ai-agents-updating-baselines) covers guardrails. Where the baselines live, and what each update costs in Git, is covered in [should you commit screenshot baselines to Git?](/blog/commit-screenshot-baselines-git).
 
@@ -227,7 +237,7 @@ Approval is per build. If one change in five is a regression, you reject the bui
 
 ### What does --update-snapshots=changed do?
 
-It rewrites the baselines of screenshots that fail their comparison and creates missing ones; screenshots that pass are left alone. It is the default when you pass `--update-snapshots` or `-u` without a value. In our Playwright 1.63.0 test, it rewrote only the two failing baselines, while `all` also rewrote two that had passed.
+It rewrites the baselines of screenshots that fail their comparison and creates missing ones; screenshots that pass are left alone. It is the default when you pass `--update-snapshots` or `-u` without a value. In our test, it rewrote only the two failing baselines, while `all` also rewrote two that had passed.
 
 ### How do I update snapshots for one browser project only?
 
@@ -239,7 +249,7 @@ No. The HTML report shows the diff, actual and expected images, but the request 
 
 ### How do I update snapshots in CI?
 
-Run the update in a manually triggered workflow that uses the same Docker image as your tests, then commit the changed `*-snapshots` files back to the branch. Pass a `file:line` or `--project` filter so the job only accepts the screenshots you reviewed. Pushes made with `GITHUB_TOKEN` do not trigger new workflow runs by themselves.
+Run the update in a manually triggered workflow that uses the same Docker image as your tests, then commit the changed `*-snapshots` files back to the branch. Pass a `file:line` or `--project` filter so the job only accepts the screenshots you reviewed, or `--update-snapshots=missing` to add new baselines only. Pushes made with `GITHUB_TOKEN` do not trigger new workflow runs by themselves.
 
 ### Why did updating snapshots locally break CI?
 

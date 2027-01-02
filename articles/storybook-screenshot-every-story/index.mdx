@@ -4,6 +4,7 @@ description: "Screenshot every Storybook story on each pull request with the Vit
 category: guides
 author: jeremy
 date: 2026-10-13
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a grid of component cards each passing through a camera frame into a stacked review panel"
 related:
@@ -12,7 +13,7 @@ related:
   - dark-mode-visual-testing
 ---
 
-To screenshot every Storybook story on every pull request, run your stories as tests in CI and let a visual regression testing tool capture each one: with Storybook's Vitest addon and the `@argos-ci/storybook` plugin, every story the addon tests becomes a screenshot, with no test file to write per story. Setups that can't use the Vitest addon have two other routes: the Storybook test-runner, whose official support ended in September 2026, and a Playwright loop over the built Storybook's `index.json`. Each pull request then gets a status check linking to every story whose pixels changed, for your team to approve or reject. We ran all three on Storybook 10.6.1, Vitest 5.0.3 and Playwright 1.63.0, and the configs and outputs below come from those runs.
+To screenshot every Storybook story on every pull request, run your stories as tests in CI and let a visual regression testing tool capture each one: with Storybook's Vitest addon and the `@argos-ci/storybook` plugin, every story the addon tests becomes a screenshot, with no test file to write per story. Setups that can't use the Vitest addon have two other routes: the Storybook test-runner, which stops at Storybook 10, and a Playwright loop over the built Storybook's `index.json`. Each pull request then gets a status check linking to every story whose pixels changed, for your team to approve or reject. The counts and outputs below come from our October 2026 runs on Storybook 10.6.1, Vitest 5.0.3 and Playwright 1.63.0. In January 2027 we ran the configs again on Storybook 11.1.2, Vitest 5.1.2 and Playwright 1.66.1, and the test-runner on Storybook 10.6.11.
 
 <MainImage />
 
@@ -20,20 +21,20 @@ To screenshot every Storybook story on every pull request, run your stories as t
 
 All three render each story in Chromium, driven by Playwright, and save one PNG per story. They differ in what they need and in how much is left to you.
 
-|                             | Vitest addon + Argos                   | Test-runner + Argos      | Playwright loop over `index.json`            |
-| --------------------------- | -------------------------------------- | ------------------------ | -------------------------------------------- |
-| Storybook versions          | 9 and later, Vite-based framework      | 8 and later, any builder | 8.5 and later as written, any builder        |
-| Needs a built Storybook     | No                                     | Yes, served over HTTP    | Yes, served over HTTP                        |
-| Extra screenshots in `play` | `argosScreenshot(ctx, name)`           | No                       | Steps written in the Playwright test         |
-| Themes and viewports        | Argos story modes                      | Argos story modes        | `globals` in the story URL                   |
-| Where baselines live        | Argos, from builds of your base branch | Argos                    | Git (`toHaveScreenshot`) or Argos            |
-| Status in October 2026      | Storybook's recommended runner         | Official support ended   | Recipe linked in Storybook's migration notes |
+|                             | Vitest addon + Argos                   | Test-runner + Argos       | Playwright loop over `index.json`            |
+| --------------------------- | -------------------------------------- | ------------------------- | -------------------------------------------- |
+| Storybook versions          | 9 and later, Vite-based framework      | 8 to 10, any builder      | 8.5 and later as written, any builder        |
+| Needs a built Storybook     | No                                     | Yes, served over HTTP     | Yes, served over HTTP                        |
+| Extra screenshots in `play` | `argosScreenshot(ctx, name)`           | No                        | Steps written in the Playwright test         |
+| Themes and viewports        | Argos story modes                      | Argos story modes         | `globals` in the story URL                   |
+| Where baselines live        | Argos, from builds of your base branch | Argos                     | Git (`toHaveScreenshot`) or Argos            |
+| Status in January 2027      | Storybook's recommended runner         | Archived, no Storybook 11 | Recipe linked in Storybook's migration notes |
 
-If your Storybook uses Vite, including `@storybook/nextjs-vite`, use the first column. The other two are for Webpack-based Storybooks, Storybook 8, or teams that don't want a Storybook test runner at all.
+If your Storybook uses Vite, including `@storybook/nextjs-vite`, use the first column. The test-runner is for Storybook 8 to 10 when you can't use the addon, because of Webpack for example. The Playwright loop works with any builder, and it is the only one of the three that runs on a Webpack-based Storybook 11.
 
 ## How do you screenshot every story with the Vitest addon?
 
-Storybook's [Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) turns each story into a test that runs in Vitest browser mode: a check that the story renders, plus its `play` function if it has one. `@argos-ci/storybook` adds a Vitest plugin that screenshots each tested story once its test has run. Install both, and the Argos CLI for the deploy step later:
+Storybook's [Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) turns each story into a test that runs in Vitest browser mode: a check that the story renders, plus its `play` function if it has one. `@argos-ci/storybook` adds a Vitest plugin that screenshots each tested story once its test has run. Install both, and the Argos CLI for the deploy step later. Storybook 11.1.1 and later need `@argos-ci/storybook` 7.2.3 or later:
 
 ```bash
 # Terminal
@@ -148,17 +149,29 @@ export const WorkInProgress: Story = {
 };
 ```
 
-Or put your own tag on the stories and exclude it in the plugin options:
+Or put your own tag on the stories and exclude it in the addon's options:
 
 ```ts
 // vitest.config.ts (excerpt)
 storybookTest({
   configDir: path.join(dirname, ".storybook"),
-  tags: { exclude: ["no-visual"] },
+  tags: { include: ["test"], exclude: ["no-visual"] },
 }),
 ```
 
-In our run, the tagged story disappeared from both the test results and the screenshot folder. That is the trade-off: an excluded story loses its interaction test too, and the Argos docs don't describe a switch that skips only the screenshot.
+In our run, the tagged story disappeared from both the test results and the screenshot folder: an excluded story loses its interaction test too.
+
+To keep the test and skip only the screenshot, split the work into two Vitest projects. One runs every story without the Argos plugin, and the other excludes your tag and has the plugin. The Argos docs have [the full config](/docs/reference/storybook#skip-the-screenshot-but-keep-the-test). When we ran it, stories that call `argosScreenshot` in their `play` function failed in the first project, because the helper needs the plugin. Guard those calls:
+
+```ts
+// src/components/LoginForm.stories.tsx (excerpt)
+import { isArgos } from "@argos-ci/storybook";
+
+// True only in the project that has the Argos plugin.
+if (isArgos()) await argosScreenshot(ctx, "filled");
+```
+
+If you use the modes described below, there is a shorter way: a story whose modes are all `disabled` is tested but not captured.
 
 ## How do you capture every story in light and dark mode?
 
@@ -203,13 +216,13 @@ parameters: {
 },
 ```
 
-The key is [`disabled`](https://github.com/argos-ci/argos-javascript/blob/e9d0b2fb39001683230eff86f9c39e0016b5cf27/packages/storybook/src/utils/screenshot.ts#L97-L100). Chromatic spells it `disable: true`, and Argos also reads `parameters.chromatic.modes`, so rename the key when you bring a Chromatic config over: in our run, a story with `disable: true` still produced its dark screenshot.
+The key is [`disabled`](https://github.com/argos-ci/argos-javascript/blob/e9d0b2fb39001683230eff86f9c39e0016b5cf27/packages/storybook/src/utils/screenshot.ts#L97-L100). Chromatic spells it `disable: true`. Argos also reads `parameters.chromatic.modes`, as long as the story has no `argos` parameter, so rename the key when you bring a Chromatic config over: in our run, a story with `disable: true` still produced its dark screenshot.
 
 [Storybook 10.5](https://github.com/storybookjs/storybook/releases/tag/v10.5.0) added another route: an `initialGlobals` option on `storybookTest()` that pins globals per Vitest project, such as one project per theme ([#35226](https://github.com/storybookjs/storybook/pull/35226)). With the Argos plugin, both projects write the same file names: our 8 tests left 4 screenshots, one theme overwriting the other. If you go that way, give each project its own `root` and `buildName`. Modes keep both themes in one build. The [dark mode guide](/blog/dark-mode-visual-testing) covers themes outside Storybook.
 
 ## What if you are on Storybook 8 or a Webpack-based Storybook?
 
-The test-runner integration takes a screenshot in the runner's `postVisit` hook, against a built and served Storybook:
+Up to Storybook 10, you can use the test-runner. Its Argos integration takes a screenshot in the runner's `postVisit` hook, against a built and served Storybook:
 
 ```ts
 // .storybook/test-runner.ts
@@ -225,15 +238,11 @@ const config: TestRunnerConfig = {
 export default config;
 ```
 
-You then upload the folder with `npx argos upload ./screenshots` ([quickstart](/docs/quickstart/storybook-quickstart/storybook-test-runner-quickstart)). Modes work the same way; screenshots inside `play` functions do not.
+You then upload the folder with `npx --no-install argos upload ./screenshots` ([quickstart](/docs/quickstart/storybook-quickstart/storybook-test-runner-quickstart)). Modes work the same way; screenshots inside `play` functions do not.
 
-Two caveats as of October 2026. `@storybook/test-runner` 0.26.0 (September 30, 2026) [ended official support](https://github.com/storybookjs/test-runner/pull/610) and prints a warning on every run; Storybook's [migration notes](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#test-runner-support-ended) point to the Vitest addon. And on Storybook 10 and later, where the test-runner (0.24 and up) depends on Jest 30, a fresh install resolves Jest 30.5, which refuses the module hook Storybook uses to load `.storybook/test-runner.ts`: every suite fails with "module.register() is not supported in Jest" ([storybook#36116](https://github.com/storybookjs/storybook/issues/36116), open). Pinning `jest-runtime` fixed it in our run:
+Plan to leave it. `@storybook/test-runner` [ended official support](https://github.com/storybookjs/test-runner/pull/610) on September 30, 2026, its repository is now archived, and Storybook's [migration notes](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#test-runner-support-removed) call it "incompatible with Storybook 11". The last version, 0.26.1, only accepts Storybook 10; on Storybook 8.2 to 9, use 0.23.
 
-```bash
-# Terminal
-npm pkg set overrides.jest-runtime=30.4.2
-npm install
-```
+If every suite fails with "module.register() is not supported in Jest", update Storybook. Jest 30.5 refused the module hook Storybook 10 used to load `.storybook/test-runner.ts` ([storybook#36116](https://github.com/storybookjs/storybook/issues/36116)), and Storybook 10.6.4 fixed it. On 10.6.11, a fresh install with Jest 30.5.2 ran without a workaround. Below 10.6.4, pin `jest-runtime` to 30.4.2 in `overrides`.
 
 When you later move to the Vitest addon, plan one review round: the two runners render stories in different pages, and 16 of our 22 screenshots came out 1px wider or taller.
 
@@ -346,18 +355,19 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx vitest run --project=storybook
         env:
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
       - run: npm run build-storybook
-      - run: npx argos deploy ./storybook-static
+      - run: npx --no-install argos deploy ./storybook-static
         env:
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
 ```
 
-Keep the `push` trigger on your main branch. Argos compares a pull request with an approved build from the history of its base branch ([baseline selection](/docs/learn/platform-fundamentals/baseline-build)), so main needs builds too; until it has one, pull request builds are marked orphan. `ARGOS_TOKEN` is the project token from the Argos settings, and on GitHub Actions you can drop the secret for [OIDC or tokenless authentication](/docs/learn/integrations/github-actions-authentication). The last step publishes `storybook-static` to a [preview URL](/deploy) for the pull request, with its own `argos-deploy/<project>` status ([deployments docs](/docs/learn/deployments/use-deployments-in-ci)).
+Keep the `push` trigger on your main branch: pull requests are compared with its approved builds ([baseline selection](/docs/learn/platform-fundamentals/baseline-build)). `ARGOS_TOKEN` is a [project API key](/docs/learn/account-and-access/project-api-keys), and the last step publishes your Storybook to a [preview URL](/deploy) for the pull request. The [Storybook and GitHub Actions guide](/blog/storybook-github-actions) goes through the workflow step by step, including OIDC and pull requests from forks.
 
 ## What does the pull request check show?
 
@@ -365,9 +375,9 @@ Argos posts a commit status named `argos`, or `argos/<build-name>` for a named b
 
 ## When is Chromatic, or a DIY setup, the better fit?
 
-Chromatic is made by the Storybook team, and Storybook's [visual testing docs](https://storybook.js.org/docs/writing-tests/visual-testing) point to it. It uploads your Storybook and renders every story in its own cloud browsers, after the `play` function finishes ([how Chromatic captures](https://www.chromatic.com/docs/snapshots/)). Pricing below is from [chromatic.com/pricing](https://www.chromatic.com/pricing), checked October 6, 2026.
+Chromatic is made by the Storybook team, and Storybook's [visual testing docs](https://storybook.js.org/docs/writing-tests/visual-testing) point to it. It uploads your Storybook and renders every story in its own cloud browsers, after the `play` function finishes ([how Chromatic captures](https://www.chromatic.com/docs/snapshots/)). Pricing below is from [chromatic.com/pricing](https://www.chromatic.com/pricing), checked January 2, 2027.
 
-- **Choose Chromatic** if you want stories rendered in Safari, Firefox and Edge as well as Chrome without running those browsers yourself; Argos only captures in the browsers your tests run. Chromatic's free plan covers Chrome with 5,000 snapshots a month; paid plans start at $179 a month for 35,000 and add the other browsers.
+- **Choose Chromatic** if you want stories rendered in Safari, Firefox and Edge as well as Chrome without running those browsers yourself. Argos captures in the browsers your tests run: add Firefox and WebKit to your Vitest `instances` to [cover several in one build](/docs/reference/storybook#capture-several-browsers). Chromatic's free plan covers Chrome with 5,000 snapshots a month; paid plans start at $179 a month for 35,000 and add the other browsers.
 - **Choose Chromatic** if TurboSnap suits your repository: it captures only the stories affected by a change and bills the copied ones at a fifth of a snapshot ([TurboSnap docs](https://www.chromatic.com/docs/turbosnap/)).
 - **Choose the Playwright loop with `toHaveScreenshot`** if your Storybook is small, one or two people review UI changes, and PNG baselines in Git are acceptable. It costs nothing but maintenance.
 - **Choose Argos** if you want stories captured in the browser your CI already runs, screenshots inside `play` functions, baselines from approved builds instead of Git, and the same review for your Playwright end-to-end screenshots. The code is open source (MIT), and Storybook screenshots are billed at a lower rate ([pricing](/pricing)).
@@ -382,11 +392,11 @@ No. The Vitest addon turns each story into a test (a render check plus its `play
 
 ### Which Storybook versions does this work with?
 
-`@argos-ci/storybook` 6.4.2 supports Storybook 8 to 11, including 11 prereleases. The Vitest addon route needs Storybook 9 or later on a Vite-based framework, with Vitest 4 or 5. Storybook 8 and Webpack-based setups use the test-runner integration or a Playwright loop over `index.json`.
+`@argos-ci/storybook` 7 supports Storybook 8 to 11; use 7.2.3 or later with Storybook 11.1.1 and up. The Vitest addon route needs Storybook 9 or later on a Vite-based framework, with Vitest 4 or 5. Storybook 8 and Webpack-based setups use the test-runner integration, up to Storybook 10, or a Playwright loop over `index.json`.
 
 ### How do I skip a story in visual tests?
 
-Add `tags: ["!test"]` to the story, or give it a custom tag and list that tag in `storybookTest({ tags: { exclude: [...] } })` (`--excludeTags` with the test-runner). Either way the story is no longer tested at all. To skip only one mode, set that mode to `{ disabled: true }` in the story's `parameters.argos.modes`.
+Add `tags: ["!test"]` to the story, or give it a custom tag and list that tag in `storybookTest({ tags: { exclude: [...] } })` (`--excludeTags` with the test-runner). Either way the story is no longer tested at all. To keep the test without the screenshot, run the Argos plugin in a second Vitest project that excludes the tag. To skip only one mode, set that mode to `{ disabled: true }` in the story's `parameters.argos.modes`.
 
 ### How do I capture dark mode for every story?
 
@@ -398,8 +408,8 @@ Tested stories times modes, plus each `argosScreenshot` call in a `play` functio
 
 ### Does this work with Storybook for Next.js?
 
-Yes, with the `@storybook/nextjs-vite` framework: Storybook's docs list the Vitest addon as supported on Next.js 14.1 and later through it. The Webpack-based `@storybook/nextjs` framework needs the test-runner integration or the Playwright loop.
+Yes, with the `@storybook/nextjs-vite` framework. Storybook 11 [requires Next.js 15 or later](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#nextjs-require-v15-and-up). The Webpack-based `@storybook/nextjs` framework can't run the Vitest addon. Storybook 11 [deprecates it](https://storybook.js.org/docs/get-started/frameworks/nextjs) and plans to remove it in version 12; `npx storybook automigrate nextjs-to-nextjs-vite` moves you to the Vite one.
 
 ## Conclusion
 
-On a Vite-based Storybook, screenshotting every story takes one Vitest plugin and one CI job: the addon makes each story a test, the plugin captures it, and modes multiply the coverage across themes and viewports. The test-runner still works on Storybook 8 and Webpack setups, without official support and with a Jest pin for now, and a Playwright loop over `index.json` covers everything else. Start with the [Storybook quickstart](/docs/quickstart/storybook-quickstart) or the [Storybook integration page](/integrations/storybook).
+On a Vite-based Storybook, screenshotting every story takes one Vitest plugin and one CI job: the addon makes each story a test, the plugin captures it, and modes multiply the coverage across themes and viewports. The test-runner still works up to Storybook 10, without official support, and a Playwright loop over `index.json` covers everything else. Start with the [Storybook quickstart](/docs/quickstart/storybook-quickstart) or the [Storybook integration page](/integrations/storybook).

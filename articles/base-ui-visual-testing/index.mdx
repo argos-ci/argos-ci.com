@@ -1,9 +1,10 @@
 ---
-title: "Visual testing a component library: how Base UI screenshots every demo"
+title: "Visual testing a component library: the Base UI setup"
 description: "Base UI turns every docs demo into a visual regression test: a Vite fixture app, Playwright screenshots on CircleCI, and Argos diffs on each pull request."
 category: guides
 author: greg
 date: 2026-11-03
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of unstyled component outlines arranged on a grid, each captured into a matching screenshot tile"
 related:
@@ -15,6 +16,8 @@ related:
 Base UI, the unstyled React component library from the creators of Radix, Floating UI and Material UI, runs visual regression testing on its documentation demos: every demo becomes a route in a small Vite app, Playwright screenshots each route in Chromium, and Argos compares the screenshots with the base branch on every pull request. There is no Storybook and no screenshot test written per component. At the commit we read ([`f292461`](https://github.com/mui/base-ui/tree/f292461437fd97932421379b8c52f9caa018f1a1), October 6, 2026), that meant 267 demo files, screenshotted in 28 seconds of test time on CircleCI. Here is the setup file by file, with permalinks, so you can copy it for your own component library or design system.
 
 <MainImage />
+
+**Checked again on January 2, 2027.** The setup below is still the one on Base UI's default branch ([`eabefc3`](https://github.com/mui/base-ui/tree/eabefc30635eeb22ba786884f0a6cf1fff9c85e7), January 1, 2027). The docs now hold 263 demo files with a default export, and Playwright and its Docker image are at 1.66.1. The permalinks, counts and measurements in this article are those of the October commit.
 
 ## How does Base UI run visual regression tests?
 
@@ -89,7 +92,7 @@ Three things follow:
 
 - **Headed and headless aren't interchangeable.** Playwright ships "a separate chromium headless shell for headless mode" ([docs](https://playwright.dev/docs/browsers#chromium-headless-shell)) and adds `--hide-scrollbars` to headless launches ([source](https://github.com/microsoft/playwright/blob/1b025d7e20a026371cd5f98ba0cdce48892737c8/packages/playwright-core/src/server/chromium/chromium.ts#L380-L387)). The docs CSS keeps a scrollbar on the page ([`overflow-y: scroll`](https://github.com/mui/base-ui/blob/f292461437fd97932421379b8c52f9caa018f1a1/docs/src/css/index.css#L440-L441)), so headed screenshots are 985 px wide and headless ones 1,000 px. Text renders differently too. Switching modes means re-approving every screenshot.
 - **`--font-render-hinting=none` is a headless switch.** Chromium documents it as "Sets font render hinting when running headless" ([switches.h](https://github.com/chromium/chromium/blob/ed72d796f8fb9541667de3853f3032e205239da6/headless/public/switches.h#L77-L80)). In headed mode, removing it changed nothing beyond run-to-run noise. Copy it into a headless setup and it changes most screenshots.
-- **Zero tolerance is too strict, even in a pinned container.** Two identical headed runs differed by 1 to 3 near-white pixels in 31 screenshots. Base UI uploads with a diff threshold of 0.5.
+- **Zero tolerance is too strict, even in a pinned container.** Two identical headed runs differed by 1 to 3 near-white pixels in 31 screenshots. At this commit, Base UI uploaded with a diff threshold of 0.5, which compares like the `standard` [diff sensitivity](/changelog/2026-12-02-diff-sensitivity) in Argos today.
 
 These numbers come from arm64. CircleCI runs amd64, where pixel values can differ; the comparisons above are within one environment.
 
@@ -117,9 +120,9 @@ jobs:
       - code-infra/argos-push
 ```
 
-`code-infra/mui-node-browser` is an executor from MUI's shared CircleCI orb that runs `mcr.microsoft.com/playwright` at the given tag ([orb](https://github.com/mui/mui-public/blob/71a01dd6186f601475e5c9ad15a4c55cc782ca6f/.circleci/orbs/code-infra.yml#L327-L335)). The orb's [`argos-push` step](https://github.com/mui/mui-public/blob/71a01dd6186f601475e5c9ad15a4c55cc782ca6f/.circleci/orbs/code-infra.yml#L274-L284) runs [`code-infra argos-push`](https://github.com/mui/mui-public/blob/d15ad292b4ac08fbfbb55aebffb354f659d71aea/packages/code-infra/src/cli/cmdArgosPush.mjs), MUI's alternative to the Argos CLI (identical to the `0.1.1-canary.6` release Base UI pins). It splits the screenshots into batches of 200 and uploads each batch with `upload()` from `@argos-ci/core` as one shard of a [parallel build](/docs/learn/how-to-guides/ci-pipelines/parallel-testing-sharding): `parallel.total` is the number of batches and `parallel.nonce` is the CircleCI build number. The diff threshold is 0.5 unless `ARGOS_THRESHOLD` is set.
+`code-infra/mui-node-browser` is an executor from MUI's shared CircleCI orb that runs `mcr.microsoft.com/playwright` at the given tag ([orb](https://github.com/mui/mui-public/blob/71a01dd6186f601475e5c9ad15a4c55cc782ca6f/.circleci/orbs/code-infra.yml#L327-L335)). The orb's [`argos-push` step](https://github.com/mui/mui-public/blob/71a01dd6186f601475e5c9ad15a4c55cc782ca6f/.circleci/orbs/code-infra.yml#L274-L284) runs [`code-infra argos-push`](https://github.com/mui/mui-public/blob/d15ad292b4ac08fbfbb55aebffb354f659d71aea/packages/code-infra/src/cli/cmdArgosPush.mjs), MUI's alternative to the Argos CLI (identical to the `0.1.1-canary.6` release Base UI pinned at this commit). It splits the screenshots into batches of 200 and uploads each batch with `upload()` from `@argos-ci/core` as one shard of a [parallel build](/docs/learn/how-to-guides/ci-pipelines/parallel-testing-sharding): `parallel.total` is the number of batches and `parallel.nonce` is the CircleCI build number. In that release, the diff threshold is 0.5 unless `ARGOS_THRESHOLD` is set. The release Base UI pins in January 2027 reads `ARGOS_DIFF` instead, and without it the Argos project settings apply ([source](https://github.com/mui/mui-public/blob/4a8fd4b7fb1009f50439a50093dd8d9b0c5ff8b5/packages/code-infra/src/cli/cmdArgosPush.mjs)).
 
-For the commit we read, the [CircleCI job](https://circleci.com/gh/mui/base-ui/382747) took 87 seconds: 49.5 seconds to build the fixture app and take the screenshots, 18 seconds for the upload step, which sent the screenshots in two batches. Argos build [#32036](https://app.argos-ci.com/mui/base-ui/builds/32036) finished comparing 3 seconds after it was created: every screenshot was unchanged, so Argos set the `argos/base-ui` status to "Auto-approved, no changes found".
+For the commit we read, the [CircleCI job](https://app.circleci.com/jobs/github/mui/base-ui/382747) took 87 seconds: 49.5 seconds to build the fixture app and take the screenshots, 18 seconds for the upload step, which sent the screenshots in two batches. Argos build [#32036](https://app.argos-ci.com/mui/base-ui/builds/32036) finished comparing 3 seconds after it was created: every screenshot was unchanged, so Argos set the `argos/base-ui` status to "Auto-approved, no changes found".
 
 ## What does a contributor see on a pull request?
 
@@ -144,13 +147,13 @@ The check's **Details** link opens the Argos build, where a maintainer compares 
 
 ## When are Storybook or E2E screenshots a better fit?
 
-Choose Storybook if your team already writes stories, wants many states per component through args, or needs interaction states from `play` functions; you can [screenshot every story on each pull request](/blog/storybook-screenshot-every-story). Choose Chromatic if you want stories captured in Chrome, Firefox, Safari and Edge ([Chromatic docs](https://www.chromatic.com/docs/browsers/), checked October 2026) with a Storybook-native review ([comparison](/compare/chromatic)). Choose Vitest browser mode or Playwright component tests if your tests already mount components with props ([where component screenshots should live](/blog/component-screenshots-storybook-vitest-playwright)). Choose page-level E2E screenshots for composed layouts with real data. For a few dozen demos and one maintainer, Playwright's `toHaveScreenshot` with committed baselines is enough.
+Choose Storybook if your team already writes stories, wants many states per component through args, or needs interaction states from `play` functions; you can [screenshot every story on each pull request](/blog/storybook-screenshot-every-story). Choose Chromatic if you want stories captured in Chrome, Firefox, Safari and Edge ([Chromatic docs](https://www.chromatic.com/docs/browsers/), checked January 2027) with a Storybook-native review ([comparison](/compare/chromatic)). Choose Vitest browser mode or Playwright component tests if your tests already mount components with props ([where component screenshots should live](/blog/component-screenshots-storybook-vitest-playwright)). Choose page-level E2E screenshots for composed layouts with real data. For a few dozen demos and one maintainer, Playwright's `toHaveScreenshot` with committed baselines is enough.
 
 Base UI's approach wins when the docs demos already cover the states you care about.
 
 ## Where does Argos fit?
 
-Here, Argos receives PNG files from CI, picks the baseline from the Git history, [diffs each pair](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences) with the threshold you send, and reports a status check with a [review UI](/review). It doesn't render components, choose fixtures or run the browser. MUI runs Argos on five projects, with more than 1,100 screenshots per Material UI build ([customer story](/customers/mui)).
+Here, Argos receives PNG files from CI, picks the baseline from the Git history, [diffs each pair](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences) with the diff sensitivity you choose for the project or the upload, and reports a status check with a [review UI](/review). It doesn't render components, choose fixtures or run the browser. MUI runs Argos on five projects, with more than 1,100 screenshots per Material UI build ([customer story](/customers/mui)).
 
 You don't need MUI's batch uploader. The [Argos CLI](/docs/reference/argos-command-line-interface-cli) uploads a folder from any CI:
 
@@ -161,7 +164,7 @@ version: 2.1
 jobs:
   visual-tests:
     docker:
-      - image: mcr.microsoft.com/playwright:v1.63.0-noble
+      - image: mcr.microsoft.com/playwright:v1.66.1-noble # same version as @playwright/test
     steps:
       - checkout
       - run: npm ci
@@ -175,13 +178,13 @@ workflows:
       - visual-tests
 ```
 
-Set `ARGOS_TOKEN` as a CircleCI project environment variable. The CLI reads the commit, branch and pull request from CircleCI's own variables ([source](https://github.com/argos-ci/argos-javascript/blob/f75385541f6773071ff4be4d4cff9a7fcf67914f/packages/core/src/ci-environment/services/circleci.ts)). The [any test framework guide](/docs/quickstart/any-test-framework) covers the rest.
+Create a [project API key](/docs/learn/account-and-access/project-api-keys) and set it as `ARGOS_TOKEN` in your CircleCI project's environment variables. The CLI reads the commit, branch and pull request from CircleCI's own variables ([source](https://github.com/argos-ci/argos-javascript/blob/f75385541f6773071ff4be4d4cff9a7fcf67914f/packages/core/src/ci-environment/services/circleci.ts)). The [any test framework guide](/docs/quickstart/any-test-framework) covers the rest.
 
 ## FAQ
 
 ### Does Base UI use Storybook for visual tests?
 
-No. At commit `f292461` the repository has no Storybook configuration and no stories. Visual tests reuse the docs demos through a Vite fixture app, and Playwright screenshots one route per demo.
+No. The repository has no Storybook configuration and no stories, both at commit `f292461` and on January 2, 2027. Visual tests reuse the docs demos through a Vite fixture app, and Playwright screenshots one route per demo.
 
 ### Why does Base UI run Chromium headed in CI?
 
@@ -189,7 +192,7 @@ A comment in the test file says the loaded web font isn't applied in headless mo
 
 ### How does Base UI avoid flaky screenshots?
 
-A wrapper keeps each demo `aria-busy` until fonts finish loading, and global CSS disables transitions and animations. The viewport, timezone and reduced motion are fixed, images are blocked, local storage is cleared and the mouse is parked at (0, 0). The suite runs in a pinned Playwright Docker image and uploads with a 0.5 diff threshold.
+A wrapper keeps each demo `aria-busy` until fonts finish loading, and global CSS disables transitions and animations. The viewport, timezone and reduced motion are fixed, images are blocked, local storage is cleared and the mouse is parked at (0, 0). The suite runs in a pinned Playwright Docker image, and Argos ignores differences below the project's diff sensitivity.
 
 ### Can I copy this setup for my design system?
 

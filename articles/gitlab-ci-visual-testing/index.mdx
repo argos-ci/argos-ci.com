@@ -4,6 +4,7 @@ description: "Run Playwright visual tests on GitLab CI with the pinned Playwrigh
 category: guides
 author: jeremy
 date: 2026-12-22
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a staged pipeline of rounded blocks ending in a side-by-side screenshot comparison panel"
 related:
@@ -12,15 +13,15 @@ related:
   - playwright-visual-regression-testing-ci
 ---
 
-To run Playwright visual tests on GitLab CI, use the official Playwright Docker image pinned to your exact `@playwright/test` version (`mcr.microsoft.com/playwright:v1.63.0-noble` for 1.63.0), run `npx playwright test`, and keep the HTML report, `test-results/` and a JUnit file as artifacts so failed screenshot comparisons show up in the merge request. Baselines stay committed next to the tests, and a manual job can regenerate them with `--update-snapshots` and push them to the merge request branch. To approve diffs instead of committing PNGs, a visual testing service such as Argos uploads the screenshots and reports a commit status on the merge request.
+To run Playwright visual tests on GitLab CI, use the official Playwright Docker image pinned to your exact `@playwright/test` version (`mcr.microsoft.com/playwright:v1.66.1-noble` for 1.66.1), run `npx playwright test`, and keep the HTML report, `test-results/` and a JUnit file as artifacts so failed screenshot comparisons show up in the merge request. Baselines stay committed next to the tests, and a manual job can regenerate them with `--update-snapshots` and push them to the merge request branch. To approve diffs instead of committing PNGs, a visual testing service such as Argos uploads the screenshots and reports a commit status on the merge request.
 
 <MainImage />
 
 ## Which Docker image should you use for Playwright on GitLab CI?
 
-Use `mcr.microsoft.com/playwright:v<version>-noble` with the same version as `@playwright/test`, and pin both exactly (`"@playwright/test": "1.63.0"`, no caret). The image ships the browsers and their system dependencies but not the npm package, and [Playwright's Docker docs](https://playwright.dev/docs/docker) warn that a version mismatch leaves Playwright unable to find its browsers. As of 1.63.0, `-noble` (and the plain `v1.63.0` tag) is Ubuntu 24.04, `-jammy` is 22.04 and `-resolute` is 26.04. The image runs as root, which disables Chromium's sandbox; Playwright's docs say that may be fine for trusted code such as your own tests.
+Use `mcr.microsoft.com/playwright:v<version>-noble` with the same version as `@playwright/test`, and pin both exactly (`"@playwright/test": "1.66.1"`, no caret). The image ships the browsers and their system dependencies but not the npm package, and [Playwright's Docker docs](https://playwright.dev/docs/docker) warn that a version mismatch leaves Playwright unable to find its browsers. As of 1.66.1, `-noble` (and the plain `v1.66.1` tag) is Ubuntu 24.04, `-jammy` is 22.04 and `-resolute` is 26.04. The image runs as root, which disables Chromium's sandbox; Playwright's docs say that may be fine for trusted code such as your own tests.
 
-Pinning the image also pins pixels, since baselines only compare cleanly from the same browser build and OS. Architecture can matter too: GitLab.com's default hosted runner is `saas-linux-small-amd64` ([GitLab docs](https://docs.gitlab.com/ci/runners/hosted_runners/linux/)), while Docker on an Apple Silicon Mac pulls the arm64 variant of the same tag. My demo page's amd64 baseline also passed on arm64, but that is one simple page, and [text rendering can differ between machines](/blog/playwright-screenshots-differ-macos-linux). Generate baselines where CI runs, as the update job below does.
+Pinning the image also pins pixels, since baselines only compare cleanly from the same browser build and OS. Architecture can matter too: GitLab.com's default hosted runner is `saas-linux-small-amd64` ([GitLab docs](https://docs.gitlab.com/ci/runners/hosted_runners/linux/)), while Docker on an Apple Silicon Mac pulls the arm64 variant of the same tag. Our demo page's amd64 baseline also passed on arm64, but that is one simple page, and [text rendering can differ between machines](/blog/playwright-screenshots-differ-macos-linux). Generate baselines where CI runs, as the update job below does.
 
 ## What does a .gitlab-ci.yml for Playwright screenshots look like?
 
@@ -54,7 +55,7 @@ export default defineConfig({
 import { expect, test } from "@playwright/test";
 
 test("pricing page", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/pricing");
   await expect(page).toHaveScreenshot("pricing.png");
 });
 ```
@@ -71,7 +72,7 @@ workflow:
     - if: $CI_COMMIT_BRANCH
 
 default:
-  image: mcr.microsoft.com/playwright:v1.63.0-noble
+  image: mcr.microsoft.com/playwright:v1.66.1-noble
   cache:
     key:
       files: [package-lock.json]
@@ -116,13 +117,13 @@ update-baselines:
 
 The `workflow` rules run merge request pipelines when a merge request is open and branch pipelines otherwise, the pattern GitLab documents to [avoid duplicate pipelines](https://docs.gitlab.com/ci/yaml/workflow/#switch-between-branch-pipelines-and-merge-request-pipelines). `artifacts:when: always` keeps the report when tests fail, and [`after_script`](https://docs.gitlab.com/ci/yaml/#after_script) runs before the artifacts upload, even after a failing script.
 
-I validated this file against GitLab's CI JSON schema (GitLab repository, October 2026) with check-jsonschema 0.38.2, then ran the `visual-tests` job with gitlab-ci-local 4.76.0 in the Playwright 1.63.0 image: once passing, once with a changed button label (320 pixels different, job failed, artifacts collected). The schema check caught a bug in my first draft: a script line ending in `commit -m "test: update Playwright baselines"`, which YAML reads as a key-value pair because of the colon and space. Quote such lines or drop the colon.
+We validated this file against GitLab's CI JSON schema (GitLab repository, October 2026) with check-jsonschema 0.38.2, then ran the `visual-tests` job with gitlab-ci-local 4.76.0 in the Playwright 1.63.0 image: once passing, once with a changed button label (320 pixels different, job failed, artifacts collected). The schema check caught a bug in our first draft: a script line ending in `commit -m "test: update Playwright baselines"`, which YAML reads as a key-value pair because of the colon and space. Quote such lines or drop the colon.
 
 ## Can GitLab show the visual diff in the merge request?
 
 Partly. With `reports:junit`, the merge request shows a test summary, and **View details** on a failed test can link one screenshot, read from a `[[ATTACHMENT|path]]` tag in the JUnit file ([unit test reports](https://docs.gitlab.com/ci/testing/unit_test_reports/), all tiers). Playwright's JUnit reporter writes a tag for each attachment, relative to the JUnit file's folder, and GitLab resolves them from `$CI_PROJECT_DIR`. Hence `junit.xml` at the project root and `test-results/` in the artifacts.
 
-There's a catch. GitLab's parser keeps only the first tag ([source](https://gitlab.com/gitlab-org/gitlab/-/blob/a6c8ade79f3c34758c98df62fa93fd6bf7b4b1cb/lib/gitlab/ci/parsers/test/junit.rb#L157-L162)), and in my run Playwright 1.63.0 listed the expected baseline first, then the actual screenshot, the diff and `error-context.md`. The test details would link the one image that didn't change. The `after_script` above moves the diff first:
+There's a catch. GitLab's parser keeps only the first tag ([source](https://gitlab.com/gitlab-org/gitlab/-/blob/a6c8ade79f3c34758c98df62fa93fd6bf7b4b1cb/lib/gitlab/ci/parsers/test/junit.rb#L157-L162), unchanged in January 2027), and Playwright lists the expected baseline first (checked with 1.63.0 and 1.66.1), then the actual screenshot, the diff and `error-context.md`. The test details would link the one image that didn't change. The `after_script` above moves the diff first:
 
 ```js
 // scripts/junit-diff-first.mjs
@@ -156,14 +157,14 @@ Three details matter:
 - **The push token.** Use a [project access token](https://docs.gitlab.com/user/project/settings/project_access_tokens/) with the Developer role and `write_repository`, stored as a masked CI/CD variable (`BASELINE_PUSH_TOKEN`). Its push starts a new pipeline that checks the new baselines. On GitLab.com, project access tokens require Premium or Ultimate; on Free, use a personal access token from a dedicated account.
 - **The job token alternative.** Since GitLab 18.4, a Maintainer can let `CI_JOB_TOKEN` push to the project ([Allow Git push requests to the repository](https://docs.gitlab.com/ci/jobs/ci_job_token/#allow-git-push-requests-to-your-project-repository), off by default). Job token pushes trigger no pipeline, so the new head has none, and **Pipelines must succeed** blocks the merge until someone runs one.
 
-I ran the job's script in the amd64 image against a local bare repository: it committed only the changed PNG and pushed it, and a second run committed nothing and printed `Everything up-to-date`. The job accepts every failing screenshot at once, so check the new PNGs in the merge request's **Changes** tab. For one screenshot at a time, see [how to accept one changed Playwright screenshot](/blog/playwright-update-one-screenshot).
+We ran the job's script in the amd64 image against a local bare repository: it committed only the changed PNG and pushed it, and a second run committed nothing and printed `Everything up-to-date`. The job accepts every failing screenshot at once, so check the new PNGs in the merge request's **Changes** tab. For one screenshot at a time, see [how to accept one changed Playwright screenshot](/blog/playwright-update-one-screenshot).
 
 ## How does Argos report visual changes on a GitLab merge request?
 
 [Argos](/diff) replaces committed baselines with approvals: the same job uploads the screenshots, the baseline comes from builds on your default branch, and reviewers approve or reject changes in the build. Setup takes three steps:
 
-1. Connect GitLab in Argos with a personal access token (`api` and `read_user` scopes) or a project access token with the Developer role, then link the repository to a project ([GitLab integration](/docs/learn/integrations/gitlab-integration)).
-2. Add `ARGOS_TOKEN` as a masked CI/CD variable, not protected: merge request pipelines on unprotected branches can't read [protected variables](https://docs.gitlab.com/ci/variables/). There is no tokenless upload on GitLab. In a simulated GitLab job without the variable, the SDK detected GitLab (commit, branch, pipeline ID) and failed with `Missing Argos repository token 'ARGOS_TOKEN'`.
+1. Connect GitLab in Argos with a GitLab personal access token (`api` and `read_user` scopes) or a project access token, then link the repository to a project ([GitLab integration](/docs/learn/integrations/gitlab-integration)). The user behind the token needs the Maintainer role. Developer is enough for merge requests, but GitLab protects the default branch, and [refuses statuses from a user who can't push or merge there](/docs/learn/integrations/gitlab-integration#token-permissions).
+2. Create a [project API key](/docs/learn/account-and-access/project-api-keys) in Argos and add it as a masked CI/CD variable named `ARGOS_TOKEN`, not protected: merge request pipelines on unprotected branches can't read [protected variables](https://docs.gitlab.com/ci/variables/). There is no tokenless upload on GitLab. Without the variable, the job fails with `Missing Argos project token. Set the ARGOS_TOKEN environment variable.`
 3. Add the reporter, replace `toHaveScreenshot` with `argosScreenshot` from `@argos-ci/playwright`, and delete the `update-baselines` job.
 
 ```ts
@@ -192,15 +193,15 @@ export default defineConfig({
 });
 ```
 
-On GitLab, Argos reports through commit statuses only, with no merge request comment ([docs](/docs/learn/review-workflow/pull-request-comments)). The status, named `argos` (`argos/<build-name>` for named builds), appears as a job in an `external` stage of the merge request pipeline ([external commit statuses](https://docs.gitlab.com/ci/ci_cd_for_external_repos/external_commit_statuses/)). A build with changes marks it failed ("waiting for your decision"), and approving the build turns it to success.
+On GitLab, Argos reports through commit statuses only, with no merge request comment ([docs](/docs/learn/review-workflow/pull-request-comments)). The status, named `argos` (`argos/<build-name>` for named builds), appears as a job in an `external` stage of the merge request pipeline ([external commit statuses](https://docs.gitlab.com/ci/ci_cd_for_external_repos/external_commit_statuses/)). A build with changes marks it failed ("waiting for your decision"), and approving the build turns it to success. If a red pipeline reads as a broken build to your team, the project can [report the wait as running](/docs/learn/integrations/gitlab-integration#report-changes-awaiting-review-as-running) instead.
 
-To make that a merge gate, turn on [Pipelines must succeed](https://docs.gitlab.com/user/project/merge_requests/auto_merge/#require-a-successful-pipeline-for-merge) (all tiers). The failed `argos` job fails the merge request pipeline until someone approves. Two GitLab details from its source code: a status lands in the [newest pipeline for the commit](https://gitlab.com/gitlab-org/gitlab/-/blob/a6c8ade79f3c34758c98df62fa93fd6bf7b4b1cb/app/services/ci/create_commit_status_service.rb), so keep the `workflow` rules that prevent duplicate pipelines, and GitLab [rejects an external status named like a CI job](https://gitlab.com/gitlab-org/gitlab/-/blob/a6c8ade79f3c34758c98df62fa93fd6bf7b4b1cb/app/models/generic_commit_status.rb#L26-L32) in the same pipeline, so don't call a job `argos`.
+To make that a merge gate, turn on [Pipelines must succeed](https://docs.gitlab.com/user/project/merge_requests/auto_merge/#require-a-successful-pipeline-for-merge) (all tiers). The `argos` status then holds the merge request until someone approves, whether it shows as failed or running. Two GitLab details from its source code: a status lands in the [newest pipeline for the commit](https://gitlab.com/gitlab-org/gitlab/-/blob/a6c8ade79f3c34758c98df62fa93fd6bf7b4b1cb/app/services/ci/create_commit_status_service.rb), so keep the `workflow` rules that prevent duplicate pipelines, and GitLab [rejects an external status named like a CI job](https://gitlab.com/gitlab-org/gitlab/-/blob/a6c8ade79f3c34758c98df62fa93fd6bf7b4b1cb/app/models/generic_commit_status.rb#L26-L32) in the same pipeline, so don't call a job `argos`.
 
 GitLab Self-Managed is supported on the Argos Enterprise plan. The open-source [`@argos-ci/gitlab`](https://github.com/argos-ci/argos-javascript/blob/f75385541f6773071ff4be4d4cff9a7fcf67914f/packages/gitlab/src/statuses.ts) package can also post the statuses from inside your pipeline (`npx @argos-ci/gitlab update-statuses`, with a token allowed to post commit statuses). It waits for the build to finish and reports once, so re-run that job after an approval.
 
 ## Do you need GitLab Premium for visual testing?
 
-No. Showing failures and blocking merges only takes Free features, and Argos posts commit statuses that count toward the pipeline rather than GitLab's external status checks. Tiers checked October 2026 on docs.gitlab.com:
+No. Showing failures and blocking merges only takes Free features, and Argos posts commit statuses that count toward the pipeline rather than GitLab's external status checks. Tiers checked January 2027 on docs.gitlab.com:
 
 | What you want                                      | GitLab feature                                                                                | Tier              |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------- |
@@ -215,7 +216,7 @@ No. Showing failures and blocking merges only takes Free features, and Argos pos
 
 ## When is Playwright's built-in comparison enough?
 
-When the suite is small and stable. A few dozen screenshots, one or two maintainers and a single runner architecture work fine with committed baselines and the update job above: no service, no extra cost, and PNGs reviewed like code. The pain grows with the suite: an engineer on [r/QualityAssurance](https://www.reddit.com/r/QualityAssurance/comments/1vww51d/) describes 50-60 components heading to thousands of baselines in the GitLab repository, with a GitLab Pages report that may not show the diffs when many tests fail. That is when moving screenshots out of Git and reviewing diffs in a dedicated UI pays off. Argos is one option ([free up to 5,000 screenshots a month](/pricing)), and Chromatic documents the same Pipelines must succeed setup for its [GitLab checks](https://www.chromatic.com/docs/mandatory-pr-checks). On GitHub, the equivalent is a required status check: see [blocking a pull request until visual changes are approved](/blog/github-actions-visual-approval).
+When the suite is small and stable. A few dozen screenshots, one or two maintainers and a single runner architecture work fine with committed baselines and the update job above: no service, no extra cost, and PNGs reviewed like code. The pain grows with the suite: an engineer on [r/QualityAssurance](https://www.reddit.com/r/QualityAssurance/comments/1vww51d/) describes 50 to 60 components heading to thousands of baselines in the GitLab repository, with a GitLab Pages report that may not show the diffs when many tests fail. That is when moving screenshots out of Git and reviewing diffs in a dedicated UI pays off. Argos is one option ([free up to 5,000 screenshots a month](/pricing)), and Chromatic documents the same Pipelines must succeed setup for its [GitLab checks](https://www.chromatic.com/docs/mandatory-pr-checks/). On GitHub, the equivalent is a required status check: see [blocking a pull request until visual changes are approved](/blog/github-actions-visual-approval).
 
 ## FAQ
 
@@ -229,11 +230,11 @@ Add a manual job for merge request pipelines that runs `npx playwright test --up
 
 ### Which Docker image should I use for Playwright on GitLab?
 
-Use `mcr.microsoft.com/playwright:v1.63.0-noble`, or the tag matching your exact `@playwright/test` version. A mismatched version can't find its browsers, and another OS or browser build changes pixels, so update the tag and the package together and regenerate baselines in the new image.
+Use `mcr.microsoft.com/playwright:v1.66.1-noble`, or the tag matching your exact `@playwright/test` version. A mismatched version can't find its browsers, and another OS or browser build changes pixels, so update the tag and the package together and regenerate baselines in the new image.
 
 ### Does Argos work with self-managed GitLab?
 
-Yes, on the Argos Enterprise plan, which covers the tailored configuration these setups need. The `@argos-ci/gitlab` package can post commit statuses from inside your own pipeline. GitLab.com works on every [plan](/pricing), including the free Hobby plan, with a GitLab access token.
+Yes, on the Argos Enterprise plan, which covers the tailored configuration these setups need. The `@argos-ci/gitlab` package can post commit statuses from inside your own pipeline. GitLab.com works on every [plan](/pricing), including the free Hobby plan: give Argos a GitLab access token.
 
 ### Do I need GitLab Premium for visual testing?
 

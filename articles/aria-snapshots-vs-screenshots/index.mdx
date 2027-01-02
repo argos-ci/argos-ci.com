@@ -4,6 +4,7 @@ description: "ARIA snapshots record the accessibility tree as YAML; screenshots 
 category: guides
 author: jeremy
 date: 2026-12-08
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a screenshot tile paired with a branching outline tree of the same interface"
 related:
@@ -160,6 +161,10 @@ Unlike screenshot baselines, ARIA baselines don't depend on the machine. Playwri
 | [1.59](https://github.com/microsoft/playwright/releases/tag/v1.59.0) | April 2026     | `page.ariaSnapshot()`, `mode: "ai"` and `depth` options           |
 | [1.60](https://github.com/microsoft/playwright/releases/tag/v1.60.0) | May 2026       | `expect(page).toMatchAriaSnapshot()`, `boxes` option              |
 | [1.63](https://github.com/microsoft/playwright/releases/tag/v1.63.0) | September 2026 | `ariaSnapshotJSON()`, ARIA snapshots recorded in traces           |
+| [1.65](https://github.com/microsoft/playwright/releases/tag/v1.65.0) | November 2026  | Text that isn't rendered, such as a closed `<details>`, left out  |
+| [1.66](https://github.com/microsoft/playwright/releases/tag/v1.66.0) | December 2026  | `[required]` on required form fields                              |
+
+**Your existing baselines don't pick up `[required]` by themselves.** We tried it on a small checkout page with Playwright 1.66.1. A baseline generated without the attribute keeps passing, because matching is partial, and `--update-snapshots` leaves it alone because nothing failed. Nobody then notices when a field stops being required. After the upgrade, run `npx playwright test --update-snapshots=all` once: the attribute is added, and the test fails from then on if `required` is dropped.
 
 For debugging CI failures, the 1.63 `trace` option accepts `snapshots: { dom: true, aria: true, screen: true }`: each action then stores a tree and a screenshot (our recorded trace had entries such as `aria/call@8-after.json`), shown side by side in the trace viewer's Display Aria mode.
 
@@ -167,7 +172,7 @@ For debugging CI failures, the 1.63 `trace` option accepts `snapshots: { dom: tr
 
 Three defaults explain the ARIA misses in the table.
 
-**Numbers become regular expressions.** When Playwright generates or updates a snapshot, it turns UUIDs, file sizes, durations and numbers of two or more digits into regexes ([source](https://github.com/microsoft/playwright/blob/1b025d7e20a026371cd5f98ba0cdce48892737c8/packages/isomorphic/ariaSnapshotRenderer.ts#L132-L147)). Single digits stay literal, which is why `Items (2)` survived and `Pay $128` became `/Pay \$\d+/`. The generated snapshot keeps passing when the total goes from $128 to $182. When a number matters, write it as a literal in an inline template: ours failed on the price change.
+**Numbers become regular expressions.** When Playwright generates or updates a snapshot, it turns UUIDs, file sizes, durations and numbers of two or more digits into regexes ([source](https://github.com/microsoft/playwright/blob/1b025d7e20a026371cd5f98ba0cdce48892737c8/packages/isomorphic/ariaSnapshotRenderer.ts#L132-L147)). Single digits stay literal, which is why `Items (2)` survived and `Pay $128` became `/Pay \$\d+/`. The generated snapshot keeps passing when the total goes from $128 to $182, still true in 1.66.1. When a number matters, write it as a literal in an inline template: ours failed on the price change.
 
 **Matching is partial.** The default `contain` mode passes as long as the listed nodes are present in order, so the new coupon link went unnoticed. The `equal` mode didn't catch it either: it only applies to the root's direct children, and the link sits inside `main`. [`deep-equal`](https://playwright.dev/docs/aria-snapshots#strict-matching) caught it:
 
@@ -257,9 +262,9 @@ test("checkout tree only", async ({ page }) => {
 });
 ```
 
-With the Argos reporter set up ([Playwright quickstart](/docs/quickstart/playwright-quickstart)), CI uploads the screenshot and its ARIA snapshot together. In the build, the [ARIA view](/docs/learn/review-workflow/review-a-build) switches a screenshot to its accessibility tree. Baselines come from base-branch builds and approval happens in Argos or on the pull request, so no YAML or PNG lands in Git.
+With the Argos reporter set up ([Playwright quickstart](/docs/quickstart/playwright-quickstart)), CI uploads the screenshot and its ARIA snapshot together. In the build, the [ARIA view](/docs/learn/review-workflow/review-a-build) switches a screenshot to its accessibility tree. Baselines come from base-branch builds and approval happens in Argos, so no YAML or PNG lands in Git.
 
-One difference from `toMatchAriaSnapshot`: the SDK stores the tree exactly as `ariaSnapshot()` returns it, with no regexes. On the price regression, a local run with SDK 7.7.1 wrote this change (excerpt of `diff -u`); in a build, Argos shows it next to the screenshot diff:
+One difference from `toMatchAriaSnapshot`: the SDK stores the tree exactly as `ariaSnapshot()` returns it, with no regexes. On the price regression, a local run wrote this change (excerpt of `diff -u`, SDK 7.7.1; version 8.3.3 writes the same format). In a build, Argos shows it with the screenshot diff:
 
 ```diff
 @@ -22,4 +22,4 @@
@@ -270,7 +275,7 @@ One difference from `toMatchAriaSnapshot`: the SDK stores the tree exactly as `a
 +  - button "Pay $182"
 ```
 
-So every text change shows up, including unstabilized dates and counters: freeze them as you would for screenshots. Argos does not run accessibility rules (keep axe-core) or decide whether a change is acceptable; a reviewer approves it. An ARIA snapshot taken with its screenshot is free ([pricing](/pricing)); one taken on its own with `argosAriaSnapshot`, or uploaded with the CLI, counts as one screenshot. The [Vitest SDK](/docs/reference/vitest) has the same `ariaSnapshot: true` option, and other tools, such as Playwright for Python, can [upload `.aria.yml` files with the CLI](/docs/learn/how-to-guides/visual-coverage/adding-aria-snapshots-manually).
+So every text change shows up, including unstabilized dates and counters: freeze them as you would for screenshots. For the same reason, your first build on Playwright 1.66 shows `[required]` as a change on every required field. Approve it once. Argos does not run accessibility rules (keep axe-core) or decide whether a change is acceptable; a reviewer approves it. An ARIA snapshot taken with its screenshot is free ([pricing](/pricing)); one taken on its own with `argosAriaSnapshot`, or uploaded with the CLI, counts as one screenshot. The [Vitest SDK](/docs/reference/vitest) has the same `ariaSnapshot: true` option, and other tools, such as Playwright for Python, can [upload `.aria.yml` files with the CLI](/docs/learn/how-to-guides/visual-coverage/adding-aria-snapshots-manually).
 
 ## When is a screenshot alone enough?
 
@@ -308,7 +313,7 @@ Yes, experimentally since [Vitest 4.1.4](https://github.com/vitest-dev/vitest/re
 
 ### Which Playwright version added ARIA snapshots?
 
-Playwright 1.49, released in November 2024, introduced `toMatchAriaSnapshot()` and `locator.ariaSnapshot()`. Version 1.50 added separate `.aria.yml` files, 1.60 (May 2026) added page-level `expect(page).toMatchAriaSnapshot()`, and 1.63 (September 2026) added `ariaSnapshotJSON()` and ARIA snapshots in traces.
+Playwright 1.49, released in November 2024, introduced `toMatchAriaSnapshot()` and `locator.ariaSnapshot()`. Version 1.50 added separate `.aria.yml` files, 1.60 (May 2026) added page-level `expect(page).toMatchAriaSnapshot()`, 1.63 (September 2026) added `ariaSnapshotJSON()` and ARIA snapshots in traces, and 1.66 (December 2026) records `[required]` on form fields.
 
 ## Conclusion
 

@@ -1,10 +1,10 @@
 ---
 title: "maxDiffPixels vs maxDiffPixelRatio vs threshold in Playwright"
-description: "In Playwright, threshold decides which pixels count as different; maxDiffPixels and maxDiffPixelRatio cap how many. Measured on 1.63, with code."
+description: "In Playwright, threshold decides which pixels count as different; maxDiffPixels and maxDiffPixelRatio cap how many. Measured on 1.63 and 1.66."
 category: guides
 author: jeremy
 date: 2026-11-17
-updatedAt: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of two overlapping pixel grids with a tolerance dial and a measurement bracket"
 related:
@@ -13,22 +13,22 @@ related:
   - playwright-visual-regression-testing-ci
 ---
 
-In Playwright visual regression tests, `threshold` decides whether a single pixel of a `toHaveScreenshot` comparison counts as different: it is a perceived color distance in the YIQ color space, from 0 to 1, with a default of 0.2. `maxDiffPixels` and `maxDiffPixelRatio` then decide how many counted pixels the assertion tolerates, and the default is zero. Because these are two separate stages, and anti-aliased pixels are skipped before anything is counted, `maxDiffPixels: 0` is not a pixel-perfect comparison: in our test with Playwright 1.63.0, a paragraph recolored from `#333333` to `#666666` passed it.
+In Playwright visual regression tests, `threshold` decides whether a single pixel of a `toHaveScreenshot` comparison counts as different: it is a perceived color distance in the YIQ color space, from 0 to 1, with a default of 0.2. `maxDiffPixels` and `maxDiffPixelRatio` then decide how many counted pixels the assertion tolerates, and the default is zero. Because these are two separate stages, and anti-aliased pixels are skipped before anything is counted, `maxDiffPixels: 0` is not a pixel-perfect comparison: in our test, a paragraph recolored from `#333333` to `#666666` passed it, on Playwright 1.63.0 and again on 1.66.1.
 
 <MainImage />
 
 ## How does toHaveScreenshot decide that two screenshots differ?
 
-Playwright 1.63 compares screenshots with a copy of [pixelmatch](https://github.com/mapbox/pixelmatch) kept in its own repository ([source at the v1.63.0 tag](https://github.com/microsoft/playwright/blob/1b025d7e20a026371cd5f98ba0cdce48892737c8/packages/utils/third_party/pixelmatch.js)). Apart from the license header, the file is identical to pixelmatch 5.3. The comparison runs in three steps:
+Playwright compares screenshots with a copy of [pixelmatch](https://github.com/mapbox/pixelmatch) kept in its own repository ([source at the v1.66.1 tag](https://github.com/microsoft/playwright/blob/4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd/packages/utils/third_party/pixelmatch.js)). Apart from the license header, the file is identical to pixelmatch 5.3, and it didn't change between 1.63.0 and 1.66.1. The comparison runs in three steps:
 
 1. **Color distance, pixel by pixel.** Both pixels are converted to YIQ (one brightness axis, two color axes) and a weighted squared distance is computed. A pixel becomes a candidate only if that distance is above `35215 × threshold²`, where 35215 is the largest distance the formula can produce.
 2. **Anti-aliasing filter.** For each candidate, pixelmatch inspects its 3×3 neighborhood. If the pixel has both a darker and a brighter neighbor, and the darkest or the brightest of them sits in a flat area (three or more identical neighbors) in both images, the pixel is classified as anti-aliasing: painted yellow in the diff image and not counted.
 3. **Count against the tolerance.** The remaining pixels are counted and compared with the number you allow.
 
-Here is the tolerance logic, paraphrased from [`comparators.ts`](https://github.com/microsoft/playwright/blob/1b025d7e20a026371cd5f98ba0cdce48892737c8/packages/utils/comparators.ts#L87-L101):
+Here is the tolerance logic, paraphrased from [`comparators.ts`](https://github.com/microsoft/playwright/blob/4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd/packages/utils/comparators.ts):
 
 ```ts
-// Paraphrased from packages/utils/comparators.ts, Playwright 1.63.0
+// Paraphrased from packages/utils/comparators.ts, Playwright 1.66.1
 const count = pixelmatch(expected, actual, diff, width, height, {
   threshold: options.threshold ?? 0.2, // includeAA is never passed
 });
@@ -76,7 +76,9 @@ We measured it. A small card on a 1280×720 page was captured as the baseline, t
 | Button moved 1px down         | fail (273 px)   | fail (273 px)      | fail (336 px)    | fail (1,228 px) | pass                      |
 | Font weight 400 to 500        | fail (2,009 px) | fail (2,009 px)    | fail (2,560 px)  | fail (3,221 px) | pass                      |
 
-The pixel counts are the ones Playwright printed in its failure messages. The image produced byte-identical screenshots on linux/arm64 and linux/amd64 (emulated), and three runs gave the same table. On macOS 26 (Apple M1 Max) every pass and fail was the same, with different counts because text rasterizes differently there (744 px instead of 1,137 for `#666666` at `threshold: 0.1`, for example).
+We ran the same test again in January 2027 with Playwright 1.66.1 (Chromium 161) in `mcr.microsoft.com/playwright:v1.66.1-noble`: all 25 results and every pixel count are the same.
+
+The pixel counts are the ones Playwright printed in its failure messages. The 1.63.0 image produced byte-identical screenshots on linux/arm64 and linux/amd64 (emulated), and three runs gave the same table. On macOS 26 (Apple M1 Max) every pass and fail was the same, with different counts because text rasterizes differently there (744 px instead of 1,137 for `#666666` at `threshold: 0.1`, for example).
 
 Here is the full test. The font is embedded so every machine renders the same Inter file:
 
@@ -93,7 +95,7 @@ export default defineConfig({
 ```
 
 ```ts
-// tests/threshold.spec.ts (tested with @playwright/test 1.63.0)
+// tests/threshold.spec.ts (tested with @playwright/test 1.63.0 and 1.66.1)
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
@@ -154,11 +156,12 @@ if (process.env.VARIANT !== "after") {
 }
 ```
 
-Install the two packages, write the baseline, then run the 25 comparisons inside the same image:
+Install the two packages, write the baseline, then run the 25 comparisons inside the same image. The spec uses `import.meta`, so the package has to be an ES module:
 
 ```bash
-npm install -D @playwright/test@1.63.0 @fontsource-variable/inter
-docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.63.0-noble \
+npm init -y && npm pkg set type=module
+npm install -D @playwright/test@1.66.1 @fontsource-variable/inter
+docker run --rm --init --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble \
   bash -c "npx playwright test --update-snapshots=all; VARIANT=after npx playwright test"
 ```
 
@@ -166,9 +169,9 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.63.0-no
 
 Look at the `threshold: 0` column: it is still not exact. In the `#3a3a3a` case, 3,338 pixels changed, and the filter classified 1,448 of them (43%) as anti-aliasing and skipped them. Text is mostly edges, and the detector judges each pixel by its local neighborhood, not by whether the whole glyph changed color.
 
-Playwright 1.63 has no public option to turn the filter off: the comparator never passes pixelmatch's `includeAA` flag. [Issue #39742](https://github.com/microsoft/playwright/issues/39742) (March 2026) asked for it after the detector hid a changed selection border; it was folded into [#32057](https://github.com/microsoft/playwright/issues/32057), which was closed as not planned in May 2026. Changing the comparison is a hard sell: when a contributor proposed updating the vendored pixelmatch, a maintainer answered that "the way we compare pixels is a part of the Playwright contract" ([PR #38039](https://github.com/microsoft/playwright/pull/38039)).
+Playwright has no public option to turn the filter off, still true in 1.66.1: the comparator never passes pixelmatch's `includeAA` flag. [Issue #39742](https://github.com/microsoft/playwright/issues/39742) (March 2026) asked for it after the detector hid a changed selection border; it was folded into [#32057](https://github.com/microsoft/playwright/issues/32057), which was closed as not planned in May 2026. Changing the comparison is a hard sell: when a contributor proposed updating the vendored pixelmatch, a maintainer answered that "the way we compare pixels is a part of the Playwright contract" ([PR #38039](https://github.com/microsoft/playwright/pull/38039)).
 
-There is also a private comparator, `_comparator: "ssim-cie94"`, absent from the docs and the TypeScript types. It ignores `threshold`, skips pixels whose CIE94 color difference is 1.0 or less (a just-noticeable difference), counts changed pixels in flat 3×3 areas, and treats the others as anti-aliasing when the structural similarity of their 31×31 window is at least 0.99 ([source](https://github.com/microsoft/playwright/blob/1b025d7e20a026371cd5f98ba0cdce48892737c8/packages/utils/image_tools/compare.ts)). In our run it failed four of the five changes and passed the `#3a3a3a` text.
+There is also a private comparator, `_comparator: "ssim-cie94"`, absent from the docs and the TypeScript types. It ignores `threshold`, skips pixels whose CIE94 color difference is 1.0 or less (a just-noticeable difference), counts changed pixels in flat 3×3 areas, and treats the others as anti-aliasing when the structural similarity of their 31×31 window is at least 0.99 ([source](https://github.com/microsoft/playwright/blob/4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd/packages/utils/image_tools/compare.ts)). In our run on 1.63.0 it failed four of the five changes and passed the `#3a3a3a` text.
 
 The filter does not absorb environment noise either. On macOS, moving the paragraph by 0.3px changed 2,941 pixels and 203 were still counted, so the default assertion failed. On Linux the same CSS produced a byte-identical screenshot, so the result depends on the platform. Render baselines and comparisons in the same Docker image rather than raising tolerances; [why Playwright screenshots differ between macOS and Linux](/blog/playwright-screenshots-differ-macos-linux) covers the causes.
 
@@ -227,7 +230,7 @@ test("revenue chart", async ({ page }) => {
 
 ## How do Vitest's screenshot options compare?
 
-Vitest's `toMatchScreenshot` works in the same two stages with different names. Two differences: the default `threshold` is 0.1, and the anti-aliasing filter can be turned off with `includeAA: true` ([Vitest docs](https://vitest.dev/api/browser/assertions#pixelmatch-comparator-options)). Since Vitest 4.1 (March 2026), the comparator named `"pixelmatch"` runs `@blazediff/core` ([PR #9514](https://github.com/vitest-dev/vitest/pull/9514)), which uses the same YIQ formula.
+Vitest's `toMatchScreenshot` works in the same two stages with different names. Two differences: the default `threshold` is 0.1, and the anti-aliasing filter can be turned off with `includeAA: true` ([Vitest docs](https://vitest.dev/api/browser/assertions#pixelmatch-comparator-options), same defaults in Vitest 5.1, checked January 2027). Since Vitest 4.1 (March 2026), the comparator named `"pixelmatch"` runs `@blazediff/core` ([PR #9514](https://github.com/vitest-dev/vitest/pull/9514)), which uses the same YIQ formula.
 
 | Playwright `toHaveScreenshot`           | Vitest `comparatorOptions`    |
 | --------------------------------------- | ----------------------------- |
@@ -265,12 +268,30 @@ export default defineConfig({
 
 ## How does Argos measure visual differences?
 
-Argos does not fail a test on a pixel count. Screenshots are uploaded, compared on the server with [odiff](https://github.com/dmtrKovalenko/odiff) (a native engine that uses the same YIQ distance), and changes are reviewed and approved on the pull request. By default, each comparison runs two odiff passes that ignore anti-aliased pixels ([source](https://github.com/argos-ci/argos/blob/41b35d51b58639ea33b611de3352056d2fa62da0/apps/backend/src/screenshot-diff/diff/image/index.ts)):
+Argos does not fail a test on a pixel count. Screenshots are uploaded and compared on the server with [iris](https://github.com/argos-ci/iris), our open-source diff engine, which measures the same YIQ distance and skips anti-aliased pixels. Changes are then reviewed and approved on the pull request.
 
-- a base pass at an odiff threshold of 0.15, which ignores a few dozen scattered pixels on a 1280×720 screenshot;
-- a color-sensitive pass at 0.0225, which only counts when at least 3% of the image changed.
+Instead of one color threshold and one pixel count, a comparison runs several **detectors**. Each pairs a color threshold with a minimum area, and one that fires is enough. The default preset, `standard`, has two:
 
-These two passes are the `standard` preset, the default. A `diff` option per screenshot, or a project setting, picks another preset, from `strict` to `relaxed`, or your own color thresholds and minimum areas. We ran the five pairs above through a local copy of that logic with odiff-bin 4.5.0. At the default, Argos flagged the `#666666` text, the 1px shift and the font-weight change, and it did not flag the `#3a3a3a` text or the border change. With the older `threshold` option at 0.05, it flagged all five. The `strict` preset, which counts every changed pixel except anti-aliasing, is stricter on both color and area, so it flags them too:
+- above 0.15, on at least 20 pixels (or 0.02% of a small image), for sharp changes;
+- above 0.0225, on at least 3% of the image, for a faint color shift over a large area.
+
+We ran the five pairs above through each preset with `argos diff`, which compares two folders locally, without an account or an upload:
+
+| Change                        | `tolerant` | `standard` (default) | `sensitive` | `strict` |
+| ----------------------------- | ---------- | -------------------- | ----------- | -------- |
+| Text `#333333` to `#3a3a3a`   | unchanged  | unchanged            | unchanged   | changed  |
+| Text `#333333` to `#666666`   | unchanged  | changed              | changed     | changed  |
+| Border `#e5e7eb` to `#d1d5db` | unchanged  | unchanged            | unchanged   | changed  |
+| Button moved 1px down         | changed    | changed              | changed     | changed  |
+| Font weight 400 to 500        | changed    | changed              | changed     | changed  |
+
+To try it on your own screenshots (`@argos-ci/cli` 7.5.0 here):
+
+```bash
+npx @argos-ci/cli diff ./before ./after --diff standard
+```
+
+The default misses the `#3a3a3a` text and the border, like Playwright at 0.1. Set a stricter preset for a whole project, or for the screenshots where a subtle color matters:
 
 ```ts
 // tests/settings.spec.ts
@@ -309,7 +330,7 @@ Prefer `maxDiffPixels`, set only on the assertions that need it. A ratio grows w
 
 ### Can I turn off anti-aliasing detection in Playwright?
 
-Not in Playwright 1.63: `toHaveScreenshot` never passes pixelmatch's `includeAA` flag, and the request to expose it was closed as not planned. Vitest exposes it as `includeAA: true`. Playwright's private `_comparator: "ssim-cie94"` is a different, undocumented algorithm, so don't build on it.
+Not as of Playwright 1.66.1 (January 2027): `toHaveScreenshot` never passes pixelmatch's `includeAA` flag, and the request to expose it was closed as not planned. Vitest exposes it as `includeAA: true`. Playwright's private `_comparator: "ssim-cie94"` is a different, undocumented algorithm, so don't build on it.
 
 ### Why do anti-aliasing differences still fail sometimes?
 

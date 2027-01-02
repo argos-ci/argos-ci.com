@@ -66,6 +66,20 @@ function createMdxAnchor(scheduledPaths: ReadonlySet<string>) {
 }
 
 /**
+ * Table used in MDX content. A table wider than the screen scrolls in its own
+ * container: the page clips its horizontal overflow, which would make the last
+ * columns unreachable on a phone. The container carries the margins that `prose`
+ * gives to a table, so the spacing is the same as without it.
+ */
+function MdxTable(props: ComponentProps<"table">) {
+  return (
+    <div className="my-7 overflow-x-auto [:is(h2,h3,h4,hr)+&]:mt-0">
+      <table {...props} className="my-0!" />
+    </div>
+  );
+}
+
+/**
  * Get the MDX source of a MDX file.
  */
 export async function getDocMdxSource(
@@ -79,7 +93,11 @@ export async function getDocMdxSource(
   ]);
   const result = await compileMDX({
     source,
-    components: { a: createMdxAnchor(scheduledPaths), ...options.components },
+    components: {
+      a: createMdxAnchor(scheduledPaths),
+      table: MdxTable,
+      ...options.components,
+    },
     options: {
       scope: options.scope,
       blockJS: false,

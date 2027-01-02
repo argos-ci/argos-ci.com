@@ -1,67 +1,62 @@
 ---
-title: "Enforce API stability with Zod and Argos"
-description: "Argos and Zod are the ultimate duo for ensuring API stability across your whole app at low cost."
+title: "Catch breaking API changes with Zod and visual tests"
+description: "Validate API responses with Zod and run Playwright against the real API: the schema names the field that changed, the screenshot shows the page that broke."
 category: guides
 author: jeremy
 date: 2023-12-12
-updatedAt: 2026-12-02
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of nested schema layers validated by a bracket that feeds into a visual comparison"
 ---
 
-API changes frequently result in broken applications, largely due to the difficulty in monitoring their ripple effects. This article discusses the practical benefits of using Zod to enforce API stability and detect regressions through visual testing with Argos.
+To catch an API change before it breaks your app, validate each response with a [Zod](https://zod.dev/) schema, and run your end-to-end tests against the real API with a screenshot of every page. The schema tells you which field changed. The screenshot tells you which page broke, and what users would have seen.
 
 <MainImage />
 
-Let's see the advantages of this method before diving into the technical stuff.
+TypeScript doesn't help here. `await response.json()` returns `any`, so the type you give it is a promise about the API, not a check.
 
-**Key Benefits for Developers**
+## Validate the response where it enters the app
 
-- **Fast Feedback**: Quick identification of API contract issues.
-- **Reliability**: Detects both type and visual regressions effectively.
-- **High Coverage**: Covers all pages with a single line of code.
-- **No Maintenance**: No need to update your tests when UI or API changes.
+Write the schema once, and parse every response with it:
 
-## Zod: Streamlining Type Safety
-
-[Zod](https://zod.dev/) is a TypeScript-first library for schema declaration and validation. As it excels in enforcing type safety, we can use it to ensuring API response integrity and maintains the API contract over time.
-
-**With this method frontend developers can rely on type safety, while backend developers can quickly identify regressions in API responses.**
-
-```typescript
-// Zod schema example for API response testing
+```ts
+// src/api/sneakers.ts
 import * as z from "zod";
 
 const SneakerSchema = z.object({
   id: z.number(),
+  name: z.string(),
   picture: z.string(),
   price: z.number(),
-  description: z.string(),
-  brand: z.string(),
 });
 
-const getSneakers = async () => {
+export const SneakersSchema = z.array(SneakerSchema);
+
+export async function getSneakers() {
   const response = await fetch("/api/sneakers");
-  if (!response.ok) throw new Error("API error");
-  const data = await response.json();
-  return z.array(SneakerSchema).parse(data); // Validates against the schema
-};
+  if (!response.ok) {
+    throw new Error(`GET /api/sneakers returned ${response.status}`);
+  }
+  // Throws a ZodError when the response doesn't match the schema.
+  return SneakersSchema.parse(await response.json());
+}
 ```
 
-Zod can be used to ensure API integrity, but manually checking each route response after each update is impractical. Argos streamlines this, safeguarding the entire app more efficiently.
+If the API starts to return `price` as a string, `parse` throws at the boundary, with the path of the field. Without it, the string travels through the app and fails somewhere else, or doesn't fail at all and shows a wrong price.
 
-## Argos: Simplifying Visual Testing
+What the user sees next depends on your app: an error message if you have an error boundary or your data library handles the error, an empty page if nothing catches it.
 
-[Argos](https://argos-ci.com/docs) integrates with CI/CD pipelines, facilitating UI change verification within pull requests. Basically, it streamlines visual regression detection and gives feedback in GitHub or GitLab directly.
+`z.object` ignores the keys it doesn't know, so a field added to the API breaks nothing. Use `z.strictObject` if you want new fields to fail too.
 
-It takes a few lines in your E2E test suite to cover your whole application:
+## Screenshot the pages against the real API
 
-```typescript
-// Playwright E2E test: screenshot app's pages
+A schema only runs when a page calls the API. An end-to-end test that visits each page runs them all, and a screenshot catches what the page does with the answer:
+
+```ts
+// tests/pages.spec.ts
 import { argosScreenshot } from "@argos-ci/playwright";
 import { test } from "@playwright/test";
 
-const baseUrl = "http://localhost:3000";
 const pages = [
   { name: "homepage", path: "/" },
   { name: "product-list", path: "/explore" },
@@ -69,26 +64,87 @@ const pages = [
   { name: "contact", path: "/contact-us" },
 ];
 
-test("screenshot pages", async ({ page }) => {
-  for (const { name, path } of pages) {
-    await page.goto(`${baseUrl}${path}`);
+for (const { name, path } of pages) {
+  test(name, async ({ page }) => {
+    await page.goto(path);
     await argosScreenshot(page, name);
-  }
-});
+  });
+}
 ```
 
-## The Combined Impact of Zod and Argos
+**Don't mock the API in these tests.** With `page.route()`, the test passes with the response you recorded, whatever the API returns today. Run them against the API started in CI with a fixed dataset, or against a staging environment. Fixed data also keeps the screenshots stable from one run to the next.
 
-Utilizing Zod in tandem with Argos empowers developers to swiftly pinpoint and address broken pages caused by API modifications throughout their application.
-
-When Zod flags a type error during runtime, it throws an error in console and render a blank page. That's where Argos steps in to detect this visual regression, and then delivers prompt feedback during code reviews, enhancing the overall development process.
+In the example below, we added a Zod schema that the response of the product page didn't match. The page rendered empty, and [Argos](/) reported the change on the pull request:
 
 ![Argos check status on GitHub pull request](/assets/articles/zod-and-argos/argos-check-status.png)
 
 [![Zod error detected in Argos](/assets/articles/zod-and-argos/zod-error-in-argos.png)](https://app.argos-ci.com/argos-ci/snkr-shop/builds/24/67606393)
 
-The synergy of Argos and Zod redefine API contract testing, seamlessly bridging data integrity with UI consistency.
+## Name the field in the test failure
 
-## Conclusion
+An empty page tells you something broke, not what. Check the response with the same schema in the test, and the failure says it:
 
-This powerful combination not only makes monitoring API changes across applications both efficient and cost-effective but also integrates effortlessly into your workflow. It's a toolset that empowers developers with rapid feedback, streamlining the path to a more robust and swiftly delivered product.
+```ts
+// tests/explore.spec.ts
+import { argosScreenshot } from "@argos-ci/playwright";
+import { expect, test } from "@playwright/test";
+import * as z from "zod";
+
+import { SneakersSchema } from "../src/api/sneakers";
+
+test("product list", async ({ page }) => {
+  const responsePromise = page.waitForResponse("**/api/sneakers");
+  await page.goto("/explore");
+  const response = await responsePromise;
+
+  const result = SneakersSchema.safeParse(await response.json());
+  expect(result.success, result.error && z.prettifyError(result.error)).toBe(
+    true,
+  );
+
+  await argosScreenshot(page, "product-list");
+});
+```
+
+With a `price` returned as a string, the test fails with this message:
+
+```text
+Error: ✖ Invalid input: expected number, received string
+  → at [0].price
+```
+
+## Review the response itself
+
+Some changes are valid for the schema and still worth a look: a field that is now empty, a date in another format, twice as many items. You can save the response as a file and let Argos compare it like a screenshot, as a line diff:
+
+```ts
+// tests/api.spec.ts
+import { mkdir, writeFile } from "node:fs/promises";
+
+import { test } from "@playwright/test";
+
+test("sneakers response", async ({ request }) => {
+  const response = await request.get("/api/sneakers");
+  await mkdir("./snapshots/api", { recursive: true });
+  await writeFile(
+    "./snapshots/api/sneakers.json",
+    JSON.stringify(await response.json(), null, 2),
+  );
+});
+```
+
+Upload the folder after the tests, under its own build name so that it doesn't mix with the screenshots:
+
+```bash
+npm exec -- argos upload ./snapshots --files "**/*.json" --build-name api
+```
+
+See [compare non-image files](/docs/learn/how-to-guides/visual-coverage/compare-non-image-files) for the supported formats. Leave out the values that change on each run, such as timestamps and generated ids.
+
+## What this doesn't catch
+
+- **Pages no test visits.** A schema only protects the code that runs.
+- **Responses for other users.** An empty list, an error or a large account each need their own test.
+- **Changes deployed by another team.** These tests run on your pull requests. If the API ships from another repository, run them on a schedule too, or have both sides check a shared contract with a tool such as [Pact](https://docs.pact.io/).
+
+If you start from zero, add the schemas first: they protect production as well as tests. Then follow the [Playwright quickstart](/docs/quickstart/playwright-quickstart) to get the screenshots reviewed on your pull requests.

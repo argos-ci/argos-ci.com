@@ -1,10 +1,10 @@
 ---
 title: "Screenshot testing: the complete guide"
-description: "What screenshot testing is, how it works, and how to set it up: capture strategies, baseline management, CI integration, and the best tools in 2026."
+description: "What screenshot testing is and how to set it up: capture strategies, baseline management, CI integration, and how the main tools compare in 2027."
 category: guides
 author: jeremy
 date: 2026-08-13
-updatedAt: 2026-10-21
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of the screenshot testing flow: capture, baselines, CI, and comparison"
 related:
@@ -50,7 +50,7 @@ There are three capture levels, and mature teams usually combine two of them.
 
 Storybook stories are ideal screenshot subjects: isolated, deterministic, no login flows or seeded databases. One story equals one screenshot, so coverage grows automatically as your design system grows.
 
-With the [Argos Storybook addon](/docs/quickstart), every story becomes a visual test, and the same addon works with Storybook's Vitest integration. Component screenshots are also cheap: Argos bills Storybook screenshots at $0.0015 each beyond the included quota, versus $0.003 for standard ones.
+With the [Argos Storybook SDK](/docs/quickstart/storybook-quickstart), every story becomes a visual test, run by Storybook's Vitest addon, or by the older Test Runner up to Storybook 10. Component screenshots are also cheap: Argos bills Storybook screenshots at $0.0015 each beyond the included quota, versus $0.003 for standard ones.
 
 ### Page level with Playwright or Cypress E2E tests
 
@@ -82,11 +82,11 @@ This is also the escape hatch for exotic setups: PDF renders, canvas output, ter
 
 Baseline management is the part that makes or breaks screenshot testing at scale. There are two strategies.
 
-**Baselines committed to Git.** Playwright's `toHaveScreenshot` and BackstopJS store baseline images in your repository. It's free and self-contained, but it degrades as you grow: rendering is platform-dependent (a screenshot taken on macOS won't match one from Linux CI, so baselines must be regenerated in Docker or committed from CI), the repo gets heavy with binary files, and there's no review UI: you approve changes by committing new PNGs. We've written up the failure modes in detail in [Playwright visual testing limits](/blog/playwright-visual-testing-limits).
+**Baselines committed to Git.** Playwright's `toHaveScreenshot` and BackstopJS store baseline images in your repository. It's free and self-contained, but it degrades as you grow: rendering is platform-dependent (a screenshot taken on macOS won't match one from Linux CI, so baselines must be regenerated in Docker or committed from CI), the repo gets heavy with binary files, and there's no review UI: you approve changes by committing new images. We measured when that stops being worth it in [should you commit screenshot baselines to Git?](/blog/commit-screenshot-baselines-git)
 
-**Baselines resolved from Git history in the cloud.** Argos stores screenshots on its platform and picks the baseline automatically: for a PR, it's the screenshots from the merge-base commit on your main branch. No baseline branches to maintain, no "update snapshots" commits polluting your history, no per-branch baseline configuration in a dashboard. When you merge, the build on your main branch becomes the reference for the next PR, the same way Git itself thinks about ancestry.
+**Baselines resolved from Git history in the cloud.** Argos stores screenshots on its platform and [picks the baseline](/docs/learn/platform-fundamentals/baseline-build) automatically: for a PR, it's the latest approved build at or before the point where your branch left the base branch. There are no "update snapshots" commits in your history and no baseline branches to maintain. When you merge, the build on your main branch becomes the reference for the next PR.
 
-The second model is what makes screenshot testing viable for teams. Baselines stay correct even with stacked branches, reverts, and partial CI re-runs, because they're derived from the commit graph rather than manually assigned.
+The second model suits teams better. Baselines stay correct with stacked branches, rebases and reverts, because they're derived from the commit graph rather than assigned by hand. Its cost is a service to depend on, and a bill past the free tier.
 
 ## What does the CI integration look like?
 
@@ -94,39 +94,43 @@ The standard pattern, on any CI provider:
 
 1. Run your test suite (Playwright, Cypress, Storybook) as usual; the Argos SDK collects screenshots during the run.
 2. The SDK uploads them at the end of the run. Parallel shards are supported and [unlimited parallelization is included](/pricing), so you don't restructure your pipeline.
-3. Argos compares against the baseline build and posts a **commit status** on the PR: green if nothing changed, failing with "waiting for your decision" if diffs need review.
+3. Argos compares against the baseline build and posts a **commit status** on the PR: green if nothing changed, failing with "waiting for your decision" if diffs need review. A project can [report it as pending instead](/docs/learn/integrations/github-integration#status-while-awaiting-review); either way, the merge is blocked once the check is required.
 4. Reviewers approve or reject diffs in the Argos UI (with [comments and threads](/review) for anything ambiguous). Approval flips the status to green and unblocks the merge.
 
-That's the whole contract: visual changes block the merge until a human approves them, exactly like a code review. On GitHub, Argos supports OIDC authentication and partial re-runs of GitHub Actions jobs; GitLab is supported too. Setup is one SDK install plus a token; the [getting started guide](/docs/quickstart) covers each framework.
+Visual changes then block the merge until someone approves them, like a code review. The step-by-step setups are in [blocking a pull request until visual changes are approved](/blog/github-actions-visual-approval) for GitHub and [Playwright visual testing on GitLab CI](/blog/gitlab-ci-visual-testing). Setup is one SDK install plus a project API key, or [OIDC without a key](/docs/learn/integrations/github-actions-authentication) on GitHub Actions; the [getting started guide](/docs/quickstart) covers each framework.
 
 ## Screenshot testing best practices
 
-**Stabilize before you scale.** Flaky diffs kill adoption faster than anything else. Before adding hundreds of screenshots, eliminate nondeterminism: wait for fonts and images to load, freeze animations and time-dependent content, hide carets and scrollbars. Good SDKs do most of this automatically (see [how Argos stabilizes screenshots](/blog/screenshot-stabilization)), but app-level randomness (dates, avatars, live data) is yours to pin down.
+**Stabilize before you scale.** People stop reading diffs that are wrong half the time. Before adding hundreds of screenshots, eliminate nondeterminism: wait for fonts and images to load, freeze animations and time-dependent content, hide carets and scrollbars. SDKs do most of this for you (see [how Argos stabilizes screenshots](/blog/screenshot-stabilization)), but app-level randomness (dates, avatars, live data) is yours to pin down. [How to fix flaky visual tests](/blog/fix-flaky-visual-tests) takes each cause in turn.
 
 **Treat review as part of code review.** A visual diff nobody looks at is worthless. Make the screenshot check required on PRs, and make approving diffs the PR author's or reviewer's explicit job. Argos also exposes builds through a [CLI and REST API](/ai-agents), so coding agents can inspect diffs and submit reviews as part of an automated workflow.
 
-**Use thresholds surgically, not globally.** A per-screenshot sensitivity threshold is the right tool for a stubbornly noisy screenshot (say, an embedded map). A global tolerance is how real one-pixel regressions slip through. Default to exact comparison and loosen individual screenshots only when you've confirmed the noise is unfixable.
+**Loosen one screenshot, not the whole suite.** A looser comparison is the right tool for a screenshot you can't stabilize, such as an embedded map. Applied everywhere, it lets real regressions through. In Argos, the `diff` option sets it per screenshot: `argosScreenshot(page, "map", { diff: "relaxed" })`. The default preset, `standard`, ignores anti-aliasing and changes of fewer than 20 pixels; pick `strict` where a one-shade color change matters ([all the presets](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#presets)).
 
 **Start small, then grow with your design system.** Ten screenshots of your most important pages catch more real bugs than five hundred rushed ones that everyone rubber-stamps. Add coverage as stability proves out.
 
 ## Which screenshot testing tool should you use?
 
-As of October 2026, the landscape looks like this (see the [full tool comparison](/blog/best-visual-regression-testing-tools) for details):
+Here is how the main tools compare, with prices checked in January 2027 (see the [full tool comparison](/blog/best-visual-regression-testing-tools) for details):
 
 | Tool                              | Pricing                                     | Capture model                             | Baselines                               | Best for                                                                                 |
 | --------------------------------- | ------------------------------------------- | ----------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------- |
 | [Argos](/pricing)                 | Free 5,000/mo, then $100/mo flat            | Local, in your real test browser          | Automatic from Git history              | Teams on Playwright/Cypress/Storybook who want cloud review at a flat price; open source |
 | [Percy](/compare/percy)           | Free 5,000/mo, then $199/mo billed annually | Cloud re-rendering across widths/browsers | From Git (merge base or default branch) | Cross-browser rendering coverage via BrowserStack                                        |
-| [Chromatic](/compare/chromatic)   | Free 5,000/mo, then $179/mo                 | Cloud rendering of stories                | From Git history, per branch            | Storybook-centric teams (built by Storybook maintainers)                                 |
+| [Chromatic](/compare/chromatic)   | Free 5,000/mo, then $179/mo                 | Cloud rendering of stories or DOM         | From Git history, per branch            | Storybook-centric teams (built by Storybook maintainers)                                 |
 | [Applitools](/compare/applitools) | From $667/mo, billed annually               | Cloud, Visual AI comparison               | Cloud-managed                           | Large enterprises needing AI-based diff filtering                                        |
 | Playwright `toHaveScreenshot`     | Free                                        | Local                                     | Committed to Git                        | Small projects, single-platform teams                                                    |
 | [BackstopJS](/compare/backstopjs) | Free, self-hosted                           | Local (Puppeteer/Playwright)              | Committed to Git                        | Self-hosted setups with no review UI needs                                               |
 
-Each of these has a real strength: Chromatic's Storybook integration is the deepest available, Percy's cloud rendering gives true cross-browser output, and Applitools' Visual AI filters noise well at enterprise scale. For most product teams, though, Argos is the strongest overall pick: it captures in the browser your tests already run (so diffs match reality), resolves baselines from Git automatically, includes unlimited parallelization, diffs non-image files too, and costs a fraction of the alternatives, with a free tier for individual developers generous enough to run a real project.
+- **Choose Chromatic** if Storybook is where your team works: it is made by Storybook's maintainers, and it renders stories in Chrome, Safari, Firefox and Edge.
+- **Choose Percy** if you need browsers you don't run in CI, from a single capture.
+- **Choose Applitools** if your suite can't be stabilized and you accept a model deciding which differences matter.
+- **Choose Playwright or BackstopJS** if one or two people review the changes and everything should stay in the repository.
+- **Choose Argos** if your tests already run in Playwright, Storybook, Vitest or Cypress and you want to review what that browser rendered. Baselines come from Git history, text files are diffed next to images, and extra screenshots cost $0.003 each ([pricing compared](/blog/visual-testing-pricing)).
 
 ## Conclusion
 
-Screenshot testing is the cheapest insurance you can buy against shipping a broken UI: capture, compare, review, approve. Start with a handful of screenshots on your most important pages or stories, stabilize them until diffs are trustworthy, put the check on every PR, and grow coverage from there. The tooling has matured to the point where the setup is an afternoon, not a sprint.
+Screenshot testing is a loop: capture, compare, review, approve. Start with a handful of screenshots on your most important pages or stories, stabilize them until every diff means something, require the check on every PR, and grow coverage from there.
 
 ## FAQ
 
@@ -136,7 +140,7 @@ Nearly. Visual regression testing is the goal (catching unintended UI changes), 
 
 ### How many screenshots should I start with?
 
-Start with 10–30 covering your highest-traffic pages or most reused components. It's better to have a small, stable suite that people trust than broad coverage that produces noisy diffs. Expand once your approval workflow feels routine.
+Start with 10 to 30 covering your highest-traffic pages or most reused components. It's better to have a small, stable suite that people trust than broad coverage that produces noisy diffs. Expand once your approval workflow feels routine.
 
 ### Do I need a paid tool, or is Playwright's built-in screenshot testing enough?
 
@@ -148,4 +152,4 @@ Yes. Capture screenshots with any mobile framework (XCUITest, Espresso, Maestro,
 
 ### What about screenshots that are always slightly different?
 
-First stabilize the cause: wait for fonts and images, freeze animations, mock dynamic data. For the rare screenshot that stays noisy (embedded maps, video thumbnails), apply a per-screenshot sensitivity threshold rather than loosening comparison globally.
+First stabilize the cause: wait for fonts and images, freeze animations, mock dynamic data. For the rare screenshot that stays noisy (embedded maps, video thumbnails), loosen the comparison of that screenshot alone (`diff: "relaxed"` in Argos, `threshold` or `maxDiffPixels` in Playwright) instead of the whole suite's.

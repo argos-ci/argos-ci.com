@@ -4,7 +4,7 @@ description: "Flaky visual tests come from a short list of root causes: fonts, a
 category: guides
 author: greg
 date: 2026-08-04
-updatedAt: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of four screenshots each showing a different flakiness artifact, followed by one clean stable frame"
 related:
@@ -13,7 +13,7 @@ related:
   - images-stabilization
 ---
 
-A flaky visual test is a test whose screenshot changes between runs even though the code under test did not. The diff is real (pixels really changed), but the cause is nondeterministic rendering: a font that loaded late, an animation caught mid-frame, a lazy-loaded image, a timestamp, or a GPU rendering text slightly differently. The good news is that the list of root causes is short and every one of them has a known fix.
+A flaky visual test is a test whose screenshot changes between runs even though the code under test did not. The diff is real (pixels really changed), but the cause is nondeterministic rendering: a font that loaded late, an animation caught mid-frame, a lazy-loaded image, a timestamp, or a GPU rendering text slightly differently. The list of root causes is short, and each one has a known fix.
 
 <MainImage />
 
@@ -21,22 +21,31 @@ A flaky visual test is a test whose screenshot changes between runs even though 
 
 In visual testing, flakiness almost never means "the diff algorithm is wrong." The screenshot really does differ from the baseline. The problem is that the difference comes from unstable rendering conditions, not from your code. That distinction matters because it tells you where to fix it: **make the page deterministic before capture**, and only then tune tolerance on the comparison side.
 
-Flaky visual tests are expensive in a specific way. Each false positive trains reviewers to click "approve" without looking, which is how real regressions slip through. Fixing flakiness is not about comfort, it's about keeping the signal trustworthy.
+Flaky visual tests are expensive in a specific way. Each false positive trains reviewers to click "approve" without looking, which is how real regressions slip through. Fixing flakiness keeps the signal trustworthy.
 
-Below are the seven root causes I see most often across the projects using [Argos](/docs/quickstart), with the concrete fix for each.
+## How do you find flaky screenshots?
+
+Run the suite several times on the same commit. Nothing changed, so every screenshot that differs is flaky:
+
+```bash
+npx playwright test --repeat-each=10
+```
+
+With `toHaveScreenshot` and existing baselines, a stable screenshot passes ten times out of ten, and a flaky one fails some of the runs. Do it in CI or in the Docker image you use for baselines, or you will find machine differences instead. On a large suite, pass the path of the spec files you suspect.
+
+Below are the seven root causes we see most often across the projects using [Argos](/docs/quickstart), with the fix for each.
 
 ## Why do web fonts cause flaky screenshots?
 
 Web fonts load over the network. If the screenshot fires before the font arrives, the browser renders the fallback font, and every text node on the page shifts by a few pixels. This is the single most common source of full-page diffs.
 
-The fix is to wait for the [CSS Font Loading API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Font_Loading_API) to settle before capturing:
+The fix is to wait for the [CSS Font Loading API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Font_Loading_API) to settle before capturing. Playwright does it for you: `toHaveScreenshot` and `page.screenshot()` both wait for the fonts the page requested. With a tool that doesn't, wait for it yourself:
 
 ```ts
 await page.evaluate(() => document.fonts.ready);
-await expect(page).toHaveScreenshot();
 ```
 
-Also make sure your test environment actually serves the fonts. A font that 404s in CI but loads locally produces baselines that never match.
+What no wait can fix is a font that never arrives. Make sure your test environment serves the fonts, from your own server instead of a font CDN when you can. A font that 404s in CI but loads locally produces baselines that never match.
 
 ## How do you disable animations and transitions in screenshot tests?
 
@@ -63,17 +72,20 @@ Two caveats:
 
 Images fail in two ways: they load after the screenshot (blank rectangle in one run, photo in the next), or lazy loading (`loading="lazy"`, IntersectionObserver-based components) never triggers because the element is below the fold when the capture happens.
 
-Wait for every image in the DOM to be decoded before capturing:
+Load the lazy images first, then wait for every image before capturing:
 
 ```ts
+await page.evaluate(() => {
+  for (const img of document.images) img.loading = "eager";
+});
 await page.waitForFunction(() =>
-  Array.from(document.images).every(
-    (img) => img.complete && img.naturalWidth > 0,
-  ),
+  Array.from(document.images).every((img) => img.complete),
 );
 ```
 
-For lazy loading, either scroll the page once to trigger loading, or disable lazy loading in your test environment. And beware of responsive images: `srcset` can make the browser pick a different asset between runs depending on timing. We documented that rabbit hole in [our journey to image stabilization](/blog/images-stabilization).
+Without the first step, the wait never ends on a page with a lazy image below the fold: the browser hasn't requested it. A broken image counts as complete, so it shows up in the screenshot instead of blocking the test.
+
+Components that load images with their own `IntersectionObserver` ignore the `loading` attribute. Scroll the page once to trigger them, or turn lazy loading off in your test environment. And beware of responsive images: `srcset` can make the browser pick a different asset between runs depending on timing. We documented that rabbit hole in [our journey to image stabilization](/blog/images-stabilization).
 
 ## How do you handle network-dependent content?
 
@@ -116,7 +128,17 @@ Two-part fix:
 1. **Capture in one canonical environment.** Always generate screenshots in CI (or in the same Docker image everywhere), never mix local and CI baselines.
 2. **Tolerate sub-pixel noise on the comparison side.** Anti-aliasing differences are 1-pixel-wide edges around glyphs; a good diff algorithm can ignore them without masking real changes.
 
-You cannot fully eliminate this class with page-level fixes. It's the main reason a diffing platform earns its keep.
+In headless Chromium, two launch flags remove the most variable parts of text rendering:
+
+```ts
+use: {
+  launchOptions: {
+    args: ["--disable-lcd-text", "--font-render-hinting=none"],
+  },
+},
+```
+
+They [reduce text noise](/docs/learn/reliability-and-flakiness/flaky-tests/stabilize-text-rendering) between two Linux machines. They don't make macOS and Linux match.
 
 ## How do viewport and scrollbar differences break visual tests?
 
@@ -129,13 +151,13 @@ use: {
 },
 ```
 
-Scrollbars are the sneaky variant: macOS uses overlay scrollbars (zero width), Linux and Windows use classic scrollbars that consume ~15px of layout. A page that scrolls in CI but not locally renders at different content widths. Capture in a consistent environment and hide scrollbars with CSS (`::-webkit-scrollbar { display: none }`) if they appear in your captures.
+Scrollbars are the sneaky variant: macOS uses overlay scrollbars (zero width), Linux and Windows use classic scrollbars that consume ~15px of layout. A page that scrolls in one and not the other renders at different content widths. Playwright hides scrollbars in headless Chromium, so this mostly affects headed runs and other browsers. Capture in a consistent environment and hide scrollbars with CSS (`::-webkit-scrollbar { display: none }`) if they appear in your captures.
 
 ## What does Argos fix for you automatically?
 
-Everything above is fixable by hand. The question is whether you want to maintain that stabilization code in every project, forever. Argos ships most of it in the SDK and handles the rest on the platform side.
+Everything above is fixable by hand. Argos ships most of it in the SDK, so you don't maintain that code in every project, and tracks what still flakes.
 
-**SDK auto-stabilization.** The `argosScreenshot` command from [`@argos-ci/playwright`](/docs/quickstart/playwright-quickstart) (and the Cypress, Puppeteer, and WebdriverIO equivalents) waits for fonts to load, images to be decoded, the network to be idle, and `[aria-busy]` loaders to disappear before capturing. It also hides carets and scrollbars and pauses CSS animations. The full checklist is in our [screenshot stabilization guide](/blog/screenshot-stabilization).
+**SDK auto-stabilization.** The `argosScreenshot` command from [`@argos-ci/playwright`](/docs/quickstart/playwright-quickstart) (and its Cypress and Puppeteer equivalents) waits for fonts, for images including lazy ones, and for visible `aria-busy` loaders to disappear before capturing. It also hides carets and scrollbars and pauses GIFs, and the Playwright and Cypress SDKs stop CSS animations. It does [not wait for the network to be idle](/docs/learn/reliability-and-flakiness/flaky-tests/wait-for-loading#what-argos-waits-for), so mark the regions that load data with `aria-busy`. Videos, canvases and JavaScript animations stay yours to pause or hide. The full checklist is in our [screenshot stabilization guide](/blog/screenshot-stabilization).
 
 ```ts
 import { argosScreenshot } from "@argos-ci/playwright";
@@ -146,7 +168,7 @@ test("homepage", async ({ page }) => {
 });
 ```
 
-**Diff sensitivity per screenshot.** For screenshots that stay noisy (canvas rendering, embedded maps), you can relax sensitivity on that one capture instead of your whole suite. The `diff` option takes a preset, from `strict` to `relaxed`, with a `standard` default tuned to absorb anti-aliasing noise:
+**Diff sensitivity per screenshot.** For screenshots that stay noisy (canvas rendering, embedded maps), you can relax sensitivity on that one capture instead of your whole suite. The `diff` option takes a [preset](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#presets), from `strict` to `relaxed`. Every preset ignores anti-aliasing, and the default, `standard`, reports changes from 20 pixels:
 
 ```ts
 await argosScreenshot(page, "dashboard-chart", {
@@ -154,15 +176,19 @@ await argosScreenshot(page, "dashboard-chart", {
 });
 ```
 
-**Flaky test detection.** Argos surfaces flaky test signals in the UI, so a screenshot that keeps changing without related code changes gets flagged instead of silently eroding trust.
+**Flaky test detection.** A screenshot that changes on your main branch, where nobody is trying to change it, is suspect. Argos gives each one a [flakiness score](/docs/learn/reliability-and-flakiness/test-page#read-the-metrics) from those builds. In a review, it also shows how many times this exact change came back in the last seven days: from the second time, it is called flaky.
 
-**Retries shown separately.** Playwright test retries are displayed separately in the Argos UI, so a test that passed on retry is visible as such rather than hiding intermittent failures. Combined with the [Playwright trace viewer integration](/stabilize#debug), you can open the trace of the flaky run and see exactly what the page was doing at capture time.
+**Ignoring one change, not the screenshot.** When a flake can wait, [ignore that change](/docs/learn/reliability-and-flakiness/flaky-test-detection#ignore-changes). Argos recognizes the same diff the next time and stops asking, while any other change to the screenshot still needs a review. A project can also turn on auto-ignore, which does it after three occurrences in seven days by default. An ignored change stays in the flakiness score, because it is silenced, not fixed.
+
+**Checking that the fix held.** Write `Fixes` and the test's ID (`Fixes WEB-XF23D`) in the description of the GitHub pull request that fixes it. Once merged, Argos [marks the test resolved](/docs/learn/reliability-and-flakiness/resolve-flaky-tests), watches later builds of your main branch, and emails the people following the test if it flakes again.
+
+**Retries and traces.** When Playwright retries a test, the failure screenshot of each failed attempt is listed in the build under **Framework retried failures**, so a test that only passed the second time stays visible. With traces on, you can [open the trace](/stabilize#debug) of that attempt and see what the page was doing at capture time.
 
 Because Argos captures screenshots **locally in the real browser your tests already run**, there is no cloud re-rendering step to introduce a second source of nondeterminism: what you saw in your test is exactly what gets diffed.
 
 ## Conclusion
 
-Flaky visual tests are not random. They come from a finite list of causes: fonts, animations, images, network, dynamic data, rendering environments, and viewports, and each has a deterministic fix. Stabilize the page first, capture in one canonical environment, then apply tolerance surgically per screenshot rather than globally. If you'd rather not maintain that machinery yourself, the Argos SDK bakes the stabilization in and the platform flags whatever flakiness remains. You can [get started](/docs/quickstart) with 5,000 free screenshots per month.
+Flaky visual tests are not random. They come from a finite list of causes: fonts, animations, images, network, dynamic data, rendering environments, and viewports, and each has a deterministic fix. Stabilize the page first, capture in one canonical environment, then loosen the comparison of the few screenshots that need it. If you'd rather not maintain that yourself, the Argos SDK does the stabilization and the platform tracks the flakiness that remains. You can [get started](/docs/quickstart) with 5,000 free screenshots per month.
 
 ## FAQ
 
@@ -172,11 +198,11 @@ Because something nondeterministic rendered differently: a web font loaded after
 
 ### Should I just increase the diff threshold to make flaky tests pass?
 
-Not as a first move. A global tolerance high enough to absorb a font swap or a mid-animation frame will also absorb real one-line CSS regressions. Fix determinism at the source first, then use a per-screenshot threshold only for captures that are inherently noisy, like canvas charts or maps.
+Not as a first move. A global tolerance high enough to absorb a font swap or a mid-animation frame will also absorb real one-line CSS regressions. Fix determinism at the source first, then loosen only the captures that are inherently noisy, like canvas charts or maps: `threshold` or `maxDiffPixels` on that assertion in Playwright, `diff: "relaxed"` in Argos.
 
 ### Do test retries fix flaky visual tests?
 
-Retries hide flakiness, they don't fix it. A retry that passes means the unstable condition didn't occur that time, and it will be back. Retries are useful as a safety net while you fix root causes, which is why Argos shows Playwright retries separately instead of blending them into the results.
+Retries hide flakiness, they don't fix it. A retry that passes means the unstable condition didn't occur that time, and it will be back. Retries are useful as a safety net while you fix root causes, which is why Argos lists the failures of retried attempts separately instead of hiding them behind the final pass.
 
 ### Why do my screenshots differ between my laptop and CI?
 
@@ -184,4 +210,4 @@ Font rasterization, anti-aliasing, GPU rendering, and scrollbar widths all diffe
 
 ### Can visual tests ever be 100% flake-free?
 
-You can get very close. Deterministic data, frozen clocks, disabled animations, awaited fonts and images, and a single capture environment eliminate the vast majority of flakiness. What remains (sub-pixel rendering noise) is handled on the comparison side by a diff algorithm designed to ignore anti-aliasing, which is exactly what Argos does by default.
+You can get very close. Deterministic data, frozen clocks, disabled animations, awaited fonts and images, and a single capture environment eliminate the vast majority of flakiness. What remains (sub-pixel rendering noise) is handled on the comparison side: Playwright and Argos both ignore anti-aliased pixels by default.

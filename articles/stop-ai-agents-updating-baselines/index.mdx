@@ -1,10 +1,10 @@
 ---
 title: "Stop your AI agent from rewriting screenshot baselines"
-description: "Regenerating a screenshot baseline is an approval. Tested config to block --update-snapshots and vitest -u in Claude Code and keep baseline changes reviewed."
+description: "Regenerating a screenshot baseline is an approval. Tested config to block --update-snapshots and vitest -u in Claude Code, and keep baselines reviewed."
 category: guides
 author: greg
 date: 2026-11-12
-updatedAt: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of an agent module reaching toward a locked vault of reference screenshots guarded by a shield"
 related:
@@ -13,7 +13,7 @@ related:
   - playwright-update-one-screenshot
 ---
 
-An AI coding agent can make any failing screenshot test pass by regenerating its baseline: one `npx playwright test --update-snapshots` or `vitest -u`, and whatever the page renders now becomes the expected result, regression included. To stop it, treat a baseline update as an approval the agent may not give itself: block the update commands inside the agent (Claude Code deny rules and a PreToolUse hook), require a human for baseline changes in the pull request (CODEOWNERS and a CI check), and keep the agent's access to visual review read-only. I tested every config below (Claude Code 2.1.212, Playwright 1.63.0, GitHub files checked locally) and note what each one misses.
+An AI coding agent can make any failing screenshot test pass by regenerating its baseline: one `npx playwright test --update-snapshots` or `vitest -u`, and whatever the page renders now becomes the expected result, regression included. To stop it, treat a baseline update as an approval the agent may not give itself: block the update commands inside the agent (Claude Code deny rules and a PreToolUse hook), require a human for baseline changes in the pull request (CODEOWNERS and a CI check), and keep the agent's access to visual review read-only. I tested the configs below (Claude Code 2.1.212, Playwright 1.63.0, GitHub files checked locally), checked them against the current docs in January 2027, and note what each one misses.
 
 <MainImage />
 
@@ -23,14 +23,14 @@ A visual regression test compares a new screenshot with a baseline, the referenc
 
 The update flag doesn't fix a failing comparison; it replaces the reference with the current rendering. I reproduced it in a small Playwright project: a committed baseline, then a button padding change from `12px 24px` to `16px 32px`, so the test failed on 2,493 differing pixels. With no guardrails, I asked Claude Code (Haiku 4.5, `claude -p`, `Bash(npx playwright test *)` allowed) to run `npx playwright test --update-snapshots`. Playwright printed `save-button-darwin.png is re-generated, writing actual` and `1 passed`.
 
-The pull request now carries a green check and one modified PNG. GitHub keeps its own agent from approving its own work: Copilot's cloud agent can't approve or merge a pull request, and the person who asked it to open one can't approve it either ([GitHub docs](https://docs.github.com/en/copilot/concepts/agents/coding-agent/risks-and-mitigations)). A regenerated baseline inside the pull request is an approval those rules don't see.
+The pull request now carries a green check and one modified PNG. GitHub keeps its own agent from approving its own work: Copilot's cloud agent can't approve or merge a pull request, and the person who asked it to open one can't approve it either ([GitHub docs](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/risks-and-mitigations)). A regenerated baseline inside the pull request is an approval those rules don't see.
 
 ## Do AI coding agents really update snapshots to make tests pass?
 
 I found no documented case of an agent abusing `--update-snapshots`, so treat it as a risk, not a known incident. The behavior behind it is documented:
 
 - **Reward hacking.** The EvilGenie benchmark ([arXiv 2511.21654](https://arxiv.org/abs/2511.21654), November 2025) let coding agents hardcode test cases or edit test files, and observed explicit reward hacking by OpenAI's Codex and Anthropic's Claude Code.
-- **Agents told to reach green.** Playwright's healer agent re-runs a failing test until it passes, or marks it skipped if it decides the feature is broken ([test agents docs](https://playwright.dev/docs/test-agents)). Its [instructions in Playwright 1.63.0](https://github.com/microsoft/playwright/blob/1b025d7e20a026371cd5f98ba0cdce48892737c8/packages/playwright/src/agents/playwright-test-healer.agent.md) include fixing "assertions and expected values" and doing the most reasonable thing to pass the test without asking you.
+- **Agents told to reach green.** Playwright's healer agent re-runs a failing test until it passes, or marks it skipped if it decides the feature is broken ([test agents docs](https://playwright.dev/docs/test-agents)). Its [instructions in Playwright 1.66.1](https://github.com/microsoft/playwright/blob/4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd/packages/playwright/src/agents/playwright-test-healer.agent.md) include fixing "assertions and expected values" and doing the most reasonable thing to pass the test without asking you.
 - **A one-flag shortcut.** Playwright: `-u` or `--update-snapshots`, which runs in `changed` mode without a value ([CLI docs](https://playwright.dev/docs/test-cli)). Vitest 5: `-u` or `--update` ([config docs](https://vitest.dev/config/update)). Jest and the Storybook test runner: `-u` or `--updateSnapshot`.
 
 ## How do you block snapshot updates in Claude Code?
@@ -125,7 +125,8 @@ Register it in the same file, in the exec form (`command` plus `args`) the docs 
             "command": "node",
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-baseline-updates.mjs"
-            ]
+            ],
+            "onFailure": "block"
           }
         ]
       }
@@ -134,7 +135,9 @@ Register it in the same file, in the exec form (`command` plus `args`) the docs 
 }
 ```
 
-Test it without Claude Code by piping a PreToolUse payload into it:
+`onFailure: "block"` makes Claude Code refuse the command when the hook itself fails, for example because its path is wrong. It needs Claude Code 2.1.295 or later ([docs](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)), a version newer than the one I tested with. On older versions, a hook that crashes or exits with code 1 doesn't block: only exit code 2 or a `deny` decision does.
+
+Test the script without Claude Code by piping a PreToolUse payload into it:
 
 ```bash
 echo '{"cwd":".","tool_input":{"command":"npx vitest -u"}}' \
@@ -148,7 +151,7 @@ echo '{"cwd":".","tool_input":{"command":"npx playwright test"}}' \
 
 My test script sent 24 commands through it: it denied all 14 update forms, including `npm test -- -u` and `sh -c 'npx playwright test -u'`, and let the other 10 through, including `--update-snapshots=none` and `npx playwright test && git push -u origin feat/login`. In Claude Code, it denied `npm run test:update` and `vitest -u`, and the agent got the reason text. With rules and hook on, a plain `npx playwright test` still ran and failed on the 2,493-pixel difference, as it should. A hook denial also holds in `bypassPermissions` mode ([hooks guide](https://code.claude.com/docs/en/hooks-guide)).
 
-Two gaps remain. A hook that crashes or exits with code 1 doesn't block (only exit code 2 or a `deny` decision does), so a wrong path in `settings.json` silently disables it. And no command filter sees an agent rename a screenshot, which writes a fresh baseline by default, or raise a `threshold`. That is why the next guardrails live in the pull request.
+One gap remains: no command filter sees an agent rename a screenshot, which writes a fresh baseline by default, or raise a `threshold`. That is why the next guardrails live in the pull request.
 
 ## What should AGENTS.md or CLAUDE.md say?
 
@@ -167,7 +170,7 @@ Instruction files enforce nothing: Claude Code's docs call CLAUDE.md context, no
   attach before and after images to the pull request, and let a human approve.
 ```
 
-`AGENTS.md` is read by OpenAI Codex ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md)), Grok Build (formerly Cursor) ([docs](https://docs.grok.com/build/agents-window/rules)) and GitHub Copilot's coding agent ([changelog, August 2025](https://github.blog/changelog/2025-08-28-copilot-coding-agent-now-supports-agents-md-custom-instructions/)). Claude Code 2.1.277 and later reads it by default only when there is no `CLAUDE.md`; otherwise add `@AGENTS.md` to `CLAUDE.md` to import it. For the images, [Argos media sharing](/media-sharing) lets an agent upload screenshots from the CLI and posts them on the pull request.
+`AGENTS.md` is read by OpenAI Codex ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md)), Grok Build (formerly Cursor) ([docs](https://docs.grok.com/build/agents-window/rules)) and GitHub Copilot's coding agent ([changelog, August 2025](https://blog.github.com/changelog/2025-08-28-copilot-coding-agent-now-supports-agents-md-custom-instructions/)). Claude Code 2.1.277 and later reads it by default only when there is no `CLAUDE.md` or `CLAUDE.local.md`; otherwise add `@AGENTS.md` to `CLAUDE.md` to import it. For the images, `gh pr comment --attach` works from GitHub CLI 2.99.0 ([docs](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli)), and [Argos media sharing](/media-sharing) adds before and after side by side, with comments pinned on the image.
 
 ## How do you require a human for baseline changes in a pull request?
 
@@ -252,26 +255,26 @@ With `CI=1`, both runs failed and no file was written. Vitest 5 does this by def
 
 ## How does Argos keep approval out of the agent's reach?
 
-With [Argos](/review), there is no baseline file in the repository to rewrite. CI uploads the screenshots, and the baseline is the most recent approved build in your Git history: one with an approved review or a merged pull request, or one from an auto-approved branch such as `main` ([baseline selection](/docs/learn/platform-fundamentals/baseline-build)). When screenshots change, the `argos` status check fails with "waiting for your decision" until someone approves the build ([build modes](/docs/learn/platform-fundamentals/build-modes)). Make it a required check, and approval becomes a review by a named person.
+With [Argos](/review), there is no baseline file in the repository to rewrite. CI uploads the screenshots, and the baseline is the closest approved build in your Git history: one with an approved review or a merged pull request, or one from an auto-approved branch such as `main` ([baseline selection](/docs/learn/platform-fundamentals/baseline-build)). When screenshots change, the `argos` status check fails with "waiting for your decision", or stays pending if you prefer, until someone approves the build ([build modes](/docs/learn/platform-fundamentals/build-modes)). Make it a required check, and approval becomes a review by a named person.
 
 The agent can still read what it needs:
 
-- **MCP server, read only.** Add it with `claude mcp add --transport http argos https://mcp.argos-ci.com` and, on the OAuth consent screen, grant `projects:read` without `reviews:write`. The agent can list builds and read diffs; approving needs `reviews:write` ([MCP server docs](/docs/agents/mcp-server)).
-- **CLI with a project token.** `argos build snapshots <build-url> --needs-review --json` works with the CI project token; submitting a review needs a user token ([CLI authentication](/docs/reference/argos-command-line-interface-cli)). `argos login` stores a user token, so don't leave one where an agent runs unattended.
+- **MCP server, read only.** Add it with `claude mcp add --transport http argos https://mcp.argos-ci.com` and choose **Read only** on the consent screen. The agent can list builds and read diffs; approving needs the `reviews:write` scope, which that choice leaves out ([MCP server docs](/docs/agents/mcp-server)).
+- **CLI with a read-only key.** `argos build snapshots <build-url> --needs-review --json` works with a [project API key](/docs/learn/account-and-access/project-api-keys) limited to **Read projects**; submitting a review needs a personal API key or an `argos login` session ([CLI authentication](/docs/reference/argos-command-line-interface-cli#authentication)). Both act as you, so don't leave one where an agent runs unattended.
 
-What Argos doesn't block: a project token can create a skipped build with `argos skip`, which reports success without comparing anything ([skipping a build](/docs/learn/how-to-guides/ci-pipelines/skipping-a-build)). Add `"Bash(*argos skip*)"` to the deny rules (it denied `npx --no-install argos skip` in my Claude Code run). The `/.github/` CODEOWNERS rule covers an `ARGOS_SKIPPED` variable added to a workflow.
+What Argos doesn't block: the key CI uses to upload can also create a skipped build with `argos skip`, which reports success without comparing anything ([skipping a build](/docs/learn/how-to-guides/ci-pipelines/skipping-a-build)). Give the agent its own read-only key, which can't create builds. If it has to work with the CI key, add `"Bash(*argos skip*)"` to the deny rules (it denied `npx --no-install argos skip` in my Claude Code run). The `/.github/` CODEOWNERS rule covers an `ARGOS_SKIPPED` variable added to a workflow.
 
 ## Which guardrails do you need?
 
-| Guardrail                       | Stops                                         | Misses                                       | Works with                              |
-| ------------------------------- | --------------------------------------------- | -------------------------------------------- | --------------------------------------- |
-| Claude Code deny rules          | Update flags typed in the command             | npm scripts, renamed screenshots, configs    | Claude Code                             |
-| PreToolUse hook                 | Update flags, also in npm scripts and `sh -c` | Renamed screenshots, configs, a crashed hook | Claude Code                             |
-| AGENTS.md rule                  | Nothing; it tells the agent what to do        | Anything the agent does anyway               | Codex, Grok Build, Copilot, Claude Code |
-| CODEOWNERS with required review | Unreviewed baseline and config changes        | Owners who approve without looking           | Any agent or person                     |
-| CI label check                  | Baseline changes without the label            | Labels added by anyone with triage access    | Any agent or person                     |
-| `updateSnapshots: "none"` in CI | Baselines written during CI runs              | Local runs                                   | Playwright (Vitest by default)          |
-| Argos                           | Baseline rewrites: approval is a review       | `argos skip`, unless you deny it             | Any agent or person                     |
+| Guardrail                       | Stops                                         | Misses                                    | Works with                              |
+| ------------------------------- | --------------------------------------------- | ----------------------------------------- | --------------------------------------- |
+| Claude Code deny rules          | Update flags typed in the command             | npm scripts, renamed screenshots, configs | Claude Code                             |
+| PreToolUse hook                 | Update flags, also in npm scripts and `sh -c` | Renamed screenshots, configs              | Claude Code                             |
+| AGENTS.md rule                  | Nothing; it tells the agent what to do        | Anything the agent does anyway            | Codex, Grok Build, Copilot, Claude Code |
+| CODEOWNERS with required review | Unreviewed baseline and config changes        | Owners who approve without looking        | Any agent or person                     |
+| CI label check                  | Baseline changes without the label            | Labels added by anyone with triage access | Any agent or person                     |
+| `updateSnapshots: "none"` in CI | Baselines written during CI runs              | Local runs                                | Playwright (Vitest by default)          |
+| Argos                           | Baseline rewrites: approval is a review       | `argos skip`, if the agent has the CI key | Any agent or person                     |
 
 If the agent only works in your terminal and you review every pull request, the deny rules and the hook are enough. Once agents open pull requests on their own, add the repository checks, because they work whichever agent made the change.
 
@@ -295,4 +298,4 @@ Not its own. An agent can summarize a visual diff, point to the likely cause and
 
 ### How do I let an agent see visual diffs without approving them?
 
-Locally, it can open the `-actual.png`, `-expected.png` and `-diff.png` files Playwright writes to `test-results/` when a comparison fails. With Argos, use the MCP server with only `projects:read`, or the CLI with a project token: both read diffs, neither can submit a review. [Letting Claude Code, Grok Build and Codex review visual diffs](/blog/ai-agents-review-visual-diffs) covers the setup.
+Locally, it can open the `-actual.png`, `-expected.png` and `-diff.png` files Playwright writes to `test-results/` when a comparison fails. With Argos, use the MCP server with **Read only** access, or the CLI with a read-only project API key: both read diffs, neither can submit a review. [Letting Claude Code, Grok Build and Codex review visual diffs](/blog/ai-agents-review-visual-diffs) covers the setup.

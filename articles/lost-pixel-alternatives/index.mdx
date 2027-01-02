@@ -1,10 +1,10 @@
 ---
-title: "Lost Pixel alternatives in 2026: where to migrate now"
-description: "Lost Pixel is shutting down after its team joined Figma. Compare the best Lost Pixel alternatives in 2026 and migrate your visual tests in an afternoon."
+title: "Lost Pixel alternatives in 2027: where to migrate now"
+description: "Lost Pixel is being sunset since its team joined Figma. Compare the alternatives in 2027, and map each Lost Pixel shot mode to its replacement."
 category: guides
 author: greg
 date: 2026-07-14
-updatedAt: 2026-10-21
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of screenshots migrating in an arc from a dissolving platform to a solid one"
 related:
@@ -13,131 +13,180 @@ related:
   - backstopjs-alternative
 ---
 
-Lost Pixel is shutting down: on April 22, 2026, the team [announced they are joining Figma](https://www.lost-pixel.com/blog/lost-pixel-team-is-joining-figma) and sunsetting the product. If you run visual tests with Lost Pixel today, the best alternative in 2026 is [Argos](/docs/quickstart): it is open source like Lost Pixel, works with the Playwright and Storybook screenshots you already capture, and replaces committed baseline images with automatic baselines from Git history, starting free for 5,000 screenshots per month.
+Lost Pixel is being sunset: on April 22, 2026, the team [announced they are joining Figma](https://www.lost-pixel.com/blog/lost-pixel-team-is-joining-figma), and its open-source repository is archived. The closest replacement in 2027 is [Argos](/compare/lost-pixel): it is open source, takes screenshots of your Storybook stories and pages from your own CI, and picks baselines from Git history instead of images you commit. It's free for one developer up to 5,000 screenshots a month. Chromatic, Percy, BackstopJS, and Playwright's own assertion are the other options.
 
 <MainImage />
 
 ## Why is Lost Pixel shutting down?
 
-On April 22, 2026, the Lost Pixel co-founders published a short post titled "The Lost Pixel Team Is Joining Figma." The message is direct: "We're sunsetting Lost Pixel." The team is moving to Figma to work on next-generation developer tools, motivated by the idea that "AI is reshaping how software gets built. The gap between design and code is closing fast."
+On April 22, 2026, the Lost Pixel co-founders published a short post titled "The Lost Pixel Team Is Joining Figma." The message is direct: "We're sunsetting Lost Pixel." They are moving to Figma to work on developer tools, because "AI is reshaping how software gets built. The gap between design and code is closing fast."
 
-What the announcement does not include matters just as much. As of October 2026, there is still no published shutdown date for the cloud platform and no wind-down plan, and the open-source repository has been archived on GitHub. That uncertainty is exactly why you should not wait for a hard deadline to plan your exit.
+The announcement gives no shutdown date for the cloud platform. As of January 2027, we found none published since, and the [GitHub repository](https://github.com/lost-pixel/lost-pixel) is archived, with a last release in November 2024. When we checked on January 2, 2027, the platform's app and sign-up pages (`app.lost-pixel.com`) returned a 504 error every time we tried. We can't tell an outage from a shutdown, but don't wait for a deadline to plan your exit.
 
 ## What does this mean for Lost Pixel users?
 
-Practically, three things:
+Three things:
 
-1. **The cloud platform is on borrowed time.** No end date has been announced, but a sunset announcement with no maintenance commitment means bug fixes, browser updates, and support are no longer guaranteed.
-2. **The open-source mode is unmaintained.** Lost Pixel's OSS mode did local pixel diffs against baseline images committed to Git. Without active maintainers, you inherit every future breakage from Playwright, browser, and OS rendering changes.
-3. **Your test investment is portable.** This is the good news. Lost Pixel worked by capturing screenshots from Playwright, Storybook, Cypress, or Ladle. Every alternative below consumes the same kind of screenshots, so migration is mostly swapping the capture call and the review backend, not rewriting tests.
+1. **The cloud platform can stop at any time.** If you can still sign in, save what you need from your build history now.
+2. **The open-source mode is unmaintained.** It compares screenshots on your machine against baseline images committed to Git. The repository is archived, so nobody will fix it when a new Storybook or browser version breaks it.
+3. **Your stories and pages carry over.** Lost Pixel was a separate runner: it opened your built Storybook, Ladle, or Histoire, or a list of pages, and captured each one. You have no Lost Pixel calls in your tests to rewrite, only a `lostpixel.config.ts` to replace.
 
-## What are the best Lost Pixel alternatives in 2026?
+## What are the best Lost Pixel alternatives in 2027?
 
-Here is how the realistic options compare, as of October 2026:
+Here is how the realistic options compare, as of January 2027:
 
 | Tool                                                 | Pricing                                                 | Capture model                            | Open source | Team review UI |
 | ---------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------- | ----------- | -------------- |
-| [Argos](/pricing)                                    | Free 5k/mo, then $100/mo flat (35k included)            | Local, in your real test browser         | ✔️          | ✔️             |
-| [Chromatic](/compare/chromatic)                      | From $179/mo                                            | Chromatic cloud infrastructure           | ❌          | ✔️             |
+| [Argos](/pricing)                                    | Free 5k/mo, then $100/mo (35k included)                 | Local, in your real test browser         | ✔️          | ✔️             |
+| [Chromatic](/compare/chromatic)                      | Free 5k/mo (Chrome only), then $179/mo (35k included)   | Chromatic cloud infrastructure           | ❌          | ✔️             |
 | [Percy](/compare/percy)                              | Free 5k/mo, then $199/mo billed annually (10k included) | DOM upload, re-rendered in Percy's cloud | ❌          | ✔️             |
 | [BackstopJS](/compare/backstopjs)                    | Free, self-hosted                                       | Local (Puppeteer/Playwright)             | ✔️          | ❌             |
 | [Playwright `toHaveScreenshot`](/compare/playwright) | Free, built-in                                          | Local, baselines in Git                  | ✔️          | ❌             |
 
+Sources, checked in January 2027: [Chromatic pricing](https://www.chromatic.com/pricing), [Percy pricing](https://www.browserstack.com/pricing?product=percy), [BackstopJS on npm](https://www.npmjs.com/package/backstopjs).
+
 ### Argos
 
-Argos is the closest match to what made Lost Pixel appealing, minus the parts that hurt. It is [open source](https://github.com/argos-ci), and it captures screenshots **locally in the real browser your tests already run**, so what you see in Playwright is exactly what gets diffed. There is no cloud re-rendering step and no separate browser configuration to maintain.
+Argos is [open source](https://github.com/argos-ci/argos), like Lost Pixel, and takes screenshots in the browser your CI runs. What you capture is what gets diffed.
 
-The biggest upgrade over Lost Pixel's open-source mode: **no baseline images committed to Git**. Argos picks baselines automatically from your Git history, so approving a change is a click in the review UI, not a commit that bloats your repository. On top of diffing, you get [collaborative reviews](/review) with threads and pinned comments, [PR-preview deployments](/deploy) for Storybook or any static build, [snapshot testing of any file](/diff) (Markdown, JSON, HTML, not just images), and an [agent-ready CLI and API](/ai-agents) so AI coding agents can inspect and review builds. Its entry price is the lowest of the cloud options here: free up to 5,000 screenshots per month, then $100/month flat with 35,000 screenshots and unlimited parallelization included. See [pricing](/pricing) for details.
+The biggest change from Lost Pixel's open-source mode: **no baseline images committed to Git**. Argos picks the baseline build from your Git history, so you approve a change in the review UI instead of committing new images. You also get [collaborative reviews](/review) with threads and pinned comments, [preview deployments](/deploy) for Storybook or any static build, and a [CLI, MCP server, and API](/ai-agents) for coding agents.
+
+Two limits to know. Argos is a cloud service: the code is open, but [running it yourself isn't supported](/blog/self-hosted-visual-regression-testing). And the free plan is for individual developers, so a team that reviews together needs Pro, at $100/month for 35,000 screenshots. See [pricing](/pricing).
 
 ### Chromatic
 
-Chromatic is made by the Storybook maintainers and remains the deepest Storybook integration on the market, with a polished review UI, accessibility testing, and their SteadySnap anti-flake rendering. If your visual testing is 100% Storybook-centric and budget is not a concern, it is an excellent product. The trade-offs: it captures in Chromatic's cloud rather than your own test browser, deployments are limited to Storybook, it is not open source, and snapshot-based billing (from $179/month) grows quickly as you add viewports and browsers. Full comparison: [Argos vs Chromatic](/compare/chromatic).
+Chromatic is made by the Storybook maintainers and has the deepest Storybook integration on the market, with a polished review UI and accessibility testing. If you used Lost Pixel only for Storybook, it is an excellent replacement, and its free plan allows unlimited users (Chrome only). The trade-offs: it captures in its own cloud rather than in your CI, it only hosts Storybooks, it is not open source, and the snapshot count grows with viewports and browsers, although [TurboSnap](https://www.chromatic.com/docs/turbosnap/) bills stories your change can't affect at a fifth. Full comparison: [Argos vs Chromatic](/compare/chromatic).
 
 ### Percy
 
-Percy, now part of BrowserStack, uploads your DOM, CSS, and assets and re-renders snapshots in its cloud across configured widths and browsers. That gives you real cross-browser rendering without running those browsers yourself, which is its real strength. The downsides are the flip side of the same design: what gets diffed is a cloud re-render, not what your test actually displayed, which can produce hard-to-debug flakiness with complex JavaScript. Its free plan includes 5,000 screenshots a month, and [Desktop](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually for 10,000, with each browser and width counted as a screenshot. Full comparison: [Argos vs Percy](/compare/percy), and if you are weighing the big three, see [Percy vs Chromatic vs Argos](/blog/percy-vs-chromatic-vs-argos).
+Percy, part of BrowserStack, uploads your DOM, CSS, and assets and re-renders snapshots in its cloud across the widths and browsers you configure. That gives you real cross-browser rendering without running those browsers yourself. The flip side: what gets diffed is a cloud render, with JavaScript off by default, not what your test displayed. Its free plan includes 5,000 screenshots a month, and [Desktop](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually for 10,000, with each browser and width counted as a screenshot. Full comparison: [Argos vs Percy](/compare/percy), and for the big three side by side, [Percy vs Chromatic vs Argos](/blog/percy-vs-chromatic-vs-argos).
 
 ### BackstopJS
 
-BackstopJS is free, open source, and fully self-hosted: scenarios in `backstop.json`, Puppeteer or Playwright engines, HTML reports. If you want zero external services and are willing to own the operational work, it does the job. But it keeps the two things you are trying to leave behind with Lost Pixel's OSS mode: baselines committed to Git and no team review workflow. It also has not shipped a release since September 2024, and flakiness handling is entirely manual. See [Argos vs BackstopJS](/compare/backstopjs).
+BackstopJS is free, open source, and fully self-hosted: scenarios in `backstop.json`, Puppeteer or Playwright engines, HTML reports. It is the closest like-for-like to Lost Pixel's open-source mode, with the same limits: baselines committed to Git and no team review. It also has not shipped a release since September 2024, and its README asks for a new maintainer, so you could be migrating again. See [BackstopJS alternative](/blog/backstopjs-alternative).
 
 ### Playwright native (`toHaveScreenshot`)
 
-Playwright's built-in `toHaveScreenshot` assertion is free and requires no new dependencies, which makes it a fine starting point for a handful of screenshots. At scale it breaks down: rendering is platform-dependent (you need the same OS and browser to regenerate baselines), the repository gets heavy with images, there is no review UI for teammates, and updating baselines means re-running locally or committing from CI. We wrote up the details in [Playwright visual testing limits](/blog/playwright-visual-testing-limits). See also [Argos vs Playwright](/compare/playwright).
+Playwright's built-in `toHaveScreenshot` assertion is free and actively maintained, which makes it a good starting point for a handful of screenshots. It gets harder as you grow: rendering is platform-dependent (you need the same OS and browser to regenerate baselines), the repository fills up with images, and there is no review UI for teammates. The details are in [Playwright visual testing limits](/blog/playwright-visual-testing-limits).
 
 ## How do you migrate from Lost Pixel to Argos?
 
-If you used Lost Pixel, you already capture screenshots from Playwright or Storybook. Migration is swapping the capture layer and deleting your baseline images. Three paths, pick the one matching your setup:
+Look at the shot modes in your `lostpixel.config.ts`. Each one has its replacement:
 
-### 1. Playwright projects
+| Lost Pixel                    | Argos                                                                                                                  |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `storybookShots`              | [`@argos-ci/storybook`](/docs/quickstart/storybook-quickstart)                                                         |
+| `pageShots`                   | A Playwright test per page, with `@argos-ci/playwright`                                                                |
+| `ladleShots`, `histoireShots` | A short Playwright test that visits each story                                                                         |
+| `customShots`                 | [`argos upload <folder>`](/docs/quickstart/any-test-framework)                                                         |
+| `breakpoints`                 | The `viewports` option, or [story modes](/docs/learn/how-to-guides/visual-coverage/storybook-story-modes) in Storybook |
+| `threshold`                   | The `diff` option, if the default sensitivity doesn't fit                                                              |
+| `.lostpixel/baseline/`        | Baselines from [Git history](/docs/learn/platform-fundamentals/baseline-build)                                         |
 
-Install the Argos Playwright integration and add its reporter:
+The [Lost Pixel migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-lost-pixel) covers every option. Here are the main paths.
+
+### 1. Storybook stories
+
+Install the Argos addon, and it captures every story while the Storybook Vitest addon runs them:
+
+```bash
+npx storybook@latest add @storybook/addon-vitest
+npm install --save-dev @argos-ci/storybook
+```
+
+The Vitest addon needs Storybook 9 or later on a Vite-based framework. On Storybook 8, or on Webpack up to Storybook 10, use the [Test Runner](/docs/quickstart/storybook-quickstart/storybook-test-runner-quickstart) instead. Our [guide to Storybook visual testing without Chromatic](/blog/storybook-visual-testing-without-chromatic) has the full configuration.
+
+### 2. Pages
+
+Install the Playwright SDK:
 
 ```bash
 npm install --save-dev @argos-ci/playwright
 ```
 
+Add its reporter, and tell Playwright how to start your app:
+
 ```ts
 // playwright.config.ts
+import { defineConfig } from "@playwright/test";
+
 export default defineConfig({
-  reporter: [["list"], ["@argos-ci/playwright/reporter"]],
+  fullyParallel: true,
+  reporter: [
+    ["list"],
+    ["@argos-ci/playwright/reporter", { uploadToArgos: !!process.env.CI }],
+  ],
+  use: {
+    baseURL: "http://localhost:3000",
+    // Reduces text rendering differences between machines (Chromium only)
+    launchOptions: {
+      args: ["--disable-lcd-text", "--font-render-hinting=none"],
+    },
+  },
+  webServer: {
+    command: "npm run start",
+    url: "http://localhost:3000",
+  },
 });
 ```
 
-Then replace your Lost Pixel screenshot calls with `argosScreenshot`:
+Then move the `pages` list of your `pageShots` into a test:
 
 ```ts
+// tests/pages.spec.ts
 import { argosScreenshot } from "@argos-ci/playwright";
 import { test } from "@playwright/test";
 
-test("homepage", async ({ page }) => {
-  await page.goto("/");
-  await argosScreenshot(page, "homepage");
-});
+const pages = [
+  { path: "/", name: "home" },
+  { path: "/pricing", name: "pricing" },
+];
+
+for (const { path, name } of pages) {
+  test(name, async ({ page }) => {
+    await page.goto(path);
+    await argosScreenshot(page, name);
+  });
+}
 ```
 
-`argosScreenshot` also stabilizes the page before capture: it waits for fonts, images, and `aria-busy` loaders, and hides carets and scrollbars, which removes a whole class of flaky diffs. More on that in [screenshot stabilization](/blog/screenshot-stabilization).
+`argosScreenshot` waits for fonts, images, and `aria-busy` loaders, and hides carets and scrollbars, so you can drop most of your `waitBeforeScreenshot` delays. More on that in [screenshot stabilization](/blog/screenshot-stabilization).
 
-### 2. Storybook projects
+### 3. Ladle, Histoire, and custom shots
 
-If Lost Pixel was screenshotting your Storybook, install the Argos Storybook addon (`@argos-ci/storybook`) and it captures every story automatically, including via the Storybook Vitest addon. Storybook screenshots are also billed at a reduced rate ($0.0015 each beyond your included quota). If you are going this route, read [Storybook visual testing without Chromatic](/blog/storybook-visual-testing-without-chromatic).
+Argos has no Ladle or Histoire addon. Both publish the list of their stories as JSON, so a short Playwright test can open each one: copy it from the [migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-lost-pixel#ladle-and-histoire).
 
-### 3. Any framework, via the CLI
-
-Lost Pixel supported Cypress and Ladle too. If you already produce a folder of screenshots by any means, upload it directly:
+If you used `customShots`, keep producing your images as you do today and upload the folder:
 
 ```bash
 npx @argos-ci/cli upload ./screenshots
 ```
 
-This works from any test framework or custom script.
-
 ### Finish the setup
 
-1. Create a project on Argos and set the `ARGOS_TOKEN` environment variable in your CI (GitHub Actions supports OIDC authentication, so you can skip the secret entirely there).
-2. **Delete your committed baseline images** and remove `lostpixel.config.ts`. Argos selects baselines automatically from Git history, so there is nothing to commit or manually approve per branch.
-3. Push a PR. Argos posts a status check, and any visual change shows up as a diff to approve or reject in the review UI.
-
-The whole migration typically fits in an afternoon. The [getting started guide](/docs/quickstart) covers each SDK step by step.
+1. Create a project on Argos, create a project API key in Settings → Authentication, and set it as `ARGOS_TOKEN` in your CI. On GitHub Actions you can [enable OIDC](/docs/learn/integrations/github-actions-authentication) instead of storing a secret.
+2. Run the workflow on your default branch first. Lost Pixel baselines don't transfer: this first build becomes the baseline.
+3. Delete `lostpixel.config.ts`, the `.lostpixel/` folder, the `lost-pixel` dependency, its GitHub Action, and the `LOST_PIXEL_API_KEY` secret.
+4. Open a pull request. Argos posts a check, and any visual change shows up as a diff to approve or reject.
 
 ## FAQ
 
 ### Is Lost Pixel still maintained?
 
-No. The team announced on April 22, 2026 that they are joining Figma and sunsetting Lost Pixel. As of October 2026, no shutdown date for the cloud platform or maintenance plan for the open-source project has been published, so you should treat both as unmaintained and migrate proactively.
+No. The team announced on April 22, 2026 that they are joining Figma and sunsetting Lost Pixel. The GitHub repository is archived, and its last release dates from November 2024. As of January 2027, no shutdown date for the cloud platform has been published, so treat both as unmaintained.
 
 ### What is the closest alternative to Lost Pixel's open-source mode?
 
-Argos, which is also open source and captures screenshots locally in your real test browser. The main difference is an improvement: instead of committing baseline images to Git and diffing locally, Argos pulls baselines from Git history automatically and gives your team a cloud review UI. BackstopJS is the closest like-for-like if you insist on fully self-hosted, but you keep committed baselines and get no review workflow.
+It depends on what you liked about it. If it was the open code and screenshots taken in your own CI, Argos, which replaces committed baselines with Git history and adds a review UI. If it was running everything yourself, BackstopJS or Playwright's `toHaveScreenshot`, which keep committed baselines and have no team review. We compare the [self-hosted options](/blog/self-hosted-visual-regression-testing) separately.
 
 ### Do I have to rewrite my tests to leave Lost Pixel?
 
-No. Lost Pixel consumed Playwright, Storybook, Cypress, or Ladle screenshots, and so does Argos. In Playwright you swap the screenshot call for `argosScreenshot(page, "name")`; in Storybook you install the Argos addon; for anything else you upload your existing screenshot folder with the Argos CLI.
+No. Lost Pixel ran outside your tests, so your stories and your app don't change. With Argos, Storybook stories are captured by an addon, and a `pageShots` list becomes one short Playwright test. If you already produce a folder of images, you upload it with the Argos CLI.
 
 ### How much does Argos cost compared to other Lost Pixel alternatives?
 
-As of October 2026, Argos is free up to 5,000 screenshots per month for individual developers, then $100/month flat with 35,000 screenshots included and unlimited parallelization. Chromatic starts at $179/month with snapshot-based billing that grows with viewports and browsers, and Percy's Desktop plan is $199/month billed annually for 10,000 screenshots. You can also set a budget limit on Argos to cap spending. See [pricing](/pricing).
+As of January 2027, Argos is free up to 5,000 screenshots per month for individual developers, then $100/month with 35,000 screenshots included. Chromatic has a free plan with 5,000 snapshots, then starts at $179/month for 35,000. Percy has a free plan with 5,000 screenshots, then starts at $199/month billed annually for 10,000. [Happo](https://happo.io/pricing) bills by use, which costs less for small teams: 5,000 snapshots a month free, then $4 per 1,000. Our [pricing guide](/blog/visual-testing-pricing) has worked examples.
 
 ## Conclusion
 
-Lost Pixel's sunset is a forced migration, but a small one. Your screenshots, your Playwright tests, and your Storybook stories all carry over. If you want cross-browser cloud rendering and can absorb the price, Percy works; if you live entirely in Storybook, Chromatic is polished; if you want free and self-hosted with manual upkeep, BackstopJS or native Playwright will do. For most teams leaving Lost Pixel, Argos is the strongest landing spot: open source, local capture in your real test browser, automatic baselines from Git history, a real review workflow, and the lowest entry price of the cloud options above. Start with the free tier and run it against your next PR.
+Lost Pixel's sunset is a forced migration, but a small one: your stories and your pages carry over, and you replace one config file. Pick **Argos** if you want open source code, screenshots from your own CI, and a team review without committed baselines. Pick **Chromatic** if you live entirely in Storybook, **Percy** if you need cloud cross-browser rendering, and **BackstopJS** or native Playwright if everything has to stay on your machines. Whichever you choose, run it on your default branch first, so your next pull request has a baseline to compare with.

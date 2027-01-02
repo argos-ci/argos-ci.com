@@ -4,7 +4,7 @@ description: "Screenshot every page in your sitemap on both versions, compare at
 category: guides
 author: jeremy
 date: 2026-11-26
-updatedAt: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of two identical page silhouettes side by side with a precise measurement bracket showing zero difference"
 related:
@@ -178,7 +178,7 @@ BASE_URL=https://staging.example.com npx playwright test --update-snapshots=none
 npx playwright show-report
 ```
 
-Use `--update-snapshots=none` on the candidate run. Without the flag, Playwright 1.63 runs in `missing` mode ([CLI reference](https://playwright.dev/docs/test-cli)): a page without a baseline fails once, but its candidate screenshot is saved as the baseline, so a re-run passes without comparing anything. The report shows the expected, actual and diff images of each failure. We ran everything here with Playwright 1.63.0 ([released September 4, 2026](https://github.com/microsoft/playwright/releases/tag/v1.63.0)) and its Chromium 153 build on an arm64 Mac.
+Use `--update-snapshots=none` on the candidate run. Without the flag ([CLI reference](https://playwright.dev/docs/test-cli)), a page without a baseline fails once, but its candidate screenshot is saved as the baseline, so a re-run passes without comparing anything. The report shows the expected, actual and diff images of each failure. The measurements in this article come from Playwright 1.63.0 ([released September 4, 2026](https://github.com/microsoft/playwright/releases/tag/v1.63.0)) and its Chromium 153 build on an arm64 Mac. The scripts also work with 1.66.1.
 
 ## Why does the same page produce two different screenshots?
 
@@ -225,7 +225,7 @@ export default defineConfig({
       createArgosReporterOptions({
         uploadToArgos: !!process.env.CI,
         buildName: "pages",
-        threshold: 0,
+        diff: "strict",
       }),
     ],
   ],
@@ -253,11 +253,13 @@ await argosScreenshot(page, name, {
 });
 ```
 
-`argosScreenshot` waits for fonts, images and `aria-busy` loaders ([SDK reference](/docs/reference/playwright)) and [pauses looping SVG animations](https://github.com/argos-ci/argos-javascript/blob/4f0edc08d8549534dd3a682bbe034ebcb604bddf/packages/browser/src/global/stabilization/plugins/pauseSvgAnimations.ts). It doesn't freeze JavaScript timers or trigger scroll-based rendering: without the clock, the homepage and `/diff` still differed between two local runs. With the clock and the scroll pass, four runs of all 10 pages were pixel-identical (`@argos-ci/playwright` 7.7.1). `threshold: 0` is the strictest setting; the default, 0.5, is tuned to absorb rendering noise.
+`argosScreenshot` waits for fonts, images and `aria-busy` loaders ([SDK reference](/docs/reference/playwright)) and [pauses looping SVG animations](https://github.com/argos-ci/argos-javascript/blob/4f0edc08d8549534dd3a682bbe034ebcb604bddf/packages/browser/src/global/stabilization/plugins/pauseSvgAnimations.ts). It doesn't freeze JavaScript timers or trigger scroll-based rendering: without the clock, the homepage and `/diff` still differed between two local runs. With the clock and the scroll pass, four runs of all 10 pages were pixel-identical (`@argos-ci/playwright` 7.7.1).
+
+`diff: "strict"` reports every changed pixel, except the ones it classifies as anti-aliasing, like Playwright at `threshold: 0`. Don't keep the default for this job: [`standard`](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#presets) only reports a faint color change, such as #646464 to #6f6f6f, once it covers 3% of the screenshot. SDK versions before `@argos-ci/playwright` 8 call the option `threshold`, and `0` means strict.
 
 Which two versions get compared depends on how you run it:
 
-- **Branch against main (the default).** On a pull request, Argos compares with the build at the merge base on your base branch ([baseline build](/docs/learn/platform-fundamentals/baseline-build)), so run the suite on `main` too. Point `BASE_URL` at a [preview deployment](/blog/run-argos-on-vercel-preview) if you have one.
+- **Branch against main (the default).** On a pull request, Argos compares with the latest approved build at or before the merge base with your base branch ([baseline build](/docs/learn/platform-fundamentals/baseline-build)), so run the suite on `main` too. Point `BASE_URL` at a [preview deployment](/blog/run-argos-on-vercel-preview) if you have one.
 - **Any branch or commit.** Set `ARGOS_REFERENCE_BRANCH` or `ARGOS_REFERENCE_COMMIT` (a full 40-character SHA) on the candidate run to pin the baseline, for example a `bootstrap-5` branch against `release/4.x`. The reference needs an eligible build with the same build name and mode.
 - **No Git change at all.** For content, configuration or infrastructure changes, use [monitoring mode](/docs/learn/platform-fundamentals/build-modes), which ignores Git history and compares with the latest approved monitoring build.
 
@@ -265,7 +267,7 @@ Each build posts an `argos/pages` status check. Argos doesn't render your pages 
 
 ## How do you gate Renovate and Dependabot updates on the visual check?
 
-Run the URL suite on every pull request and on pushes to `main`, then require the Argos status in branch protection (`argos/pages` here; see the [status names](/docs/learn/integrations/github-integration#commit-status-names)). A build with unreviewed changes blocks the pull request until someone approves it in Argos, and auto-merge waits for it.
+Run the URL suite on every pull request and on pushes to `main`, then require the Argos status in branch protection (`argos/pages` here; see the [status names](/docs/learn/integrations/github-integration#commit-status-names)). A build with unreviewed changes blocks the pull request until someone approves it in Argos, and auto-merge waits for it. The full setup is in [blocking a pull request until visual changes are approved](/blog/github-actions-visual-approval).
 
 For Renovate, add an automerge rule to `renovate.json`:
 
@@ -285,7 +287,7 @@ For Renovate, add an automerge rule to `renovate.json`:
 
 By default, [Renovate only automerges](https://docs.renovatebot.com/configuration-options/#ignoretests) when every status check has passed. But it hands the merge to GitHub's native auto-merge, which waits only for _required_ checks, and the [platformAutomerge docs](https://docs.renovatebot.com/configuration-options/#platformautomerge) warn that GitHub might merge failing pull requests when nothing is required. Requiring `argos/pages` closes that gap.
 
-As of October 2026, `dependabot.yml` has no automerge option ([options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)). GitHub's [documented pattern](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions#enabling-automerge-on-a-pull-request) is a workflow that enables auto-merge, so GitHub merges once the required checks pass:
+As of January 2027, `dependabot.yml` has no automerge option ([options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)). GitHub's [documented pattern](https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/automate-dependabot-with-actions#enabling-automerge-on-a-pull-request) is a workflow that enables auto-merge, so GitHub merges once the required checks pass:
 
 ```yaml
 # .github/workflows/dependabot-auto-merge.yml
@@ -310,7 +312,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-Turn on "Allow auto-merge" in the repository settings. Workflows triggered by Dependabot [only receive Dependabot secrets](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions#accessing-secrets), so add `ARGOS_TOKEN` there too, or the visual job can't upload.
+Turn on "Allow auto-merge" in the repository settings. If the branch uses a merge queue, the built-in `GITHUB_TOKEN` can't add the pull request to it: use a GitHub App token or a personal access token instead. Workflows triggered by Dependabot [only receive Dependabot secrets](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions#accessing-secrets), so add `ARGOS_TOKEN` there too, or the visual job can't upload.
 
 ## How do you catch visual changes from CMS or plugin updates?
 
@@ -328,10 +330,10 @@ jobs:
   production:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: npm ci
       - run: npx playwright test
         env:
@@ -340,13 +342,13 @@ jobs:
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
 ```
 
-Approve the first build to make it the reference. Each later run compares with the latest approved monitoring build, and a detected change always waits for a review, so you can also trigger it by hand right after a plugin update. [Slack notifications](/docs/learn/integrations/slack-integration) tell the team when something moved.
+Approve the first build to make it the reference. Each later run compares with the latest approved monitoring build, and a detected change always waits for a review, so you can also trigger it by hand right after a plugin update. An [automation](/docs/learn/automations) can post in Slack when something moved (Pro and Enterprise plans).
 
 ## When is a screenshot comparison the wrong tool?
 
 - **The HTML should be byte-identical.** If you swapped a template engine or moved markup into components without touching CSS, diff the rendered HTML: it's exact, cheap, free of rendering noise, and it catches what screenshots can't see, like `aria-*` attributes and link targets. Argos reviews such files through [`argos upload --files`](/docs/learn/how-to-guides/visual-coverage/compare-non-image-files), and Playwright [ARIA snapshots](https://playwright.dev/docs/aria-snapshots) cover accessibility structure.
-- **You need the proof once.** The Playwright script above is enough for a one-off migration. A service earns its place when the comparison runs on every pull request and several people review the results.
-- **You'd rather configure than code.** BackstopJS is built around this workflow: `referenceUrl` captures the reference from another environment, then `backstop reference` and `backstop test` compare ([README](https://github.com/garris/BackstopJS/blob/a11d3657788bbffebd7a2b2eb5212006696afbff/README.md#comparing-different-endpoints-eg-comparing-staging-and-production); latest npm release 6.3.25, September 2024, checked October 2026). See [Argos vs BackstopJS](/compare/backstopjs).
+- **You need the proof once.** The Playwright script above is enough for a one-off migration. If you already have two folders of screenshots, from any tool, `npx @argos-ci/cli diff ./before ./after --diff strict --output ./masks` [compares them on your machine](/docs/reference/argos-command-line-interface-cli#comparing-screenshots-locally), without an account or an upload. A service earns its place when the comparison runs on every pull request and several people review the results.
+- **You'd rather configure than code.** BackstopJS is built around this workflow: `referenceUrl` captures the reference from another environment, then `backstop reference` and `backstop test` compare ([README](https://github.com/garris/BackstopJS/blob/a11d3657788bbffebd7a2b2eb5212006696afbff/README.md#comparing-different-endpoints-eg-comparing-staging-and-production); latest npm release 6.3.25, September 2024, checked January 2027). See [Argos vs BackstopJS](/compare/backstopjs).
 
 None of these check behavior, so keep your functional tests.
 
@@ -358,7 +360,7 @@ Capture the URL list against production with `--update-snapshots=all`, then agai
 
 ### Can visual tests run on Dependabot pull requests?
 
-Yes. Dependabot pull requests trigger `pull_request` workflows, but those runs get a read-only `GITHUB_TOKEN` and only Dependabot secrets, so store your visual testing token (for Argos, `ARGOS_TOKEN`) as a Dependabot secret. Make the visual check required so auto-merge waits for it.
+Yes. Dependabot pull requests trigger `pull_request` workflows, but those runs get a read-only `GITHUB_TOKEN` and only Dependabot secrets, so store your visual testing credentials (for Argos, a project API key named `ARGOS_TOKEN`) as a Dependabot secret. Make the visual check required so auto-merge waits for it.
 
 ### What tolerance should a refactor comparison use?
 

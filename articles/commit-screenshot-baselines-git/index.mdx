@@ -4,6 +4,7 @@ description: "Yes for small suites. Past a few hundred screenshots, Git history,
 category: guides
 author: greg
 date: 2026-10-29
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a version-control tree whose branches grow heavy with stacked screenshot tiles, beside a light external vault"
 related:
@@ -12,13 +13,13 @@ related:
   - playwright-visual-testing-limits
 ---
 
-Commit your screenshot baselines to Git when your visual regression suite is small: that is how Playwright's `toHaveScreenshot()` is designed, and the [Playwright docs](https://playwright.dev/docs/test-snapshots) tell you to commit the `*-snapshots` folders and review every change to them. Past a few hundred screenshots or a few people updating them, the costs add up: each update adds a near-full copy of the image to Git history, Git LFS meters storage and CI downloads, binary files cannot be merged, and Playwright never deletes baselines your tests stopped using. This guide measures those costs with Playwright 1.63.0 on real pages and covers the fixes: Git LFS, lossless WebP baselines, a cleanup script, and moving baselines out of the repository.
+Commit your screenshot baselines to Git when your visual regression suite is small: that is how Playwright's `toHaveScreenshot()` is designed, and the [Playwright docs](https://playwright.dev/docs/test-snapshots) tell you to commit the `*-snapshots` folders and review every change to them. Past a few hundred screenshots or a few people updating them, the costs add up: each update adds a near-full copy of the image to Git history, Git LFS meters storage and CI downloads, binary files cannot be merged, and Playwright never deletes baselines your tests stopped using. This guide measures those costs on real pages (October 2026, Playwright 1.63.0) and covers the fixes: Git LFS, lossless WebP baselines, a cleanup script, and moving baselines out of the repository.
 
 <MainImage />
 
 ## When is committing baselines to Git the right call?
 
-Committed baselines travel with the code that produced them. A pull request shows the changed PNGs next to the code, and GitHub compares them in 2-up, swipe and onion skin views ([GitHub docs](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files#viewing-differences)). There is no service, no token and no network dependency, so anyone who clones the repository can run the suite.
+Committed baselines travel with the code that produced them. A pull request shows the changed PNGs next to the code, and GitHub compares them in 2-up, swipe and onion skin views ([GitHub docs](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files#viewing-differences)). There is no service, no API key and no network dependency, so anyone who clones the repository can run the suite.
 
 That setup is the right one when the suite has dozens to a few hundred screenshots, one or two people update them from one environment (usually the CI Docker image), and the UI changes occasionally. To accept a single changed screenshot, see [how to accept one changed Playwright screenshot](/blog/playwright-update-one-screenshot).
 
@@ -41,7 +42,7 @@ Partly. Git LFS replaces each image in Git with a three-line pointer and keeps t
 
 That is the line `git lfs track "**/*-snapshots/**"` writes (checked with git-lfs 3.4.1). Add `**/__screenshots__/**` for Vitest baselines.
 
-Every machine that runs the tests needs git-lfs, CI included. The official Playwright Docker image ships git but not git-lfs (checked on `v1.63.0-noble`), and `actions/checkout` fails when `lfs: true` is set without it:
+Every machine that runs the tests needs git-lfs, CI included. The official Playwright Docker image ships git but not git-lfs (checked on `v1.66.1-noble`), and `actions/checkout` fails when `lfs: true` is set without it:
 
 ```yaml
 # .github/workflows/visual.yml
@@ -52,7 +53,7 @@ jobs:
   visual:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       # The Playwright image ships git but not git-lfs
       - run: apt-get update && apt-get install -y git-lfs
@@ -65,7 +66,7 @@ jobs:
 
 A checkout without LFS leaves pointer files where the images should be, and Playwright 1.63 fails with `Could not decode expected image as PNG.` Run `git lfs pull` when you see it.
 
-GitHub's LFS terms, checked October 2026 ([Git LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs)):
+GitHub's LFS terms, checked January 2027 ([Git LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs)):
 
 - GitHub Free, Pro and Free for organizations include 10 GiB of storage and 10 GiB of bandwidth per month; Team and Enterprise Cloud include 250 GiB of each.
 - Every pushed version counts in full against storage, and GitHub Actions downloads count against the owner's bandwidth. Without a payment method, exceeding the bandwidth quota disables LFS until the next month.
@@ -94,7 +95,7 @@ The encoder is the limiting factor. Chromium produces the WebP during capture, a
 
 In Git, zlib compression shrinks Chromium's WebP files further: the same update test grew the repository by 4.9 MB instead of 8.4 MB with PNG. Git LFS stores files as they are, so expect the table's numbers there.
 
-One hard limit: a WebP image cannot exceed 16,383 px on a side ([WebP FAQ](https://developers.google.com/speed/webp/faq)). In Playwright 1.63.0, a 17,000 px full-page `.webp` snapshot failed with `Could not decode expected image as WEBP.` while the PNG version passed. An open issue, [#42717](https://github.com/microsoft/playwright/issues/42717), reports the same empty image from Playwright's MCP screenshot tool.
+One hard limit: a WebP image cannot exceed 16,383 px on a side ([WebP FAQ](https://developers.google.com/speed/webp/faq)). In Playwright 1.66.1, a 17,000 px full-page `.webp` snapshot fails with `Unable to encode screenshot` (`Could not decode expected image as WEBP.` in 1.63.0), while the PNG version passes. Keep PNG for pages that tall.
 
 ## How do you switch Playwright baselines to WebP?
 
@@ -105,7 +106,20 @@ Name the screenshot with the extension:
 await expect(page).toHaveScreenshot("home.webp");
 ```
 
-To switch a whole suite in Playwright 1.62 or 1.63 without renaming every call, end the screenshot path template in `.webp`. This is Playwright's default template with the extension replaced. In 1.62.1 and 1.63.0 it stored both a screenshot named `hello.png` and an unnamed one as WebP:
+For screenshots without a name, set the format in the configuration. Playwright 1.64 (October 2026) added the option ([release notes](https://playwright.dev/docs/release-notes#version-164)):
+
+```ts
+// playwright.config.ts
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  expect: {
+    toHaveScreenshot: { type: "webp" },
+  },
+});
+```
+
+`type` only applies to unnamed screenshots: a name ending in `.png` stays PNG. To switch a whole suite without renaming every call, end the screenshot path template in `.webp` instead. This is Playwright's default template with the extension replaced. From 1.62.1 to 1.66.1, it stored both a screenshot named `hello.png` and an unnamed one as WebP:
 
 ```ts
 // playwright.config.ts
@@ -121,7 +135,7 @@ export default defineConfig({
 });
 ```
 
-The next release adds an `expect.toHaveScreenshot.type` option ([PR #42865](https://github.com/microsoft/playwright/pull/42865), merged September 22, 2026, not in 1.63.0). It sets the format for unnamed screenshots and names without an extension; names ending in `.png` stay PNG. Either way, generate the WebP set once in your CI image, then delete the old PNGs with the script below.
+Either way, generate the WebP set once in your CI image, then delete the old PNGs with the script below.
 
 ## Why do baselines cause merge conflicts and duplicate files?
 
@@ -151,7 +165,7 @@ Why the platforms render differently is covered in [why Playwright screenshots d
 
 Playwright never deletes a baseline. Rename a screenshot or delete a test, and the old file stays. Requests for a cleanup option were closed as not planned in May 2026 ([#34775](https://github.com/microsoft/playwright/issues/34775)) and August 2026 ([#16582](https://github.com/microsoft/playwright/issues/16582)).
 
-This script lets Git do the bookkeeping: it removes every baseline from the working tree, runs the suite so each assertion writes its file back, and deletes what no test wrote. It uses `--update-snapshots=changed` because in the default mode, `missing`, each rewritten baseline also fails its test. We tested it with Playwright 1.63.0 on a project with one renamed screenshot and one deleted test file: it removed exactly those two baselines and restored the others from `HEAD`.
+This script lets Git do the bookkeeping: it removes every baseline from the working tree, runs the suite so each assertion writes its file back, and deletes what no test wrote. It uses `--update-snapshots=changed` because without the flag, each rewritten baseline also fails its test (`--update-snapshots=missing` did too before Playwright 1.64). We tested it with Playwright 1.63.0 and again with 1.66.1, on a project with one renamed screenshot and one deleted test file: it removed exactly those two baselines and restored the others from `HEAD`.
 
 ```bash
 # scripts/prune-snapshots.sh: delete Playwright baselines that no test uses anymore.
@@ -185,9 +199,9 @@ fi
 
 Playwright will not store them elsewhere for you: the request for remote baseline storage was closed as not planned in May 2026 ([#29227](https://github.com/microsoft/playwright/issues/29227)). Two options remain.
 
-**Your own object storage.** Ignore the snapshot folders, upload baselines from CI on the main branch to a bucket keyed by commit, and download the merge base's set before each pull request run. You then build the rest: accepting intended changes, hosting the diff report, expiring old sets. [reg-suit](https://github.com/reg-viz/reg-suit) (MIT) packages that loop for S3 and Google Cloud Storage, with a GitHub app for commit statuses and PR comments; its last release, 0.14.5, shipped in August 2025 (checked October 2026). See [self-hosted visual regression testing](/blog/self-hosted-visual-regression-testing) for the options you can run yourself.
+**Your own object storage.** Ignore the snapshot folders, upload baselines from CI on the main branch to a bucket keyed by commit, and download the merge base's set before each pull request run. You then build the rest: accepting intended changes, hosting the diff report, expiring old sets. [reg-suit](https://github.com/reg-viz/reg-suit) (MIT) packages that loop for S3 and Google Cloud Storage, with a GitHub app for commit statuses and PR comments; its last npm release, 0.14.5, dates from August 2025 (checked January 2027). See [self-hosted visual regression testing](/blog/self-hosted-visual-regression-testing) for the options you can run yourself.
 
-**A hosted service.** With [Argos](/docs/quickstart/playwright-quickstart), your tests still capture screenshots in their own browser, and the Argos reporter uploads them at the end of the CI run. Nothing is committed. For each build, Argos picks a [baseline build](/docs/learn/platform-fundamentals/baseline-build) from your Git history: the most recent approved build whose commit is an ancestor of the merge base. You mark each changed screenshot as accepted or rejected, and approving the build replaces `--update-snapshots`.
+**A hosted service.** With [Argos](/docs/quickstart/playwright-quickstart), your tests still capture screenshots in their own browser, and the Argos reporter uploads them at the end of the CI run. Nothing is committed. For each build, Argos picks a [baseline build](/docs/learn/platform-fundamentals/baseline-build) from your Git history: the most recent approved build at or before the merge base. You mark each changed screenshot as accepted or rejected, and approving the build replaces `--update-snapshots`.
 
 ```ts
 // tests/home.spec.ts
@@ -200,14 +214,23 @@ test("homepage", async ({ page }) => {
 });
 ```
 
-The trade-offs: an external service, a token in CI, and a bill past the free tier ([pricing](/pricing)). Screenshots are stored on AWS S3 in the US and replicated to the EU ([security](/security)). Argos does not make macOS and Linux render alike; comparisons stay consistent because baselines come from CI builds. Moving an existing suite is mostly a find-and-replace ([migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-playwright-native-screenshots)).
+You can still compare before you push. Download the latest baseline, then diff your own screenshots against it on your machine, without uploading anything ([CLI reference](/docs/reference/argos-command-line-interface-cli#comparing-screenshots-locally)). Without the Argos reporter, `argosScreenshot` writes to `./screenshots`, which is what `--reporter=list` is for. Run it in the CI image, for the same reason as committed baselines:
+
+```bash
+export ARGOS_TOKEN=... # your project API key
+npx @argos-ci/cli baseline download --output ./argos-baseline
+npx playwright test --reporter=list
+npx @argos-ci/cli diff ./argos-baseline ./screenshots
+```
+
+The trade-offs: an external service, an API key in CI, and a bill past the free tier ([pricing](/pricing)). Screenshots are stored on AWS S3 in the US and replicated to the EU ([security](/security)). Argos does not make macOS and Linux render alike; comparisons stay consistent because baselines come from CI builds. Moving an existing suite is mostly a find-and-replace ([migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-playwright-native-screenshots)).
 
 ## Git, Git LFS, object storage or a service: how do they compare?
 
 |                    | Git                               | Git LFS                                           | Your object storage                        | Hosted service (Argos)                 |
 | ------------------ | --------------------------------- | ------------------------------------------------- | ------------------------------------------ | -------------------------------------- |
 | Repository size    | Every version stays in history    | Pointers in Git, every version in LFS storage     | No images in Git                           | No images in Git                       |
-| Setup              | None                              | `.gitattributes`, git-lfs everywhere, `lfs: true` | Bucket, credentials, scripts (or reg-suit) | SDK, reporter, token                   |
+| Setup              | None                              | `.gitattributes`, git-lfs everywhere, `lfs: true` | Bucket, credentials, scripts (or reg-suit) | SDK, reporter, API key                 |
 | Accepting a change | `--update-snapshots`, then commit | Same as Git                                       | A flow you build                           | Approve the build                      |
 | Review             | Image diff in the pull request    | Pointers for some files on GitHub, diff locally   | A report you host                          | Review UI with per-screenshot status   |
 | Cost               | Free within repository limits     | 10 GiB of each on GitHub Free, then metered       | Storage, egress, maintenance time          | Free tier, then [paid plans](/pricing) |

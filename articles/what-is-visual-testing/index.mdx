@@ -141,7 +141,7 @@ Some tools keep the pixels your test browser drew (Playwright, Vitest, BackstopJ
 ### By comparison method: pixels or AI
 
 - **Pixel comparison** is deterministic: the same two images always give the same diff, and you can see every pixel that changed. Tolerance is a setting you control, ideally per screenshot.
-- **AI-powered comparison** (Applitools Visual AI is the best-known example) uses a computer-vision model to ignore the differences it judges irrelevant. It cuts noise on suites that are hard to stabilize, at the cost of results you can't reproduce or inspect.
+- **AI-powered comparison** (Applitools Visual AI is the best-known example) uses a computer-vision model to ignore the differences it judges irrelevant. It cuts noise on suites that are hard to stabilize, at the cost of a decision you can't check against a rule.
 - **AI-assisted review** keeps the comparison deterministic and puts an AI agent one level up, reviewing each diff against the intent of the pull request.
 
 We compare the two kinds of AI in [AI visual testing: what the AI actually does](/blog/ai-visual-testing).
@@ -190,7 +190,7 @@ Before capturing, the SDK waits for fonts, images and `aria-busy` loaders and hi
 
 ## Visual testing with AI coding agents
 
-Coding agents such as Claude Code, Codex and Cursor now open pull requests that change UI, often without seeing the result rendered. An agent with a browser can look, but only at the pages it decides to check. Visual tests in CI add two things:
+Coding agents such as Claude Code, Codex and Grok Build (formerly Cursor) now open pull requests that change UI, often without seeing the result rendered. An agent with a browser can look, but only at the pages it decides to check. Visual tests in CI add two things:
 
 - **The same evidence on every pull request.** Same screenshots, same viewports, every time, whatever the agent thought to check. The reviewer sees exactly what the change did to the UI.
 - **A loop the agent can read.** Argos exposes builds through a CLI, an MCP server and a REST API with JSON output, so an agent can list the diffs that need review and fix its own regressions before a human looks ([how agents review Argos builds](/blog/review-builds-ai-agents)).
@@ -201,7 +201,7 @@ One rule matters: the agent that wrote the change shouldn't approve its own diff
 
 1. **Stabilize first, tune tolerance second.** Fonts still loading, animations, carets and dates cause most false positives. Fix them at capture so a strict comparison only flags real changes.
 2. **Capture states, not only pages.** Hover and focus, open menus, empty and error states, very long text. Bugs hide in the states nobody screenshots.
-3. **Keep the comparison strict, loosen it per screenshot.** A global tolerance is how real one-pixel regressions slip through. Give the noisy screenshot (a chart, a map) a looser setting and keep the rest strict ([Playwright's threshold options explained](/blog/playwright-screenshot-threshold)).
+3. **Keep the comparison strict, loosen it per screenshot.** A global tolerance is how real one-pixel regressions slip through. Give the noisy screenshot (a chart, a map) a looser setting and keep the rest strict. In Playwright that is the [`threshold` and `maxDiffPixels` options](/blog/playwright-screenshot-threshold); in Argos, `argosScreenshot(page, "map", { diff: "relaxed" })`.
 4. **Name screenshots after what they show.** `checkout-empty-cart-mobile` reads well in a review, `test-3` doesn't, and stable names keep baselines matched when tests move.
 5. **Review visual diffs as part of code review.** The author or the reviewer of the pull request owns the approval. A diff nobody looks at catches nothing.
 6. **Watch the multipliers.** Viewports times browsers times themes multiplies screenshot count, CI time and, on most platforms, the bill. Add a dimension when it catches bugs the others don't.
@@ -239,7 +239,7 @@ Flaky screenshots (fonts, animations, dynamic data), rendering differences betwe
 
 ### Does visual testing use AI?
 
-Some tools do. Applitools uses a computer-vision model to decide which differences matter, and Percy adds AI noise reduction to its pixel comparison. Playwright, Vitest, Chromatic and Argos compare pixels deterministically. Argos puts AI on top instead: agents review the deterministic diffs through its CLI, MCP server and API.
+Some tools do. Applitools uses a computer-vision model to decide which differences matter, and Percy says its engine uses computer vision and machine learning. Playwright, Vitest, Chromatic and Argos compare pixels deterministically. Argos puts AI on top instead: agents review the deterministic diffs through its CLI, MCP server and API.
 
 ### Can visual testing check accessibility?
 

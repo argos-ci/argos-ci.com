@@ -1,10 +1,10 @@
 ---
-title: "AI visual testing in 2026: what the AI actually does"
-description: "AI visual testing means two different things: AI-powered diffing and AI-assisted review. Learn how each works, where AI helps, and what to trust."
+title: "AI visual testing in 2027: what the AI actually does"
+description: "AI visual testing means two things: AI that decides which differences count, and AI that reviews them. How each works, who does what, and what to trust."
 category: guides
 author: jeremy
 date: 2026-08-20
-updatedAt: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration split in two: a deterministic pixel grid diff on one side, an AI agent inspecting a screenshot on the other"
 related:
@@ -13,110 +13,104 @@ related:
   - fix-flaky-visual-tests
 ---
 
-"AI visual testing" is two different products wearing the same label. The first is **AI-powered diffing**: a model decides which pixel differences are "meaningful" and hides the rest. The second is **AI-assisted review**: the comparison stays deterministic and pixel-accurate, and an AI agent reasons about the resulting diffs in the context of your pull request. In 2026, nearly every vendor claims "AI", so the useful question is not "does this tool have AI?" but "which of the two jobs is the AI doing, and can I still trust exactly what changed?"
+"AI visual testing" is two different products under one label. The first is **AI-powered diffing**: a model decides which differences between two screenshots matter and leaves out the rest. The second is **AI-assisted review**: a pixel comparison finds what changed, and an AI agent reads the result in the context of your pull request. Nearly every vendor claims "AI" now, so the useful question isn't "does this tool have AI?" but "which of the two jobs is the AI doing, and can I still see what it left out?"
 
 <MainImage />
 
 ## Why every visual testing tool suddenly has "AI"
 
-Between 2025 and 2026, the whole category rebranded. Applitools has marketed its comparison engine as [Visual AI](https://applitools.com) for years. Percy (BrowserStack) announced an AI "Visual Review Agent" in June 2025 and launched it broadly that October, and the BrowserStack MCP server exposes Percy tools to agents. Applitools published an Eyes MCP server in March 2026, and Chromatic released Storybook MCP servers the same month. Argos shipped an [agent-ready CLI and API](/ai-agents) with open-source agent skills.
+The whole category rebranded between 2025 and 2026. Applitools has marketed its comparison engine as [Visual AI](https://applitools.com/platform/eyes/) for years. Percy (BrowserStack) announced an AI "Visual Review Agent" in June 2025 and launched it broadly that October. Then agents arrived: today Applitools, Argos, Chromatic, Happo, Percy and TestMu AI all run [MCP servers](/blog/visual-testing-mcp-servers) that let a coding agent read visual diffs.
 
-These are not the same feature. Some of that AI runs _inside_ the comparison, changing what counts as a difference. Some of it runs _on top of_ the comparison, changing who reviews the differences. Conflating the two is how teams end up surprised by what their tool silently ignored.
+These are not the same feature. Some of that AI runs _inside_ the comparison and changes what counts as a difference. Some of it runs _on top of_ the comparison and changes who looks at the differences first. Mixing up the two is how teams end up surprised by what their tool ignored.
 
 ## What are the two kinds of AI in visual testing?
 
-### 1. AI-powered diffing: the model decides what changed
+### 1. AI-powered diffing: the model decides what matters
 
-This is the Applitools pitch, and it is a real technology. Instead of comparing screenshots pixel by pixel, a computer-vision model classifies differences: anti-aliasing artifacts, sub-pixel font rendering shifts, and cursor blinks get ignored; layout moves and content changes get flagged. The promise is fewer false positives without you tuning anything.
+This is what Applitools sells, and it is a real technology. Instead of counting changed pixels, computer vision compares the two screenshots the way a person would. Its default modes aim to report what the human eye would see and ignore the differences that come from the rendering software and hardware. You steer it with [match levels](https://applitools.com/docs/eyes/concepts/working-with-eyes/match-levels): Strict, Dynamic (which accepts a new date where a date is expected), Layout (which only checks structure), Ignore Colors, and Exact, a pixel comparison Applitools doesn't recommend for everyday use. The promise is fewer false positives with little tuning.
 
-The trade-off is that the comparison becomes a black box. When the model says "no meaningful change," you cannot inspect a rule or a threshold to understand why. When it misclassifies, a real one-pixel regression dismissed as noise, or noise flagged as a regression, you cannot reproduce or debug the decision. You retrain your trust in a vendor's model instead of your own eyes. And it is priced accordingly: Applitools Starter is $667/month, paid annually, and the larger plans are quoted by sales. See our full [Argos vs Applitools comparison](/compare/applitools).
+Percy works in the same direction: its [pricing page](https://www.browserstack.com/pricing?product=percy) says the Percy Visual Engine "uses computer vision and machine learning for visual diffs", and its Visual Review Agent highlights "only the meaningful visual changes".
 
-### 2. AI-assisted review: the agent reasons about deterministic diffs
+The trade-off is explanation. You pick the mode, and you can preview a result at another match level to see what the first one left out. But inside a mode, the line is described in words (Strict passes when "the human eye would not see any difference"), not as a rule you can check. That's fine as long as the engine's judgment matches yours. When it ignores something you care about, you can't see why. It is also priced for larger teams: Applitools Starter is $667 per month, paid annually, and the bigger plans are quoted by sales (January 2027). See our full [Argos vs Applitools comparison](/compare/applitools).
 
-The second kind keeps the comparison boring on purpose. The diff engine stays deterministic: same two screenshots in, same diff out, every time. The AI sits one layer up, doing what a human reviewer does: it reads the pull request title, description, and code changes, looks at each flagged diff, and judges whether the visual change matches the intent of the PR.
+### 2. AI-assisted review: the agent explains the diffs
 
-This is the architecture Argos bets on. Comparisons are pixel-accurate and reproducible, and an agent inspects builds through structured CLI output:
+The second kind keeps the comparison simple on purpose. The same two screenshots give the same diff every time, by rules you can read. The AI sits one layer up and does what a reviewer does: it reads the pull request's title, description and code changes, looks at each flagged diff, and judges whether the change matches the intent.
+
+This is how Argos works. Its diff engine, [iris](https://github.com/argos-ci/iris), is open source and contains no model. Agents read builds through the [MCP server](/docs/agents/mcp-server) or the CLI:
 
 ```bash
-# Fetch build status and stats as JSON
-npx @argos-ci/cli build get <buildRef> --json
-
-# Fetch only the diffs that need a decision
-npx @argos-ci/cli build snapshots <buildRef> --needs-review --json
-
-# Submit a review conclusion
-npx @argos-ci/cli review create <buildRef> --event approve
+# Fetch only the diffs that need a decision, with their images
+npx @argos-ci/cli build snapshots <build-url> --needs-review --json
 ```
 
-Open-source skills teach the agent the whole workflow (`npx skills add argos-ci/argos-javascript@argos-pr-review`), and a **Copy prompt** button in the build UI generates an agent-optimized prompt for any assistant. We wrote a full walkthrough in [reviewing Argos builds with AI agents](/blog/review-builds-ai-agents), and a broader piece on [how AI coding agents change visual testing](/blog/visual-testing-ai-coding-agents).
+[Open-source skills](/docs/agents/agent-skills) teach the agent the review workflow (`npx skills add https://argos-ci.com`), and **Hand to an agent** on a build page opens Claude, Codex or Grok Build with the prompt typed in. We wrote a walkthrough for [the CLI](/blog/review-builds-ai-agents) and one for [the MCP server](/blog/ai-agents-review-visual-diffs).
 
-The division of labor matters: the deterministic diff is the _evidence_, and the agent is the _reviewer_. If the agent gets it wrong, you can look at the exact same diff it looked at and overrule it. Nothing was hidden before it reached you.
+The split matters: the diff is the _evidence_, and the agent is the _reader_. If the agent gets it wrong, you can look at the exact diff it looked at and overrule it.
 
-## Why do deterministic diffs beat black-box AI diffing?
+## Why keep the model out of the comparison?
 
-Three properties you give up when a model decides what changed, and why they matter:
+"Deterministic" doesn't settle it. Applitools also calls its Visual AI [deterministic](https://applitools.com/platform/eyes/). Three other properties separate the two approaches:
 
-1. **Reproducibility.** A deterministic comparison produces the same result on every run and every re-run. That makes CI results stable, bisectable, and arguable: when a teammate asks "why did this build fail?", the answer is a specific diff image, not a model score. AI-diffing verdicts can shift as the vendor updates the model, which means a passing baseline can start failing (or worse, stop failing) with zero changes on your side.
-2. **Debuggability.** When a deterministic diff flags noise, the fix is inspectable: stabilize the page, or raise a threshold on that one screenshot. When an AI diff misjudges, your only lever is "mark it and hope the model learns."
-3. **Auditability of misses.** The scariest failure mode in visual testing is the silent false negative. A pixel-accurate engine physically cannot hide a change from you; it can only flag too much, which is annoying but visible. An AI engine tuned to suppress noise can suppress a real regression, and you will never see the evidence.
+1. **You can explain a result.** When a teammate asks why a build needs a review, or why it doesn't, the answer in Argos is a rule: a screenshot changes when enough pixels change by enough. The [exact values](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#presets) of each preset are documented.
+2. **You can fix noise at its source.** A noisy diff points at the pixels that moved, which usually points at the cause: a font that loaded late, an animation, a date. You stabilize the page, or you set a less sensitive preset on that one screenshot, in code a reviewer can see.
+3. **You know what you might miss.** No comparison reports everything. With its default preset, Argos ignores a change smaller than 20 pixels, and a faint color change that covers less than 3% of the screenshot. If that's too much for your design system, choose `sensitive` or `strict`, or set your own limits. With computer vision, you can't look up where the line is.
 
-The standard objection is that pixel-perfect diffing drowns you in false positives. That was true for naive screenshot comparison. It is not true for a modern deterministic pipeline, which attacks noise at the source instead of filtering it after the fact:
+The usual objection is that pixel comparison drowns you in false positives. It does, if you compare unstable screenshots. So the work goes into the capture:
 
-- **Stabilization before capture.** Argos SDKs wait for fonts, images, and `aria-busy` loaders, and hide carets and scrollbars before taking the screenshot. Most "flaky diffs" are actually unstable captures; details in [screenshot stabilization](/blog/screenshot-stabilization).
-- **Capture in your real test browser.** Screenshots are taken locally in the browser your Playwright or Cypress tests already run, not re-rendered in a separate cloud environment. One less rendering pipeline, one less source of unexplained differences.
-- **Diff sensitivity per screenshot.** For the noisy cases that remain (canvas, charts, media), you pick a less sensitive preset for that one screenshot, explicitly and visibly, instead of loosening trust in the entire suite.
-- **Flaky detection signals.** Argos surfaces flake indicators so you can fix root causes rather than mask them. Our guide to [fixing flaky visual tests](/blog/fix-flaky-visual-tests) covers the playbook.
-
-With noise handled deterministically, there is very little left for an AI diffing engine to clean up, and everything left is something you want to see.
+- **Stabilization before capture.** The Argos SDKs wait for fonts, images and `aria-busy` loaders, and hide carets and scrollbars. Most "flaky diffs" are unstable captures; details in [screenshot stabilization](/blog/screenshot-stabilization).
+- **Capture in your test browser.** Screenshots are taken in the browser your Playwright or Cypress tests already run, with no second rendering in another environment.
+- **Diff sensitivity per screenshot.** For charts, maps or photos, `diff: "relaxed"` on that one screenshot leaves the rest of the suite as strict as before.
+- **Flaky test detection.** Argos scores how often each test changes on its own, so you know which ones to fix. Our guide to [fixing flaky visual tests](/blog/fix-flaky-visual-tests) covers how.
 
 ## When does AI-powered diffing help?
 
-One concession: if you have a large legacy suite you cannot stabilize, hundreds of screenshots across environments you do not control, riddled with anti-aliasing differences and rendering drift, an AI comparison engine like Applitools Visual AI will cut through that noise faster than you can refactor it. Large enterprises with cross-platform matrices and dedicated QA budgets are exactly who it was built for, and it is strong there.
+When you can't control the capture. If you have hundreds of screenshots across browsers, operating systems and real devices, with rendering differences you can't remove, a comparison engine like Applitools Visual AI gets through that noise faster than you can stabilize it. Comparing one baseline across several environments, or checking the layout of a page whose content changes every day, is what its Layout and Dynamic modes are for, and a pixel comparison can't do it. Large cross-platform suites with a dedicated QA team are who it was built for.
 
-But that is a workaround for uncontrolled capture, not a superior architecture. If you are building your visual testing setup today, on Playwright, Cypress, or Storybook, in CI you control, stabilized capture plus deterministic diffing gives you the low-noise outcome _and_ keeps every decision inspectable, at a fraction of the price.
+If you run Playwright, Cypress or Storybook in a CI you control, you can remove most of the noise before the comparison. Then there is little left for a model to clean up, and you keep a comparison you can explain, at a lower price.
 
 ## How do the main tools compare on AI?
 
-As of October 2026:
+Checked January 2, 2027, on each vendor's own site:
 
-| Tool                              | What "AI" means there                                               | Comparison engine                                          | Entry pricing                 |
-| --------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------- |
-| [Argos](/pricing)                 | Agents review deterministic diffs via CLI/API, open-source skills   | Deterministic, pixel-accurate, sensitivity presets         | Free 5k/mo, then $100/mo flat |
-| [Chromatic](/compare/chromatic)   | Storybook MCP servers (Mar 2026)                                    | Deterministic (their cloud, SteadySnap anti-flake)         | From $179/mo                  |
-| [Applitools](/compare/applitools) | Visual AI comparison engine ignores noise, flags "meaningful" diffs | AI-powered (black box)                                     | From $667/mo, billed annually |
-| [Percy](/compare/percy)           | Visual Review Agent (2025), MCP tools via BrowserStack              | Pixel comparison with AI noise reduction, on cloud renders | From $199/mo, billed annually |
+| Tool                              | What "AI" means there                                                                                                                                                | Comparison engine                                                                                             | Entry pricing                                                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [Argos](/pricing)                 | Agents read builds, comment and review through an MCP server, a CLI and open-source skills                                                                           | Pixel comparison, open source, with sensitivity presets                                                       | Free up to 5,000 screenshots, then $100/mo                                                                             |
+| [Chromatic](/compare/chromatic)   | [MCP server](https://www.chromatic.com/docs/mcp/) in beta that reads builds and accepts or denies tests, a plugin for coding agents, published Storybook MCP servers | Pixel comparison with a [threshold](https://www.chromatic.com/docs/threshold/), on Chromatic's cloud browsers | Free up to 5,000 snapshots, then from [$179/mo](https://www.chromatic.com/pricing)                                     |
+| [Applitools](/compare/applitools) | Visual AI inside the comparison, plus a local [MCP server](https://applitools.com/docs/eyes/integrations/mcp-servers/applitools-mcp)                                 | Computer vision, with match levels                                                                            | From [$667/mo](https://applitools.com/platform-pricing/), paid annually                                                |
+| [Percy](/compare/percy)           | Visual Review Agent, AI summaries, and [MCP tools](https://www.browserstack.com/docs/browserstack-mcp-server/tools/percy) through BrowserStack                       | Computer vision and machine learning, on BrowserStack's browsers                                              | Free up to 5,000 screenshots, then from [$199/mo](https://www.browserstack.com/pricing?product=percy), billed annually |
 
-Two things stand out. First, most of the market's "AI" is review-layer AI on top of pixel comparison; Applitools goes furthest in putting a model inside the diff itself, and Percy markets AI noise reduction in its engine. Second, the AI label has no correlation with price: Argos gives you the agent-review layer, deterministic diffs, and unlimited parallelization at $100/month flat, and it is [open source](https://github.com/argos-ci).
+Two things stand out. The agent layer is now common: every tool here lets an agent read results and approve changes. What still differs is the comparison under it. Applitools and Percy put a model there; Argos and Chromatic compare pixels.
 
-## What should you actually look for in an AI visual testing tool?
+## What should you look for in an AI visual testing tool?
 
 Skip the label and ask four questions:
 
-1. **Is the comparison reproducible?** Same inputs should always produce the same diff. If not, your CI signal degrades over time in ways you cannot audit.
-2. **Can an agent read the results programmatically?** JSON output from a CLI or REST API, not just a web dashboard. Screenshots of dashboards are not an agent interface.
-3. **Can an agent act with scoped permissions?** In Argos, a project token grants read access to build data, while submitting a review requires a personal access token, so an agent can inspect everything but only approves as an identified user.
-4. **Does the tool fight noise at capture time or hide it at diff time?** Stabilization and per-screenshot thresholds keep you in control; model-side suppression takes control away.
+1. **Can it tell you why a difference was ignored?** A setting you can read, or the engine's judgment.
+2. **Can an agent read the results?** Through an MCP server, a CLI or an API with structured output, not only a dashboard.
+3. **Can you give an agent read-only access?** In Argos, you choose **Read only** when you connect the MCP server, or give the CLI a project API key that only reads. Approving takes an extra permission, tied to a person's account.
+4. **Does it reduce noise when it captures, or when it compares?** The first removes the cause. The second hides the effect, which is the right trade when you can't touch the cause.
 
-If a tool answers those well, the AI on top becomes useful instead of a demo. Setting it up takes minutes; start with the [getting started guide](/docs/quickstart).
+To try the Argos answer on your own suite, start with the [quickstart](/docs/quickstart).
 
 ## FAQ
 
 ### What is AI visual testing?
 
-AI visual testing is the use of AI in visual regression testing, in one of two forms: AI-powered diffing, where a computer-vision model decides which pixel differences are meaningful (Applitools Visual AI), or AI-assisted review, where deterministic diffs are evaluated by an AI agent in the context of a pull request (the Argos approach). The two solve different problems and should not be evaluated as one feature.
+The use of AI in visual regression testing, in one of two forms. In AI-powered diffing, a model decides which differences between two screenshots matter, as in Applitools Visual AI. In AI-assisted review, a pixel comparison finds the differences and an AI agent reads them in the context of a pull request, as in Argos. The two solve different problems, so evaluate them separately.
 
 ### Is AI diffing better than pixel-based diffing?
 
-Not for most teams in 2026. AI diffing reduces noise but makes results non-reproducible and hides its reasoning, so misclassified regressions are invisible. A deterministic pipeline with capture stabilization and per-screenshot thresholds achieves comparably low noise while keeping every decision inspectable. AI diffing earns its keep mainly on large legacy suites whose capture environment cannot be stabilized.
+It depends on whether you control the capture. AI diffing copes better with screenshots taken on many browsers and devices, and with content that changes every time. When your tests run in a CI you control, stabilizing the page removes most of the noise, and a pixel comparison then tells you exactly what changed and why it was reported.
 
 ### Can AI fully replace human review of visual changes?
 
-No, and it should not silently do so. An agent can triage diffs, match them against PR intent, and recommend or submit a conclusion, which removes most of the grunt work. But because Argos diffs are deterministic, a human can always inspect the exact same evidence and overrule the agent. Keep the agent's review as a strong first pass, not an unreviewable verdict.
+No. An agent can sort diffs, match them against the pull request and recommend a decision, which saves a lot of the work. But models still miss changes: in [our own test](/blog/ai-models-spot-ui-changes), the best ones missed 14 to 36% of small changes on full-page screenshots when they had no diff to start from. Let the agent prepare the review and keep the approval for a person.
 
 ### Does Argos use AI to compare screenshots?
 
-No. Argos comparisons are deterministic and pixel-accurate, with stabilization before capture and sensitivity presets, per project or per screenshot, to control noise. The AI layer sits on top: agents inspect builds and submit reviews through the [CLI and REST API](/ai-agents), using open-source skills like `argos-pr-review`. You always see exactly what changed.
+No. Argos compares pixels with an open-source engine and sensitivity presets you set per project or per screenshot. AI comes after: agents inspect builds, comment and review through the [MCP server, the CLI and the REST API](/ai-agents).
 
 ## Conclusion
 
-Treat "AI visual testing" as two separate purchasing decisions. For the comparison itself, you want boring, deterministic, pixel-accurate diffs, because the diff is evidence and evidence should be reproducible. For the review, AI is a real upgrade: agents that read your PR, inspect flagged diffs, and submit conclusions save real time. Applitools puts AI inside the comparison and charges enterprise prices for it; Argos keeps the comparison deterministic, kills noise with [stabilization](/blog/screenshot-stabilization) and thresholds, and gives agents a first-class interface on top, free up to 5,000 screenshots per month and $100/month flat after that. That is the version of AI visual testing you can trust and debug.
+Treat "AI visual testing" as two decisions. For the comparison, choose between a model that absorbs rendering noise and a rule you can read; the first suits suites you can't stabilize, the second suits tests that run in your own CI. For the review, an agent that reads your pull request and explains each diff saves time with either one, as long as a person still approves. Argos takes the second path on both: a pixel comparison you can inspect, and [an interface for agents](/ai-agents) on top of it, free up to 5,000 screenshots per month.
