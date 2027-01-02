@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { useState } from "react";
 
+import { CellTab } from "@/components/CellTab";
 import { Grid } from "@/components/Grid";
 import { LocalDollar, LocalString } from "@/components/IntlFormat";
 import { useInViewport } from "@/components/useInViewport";
@@ -35,23 +36,12 @@ export function PriceBars() {
         {SCENARIOS.map(({ label, usage }, scenarioIndex) => {
           const isCurrent = scenarioIndex === index;
           return (
-            <button
+            <CellTab
               key={label}
-              type="button"
-              aria-pressed={isCurrent}
+              isCurrent={isCurrent}
               onClick={() => setIndex(scenarioIndex)}
-              className={clsx(
-                "relative flex cursor-pointer flex-col px-3 py-4 text-left transition-colors duration-200 sm:px-6 sm:py-5",
-                isCurrent ? "bg-subtle" : "text-low hover:bg-subtle",
-              )}
+              className="px-3 py-4 sm:px-6 sm:py-5"
             >
-              <span
-                aria-hidden
-                className={clsx(
-                  "absolute inset-x-0 top-0 h-0.5 bg-(--primary-9) transition-opacity duration-200",
-                  isCurrent ? "opacity-100" : "opacity-0",
-                )}
-              />
               <span className="text-[0.8125rem] font-semibold sm:text-base">
                 {label}
               </span>
@@ -61,7 +51,7 @@ export function PriceBars() {
                 />{" "}
                 screenshots a month
               </span>
-            </button>
+            </CellTab>
           );
         })}
       </div>

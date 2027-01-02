@@ -1,7 +1,6 @@
 import { Metadata } from "next";
 
 import { CallToActionSection } from "@/components/CallToActionSection";
-import { FeaturedSDKsSection } from "@/components/featured-sdk/FeaturedSDKs";
 import { JsonLd } from "@/components/JsonLd";
 import { PauseOffscreenLoops } from "@/components/PauseOffscreenLoops";
 import { RedirectIfCookie } from "@/components/RedirectIfCookie";
@@ -23,6 +22,7 @@ import { Cost } from "./home/cost/Cost";
 import { Customers } from "./home/customers/Customers";
 import { Deploy } from "./home/deploy/Deploy";
 import { Diff } from "./home/diff/Diff";
+import { GetStarted } from "./home/get-started/GetStarted";
 import { Hero } from "./home/hero/Hero";
 import { Integrations } from "./home/integrations/Integrations";
 import { Platform } from "./home/platform/Platform";
@@ -52,7 +52,7 @@ export default function Page() {
       <Stabilize />
       <Deploy />
       <Integrations />
-      <FeaturedSDKsSection />
+      <GetStarted />
       <Cost />
       <Customers />
       <CallToActionSection />

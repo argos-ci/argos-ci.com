@@ -11,6 +11,7 @@ import { SectionHeader, SectionHeaderTexts } from "@/components/SectionHeader";
 import { ThemeImage, type ThemeImageProps } from "@/components/ThemeImage";
 import { Tooltip } from "@/components/Tooltip";
 import { SectionDescription, SectionTitle } from "@/components/Typography";
+import { Viewfinder } from "@/components/Viewfinder";
 
 import githubDark from "./assets/github-dark.svg";
 import githubLight from "./assets/github-light.svg";
@@ -77,8 +78,14 @@ export function Integrations() {
               </g>
             ))}
           </svg>
-          <div className={clsx(TILE, "bg-night [--x:0] [--y:3]")}>
-            <ArgosEmblem className="size-full p-[22%] text-night-lilac" />
+          <div
+            className={clsx(
+              TILE,
+              "border-(--primary-6) bg-app shadow-[0_0_4rem] shadow-(color:--primary-6) [--x:0] [--y:3]",
+            )}
+          >
+            <ArgosEmblem className="size-full p-[16%]" />
+            <Viewfinder className="-inset-px text-base" />
           </div>
           <IntegrationButton
             className="[--x:3] [--y:1]"

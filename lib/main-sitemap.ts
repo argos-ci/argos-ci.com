@@ -78,6 +78,7 @@ export const MAIN_SITEMAP_PAGES: readonly MainSitemapPage[] = [
       "app/homepage.tsx",
       "app/home",
       "app/markdown/home.md",
+      "app/integrations/sdks.ts",
       // Its pricing section compares the four tools.
       "app/compare/applitools/comparison.ts",
       "app/compare/chromatic/comparison.ts",
@@ -94,7 +95,11 @@ export const MAIN_SITEMAP_PAGES: readonly MainSitemapPage[] = [
   pillarPage("automations"),
   {
     path: "/integrations",
-    sources: ["app/integrations/page.tsx", "app/integrations/integrations.ts"],
+    sources: [
+      "app/integrations/page.tsx",
+      "app/integrations/integrations.ts",
+      "app/integrations/sdks.ts",
+    ],
   },
   integrationPage("playwright"),
   integrationPage("storybook"),

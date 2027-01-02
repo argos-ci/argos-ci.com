@@ -141,7 +141,8 @@ Every Argos plan includes Storybook and static deployments. All plans:
 ## Get started
 
 1. Sign up at https://app.argos-ci.com/signup (GitHub, GitLab, or Google).
-2. Install an SDK: `npm install @argos-ci/playwright` (or `@argos-ci/storybook`, `@argos-ci/vitest`, `@argos-ci/cli`).
-3. Upload screenshots from CI, deploy your Storybook, and review changes on every pull request.
+2. Install the SDK of the test framework you already use: `npm i --save-dev @argos-ci/playwright` (or `@argos-ci/storybook`, `@argos-ci/vitest`, `@argos-ci/cypress`, `@argos-ci/puppeteer`, `@argos-ci/webdriverio`, or `@argos-ci/cli` for any screenshot folder).
+3. Take a screenshot in a test. With Playwright: `await argosScreenshot(page, "homepage")`.
+4. Open a pull request: Argos compares the screenshots and posts a check that waits for your decision.
 
 Quickstart: https://argos-ci.com/docs/quickstart

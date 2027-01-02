@@ -8,6 +8,7 @@ import { SectionDescription, SectionTitle } from "@/components/Typography";
 import {
   ARGOS_PRO_FLAT_PRICE,
   ARGOS_PRO_FLAT_SCREENSHOT_COUNT,
+  ARGOS_PRO_TEST_MINUTE_COUNT,
   ARGOS_SCREENSHOT_PRICE,
   ARGOS_STORYBOOK_SCREENSHOT_PRICE,
 } from "@/lib/constants";
@@ -30,8 +31,16 @@ export function Cost() {
               ${ARGOS_PRO_FLAT_PRICE} a month for{" "}
               {ARGOS_PRO_FLAT_SCREENSHOT_COUNT.toLocaleString("en-US")}{" "}
               screenshots and your whole team, then ${ARGOS_SCREENSHOT_PRICE}{" "}
-              each, or ${ARGOS_STORYBOOK_SCREENSHOT_PRICE} from Storybook. Free
-              for individual developers.
+              each, or ${ARGOS_STORYBOOK_SCREENSHOT_PRICE} from Storybook.{" "}
+              <Link
+                href="/docs/learn/test-balancing"
+                className="underline underline-offset-4 hover:text-default"
+              >
+                Test balancing
+              </Link>{" "}
+              is included, with{" "}
+              {ARGOS_PRO_TEST_MINUTE_COUNT.toLocaleString("en-US")} test minutes
+              a month. Free for individual developers.
             </SectionDescription>
           </SectionHeaderTexts>
           <Button variant="outline" asChild>

@@ -78,7 +78,7 @@ export function GitHubChecks() {
   );
 }
 
-function CheckRow(props: {
+export function CheckRow(props: {
   title: string;
   description: string;
   status: CheckStatus;

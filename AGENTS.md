@@ -239,8 +239,8 @@ here:
   and nothing is tilted or straddles a guide.
 - The identity comes from the blog artwork, in small doses: the `Viewfinder`
   around what Argos looks at, violet signals along the grid, and the night
-  (`--color-night*` in `styles/globals.css`) for the agents section, the
-  closing call to action and Argos's own tile.
+  (`--color-night*` in `styles/globals.css`) for the agents section and the
+  closing call to action only.
 - One story runs through the illustrations: pull request #4 of SNKR.shop
   enlarges the product picture and loses the price. Draw it with `ProductShot`
   (`state`, `mask`) rather than a new mock page.

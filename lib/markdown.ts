@@ -23,7 +23,8 @@ import {
   PRICE_SOURCES,
 } from "@/app/home/cost/matrix";
 import { getPrices, SCENARIOS } from "@/app/home/cost/prices";
-import { INTEGRATIONS, OTHER_SDKS } from "@/app/integrations/integrations";
+import { INTEGRATIONS } from "@/app/integrations/integrations";
+import { OTHER_SDKS } from "@/app/integrations/sdks";
 import {
   type IntegrationSlug,
   isIntegrationSlug,
@@ -587,7 +588,7 @@ function getHomePricingMarkdown(): string {
   }));
   const tools = scenarios[0]?.prices ?? [];
   return [
-    `Pro is $${ARGOS_PRO_FLAT_PRICE} a month for ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots and your whole team, then $${ARGOS_SCREENSHOT_PRICE} per screenshot, or $${ARGOS_STORYBOOK_SCREENSHOT_PRICE} from Storybook. Hobby is free for individual developers: ${formatCount(ARGOS_HOBBY_SCREENSHOT_COUNT)} screenshots a month.`,
+    `Pro is $${ARGOS_PRO_FLAT_PRICE} a month for ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots and your whole team, then $${ARGOS_SCREENSHOT_PRICE} per screenshot, or $${ARGOS_STORYBOOK_SCREENSHOT_PRICE} from Storybook. [Test balancing](${SITE_URL}/docs/learn/test-balancing), which splits Playwright and Vitest shards by time so they finish together, is included with ${formatCount(ARGOS_PRO_TEST_MINUTE_COUNT)} test minutes a month. Hobby is free for individual developers: ${formatCount(ARGOS_HOBBY_SCREENSHOT_COUNT)} screenshots and ${formatCount(ARGOS_HOBBY_TEST_MINUTE_COUNT)} test minutes a month.`,
     "",
     `| A month | ${tools.map((tool) => `${tool.name} (${tool.note})`).join(" | ")} |`,
     `| --- |${" --- |".repeat(tools.length)}`,

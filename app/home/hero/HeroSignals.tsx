@@ -20,7 +20,8 @@ const SCREENSHOT_ROW = 9;
 
 /**
  * A tool in a cell of the grid. Going down a side, each one is further from
- * the middle: no signal runs along another tool.
+ * the middle: no signal runs along another tool. None on the rows above the
+ * second, where the announcement can be as wide as its text.
  */
 type Tool = { brand: Brand; column: number; row: number };
 
@@ -32,7 +33,7 @@ const SOURCES: Tool[] = [
 ];
 
 const DESTINATIONS: Tool[] = [
-  { brand: github, column: 14, row: 1 },
+  { brand: github, column: 14, row: 2 },
   { brand: slack, column: 15, row: 3 },
   { brand: gitlab, column: 16, row: 5 },
   { brand: microsoftTeams, column: 17, row: 6 },
