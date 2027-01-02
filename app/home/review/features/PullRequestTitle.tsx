@@ -2,7 +2,7 @@ import { GitPullRequestArrowIcon } from "lucide-react";
 
 import { SmallTitle } from "@/components/Typography";
 
-/** The pull request the three illustrations of the section are about. */
+/** The pull request the illustrations of the section are about. */
 export function PullRequestTitle() {
   return (
     <SmallTitle className="min-w-0">

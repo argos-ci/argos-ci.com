@@ -10,6 +10,7 @@ import { Chip } from "@/components/Chip";
 import { SceneCard, SceneHeader } from "@/components/SceneCard";
 import { useScript } from "@/components/useScript";
 
+import { CHANGE_COUNT } from "./Explanations";
 import { PullRequestTitle } from "./PullRequestTitle";
 
 const SCRIPT = [false, true];
@@ -94,7 +95,7 @@ export function PullRequest() {
             description={
               isApproved
                 ? "Changes approved"
-                : "4 changed, waiting for a review"
+                : `${CHANGE_COUNT} changed, waiting for a review`
             }
             action={
               <button

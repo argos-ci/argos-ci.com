@@ -28,11 +28,14 @@ const SCRIPT: State[] = [
 const TIMES = [2600];
 
 /** The screenshots the larger picture changes. */
-const EXPECTED = ["product chromium", "product webkit", "product phone"];
-const CHANGE_COUNT = EXPECTED.length + 1;
-
-/** On a phone, the picture takes the width of the page. */
-const PHONE = `0 0 196 ${PRODUCT_SHOT_SIZE.height}`;
+const EXPECTED: { name: string; crop?: string }[] = [
+  { name: "product chromium" },
+  { name: "product webkit" },
+  // On a phone, the picture takes the width of the page.
+  { name: "product phone", crop: `0 0 196 ${PRODUCT_SHOT_SIZE.height}` },
+];
+/** What the build of the pull request changes, in every scene. */
+export const CHANGE_COUNT = EXPECTED.length + 1;
 
 /**
  * A build its author's agent explained. As in the app, what the agent isn't
@@ -98,7 +101,7 @@ export function Explanations() {
             <Change name="product zoom" isInspected={isInspecting}>
               <ProductShot state="fixed" noise={0.35} className="h-full" />
             </Change>
-            {EXPECTED.map((name, index) => (
+            {EXPECTED.map(({ name, crop }, index) => (
               <Change
                 key={name}
                 name={name}
@@ -108,7 +111,7 @@ export function Explanations() {
                 <ProductShot
                   state="fixed"
                   mask={isApproved ? "success" : true}
-                  crop={name === "product phone" ? PHONE : undefined}
+                  crop={crop}
                   className="h-full"
                 />
               </Change>

@@ -71,7 +71,7 @@ export function FeaturesCarousel(props: {
                 <FeaturePanel
                   key={feature.key}
                   // The panels wait on their own side of the current one.
-                  direction={index < currentIndex ? -1 : 1}
+                  isBefore={index < currentIndex}
                   isCurrent={index === currentIndex}
                   hasEntered={hasEntered}
                   hint={feature.hint}
@@ -145,24 +145,23 @@ export function FeaturesCarousel(props: {
 
 function FeaturePanel(props: {
   isCurrent: boolean;
-  direction: number;
+  /** It comes before the current one, and waits on its left. */
+  isBefore: boolean;
   /** The reader has got to the carousel. */
   hasEntered: boolean;
   hint?: string;
   children: React.ReactNode;
 }) {
-  const { isCurrent, children, direction, hasEntered, hint } = props;
+  const { isCurrent, isBefore, children, hasEntered, hint } = props;
   const isShown = isCurrent && hasEntered;
   return (
     <div
       inert={!isCurrent}
-      data-current={isCurrent}
-      style={
-        {
-          "--direction": direction,
-        } as React.CSSProperties
-      }
-      className="flex flex-col items-center justify-center transition-[opacity,translate] duration-300 data-[current=false]:pointer-events-none data-[current=false]:translate-x-[calc(var(--direction)*50%)] data-[current=false]:opacity-0 max-sm:col-start-1 max-sm:row-start-1 max-sm:min-w-0 max-sm:px-4 max-sm:py-6 sm:absolute sm:inset-0"
+      className={clsx(
+        "flex flex-col items-center justify-center transition-[opacity,translate] duration-300 max-sm:col-start-1 max-sm:row-start-1 max-sm:min-w-0 max-sm:px-4 max-sm:py-6 sm:absolute sm:inset-0",
+        !isCurrent && "pointer-events-none opacity-0",
+        !isCurrent && (isBefore ? "-translate-x-1/2" : "translate-x-1/2"),
+      )}
     >
       <div
         role="presentation"
