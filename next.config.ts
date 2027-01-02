@@ -87,6 +87,23 @@ const nextConfig: NextConfig = {
           "https://app.eu.vanta.com/argos/trust/8z3w834xz9a4snga4obms",
         permanent: false,
       },
+      // The page an agent reads to set up Argos, linked from prompts. Browsers
+      // get the page, everything else its markdown: GitBook answers a request
+      // that accepts anything, like curl's, with 600 kB of HTML.
+      {
+        source: "/setup",
+        has: [{ type: "header", key: "accept", value: ".*text/html.*" }],
+        missing: [
+          { type: "header", key: "accept", value: ".*text/markdown.*" },
+        ],
+        destination: "/docs/quickstart/ai-agent-setup",
+        permanent: false,
+      },
+      {
+        source: "/setup",
+        destination: "/docs/quickstart/ai-agent-setup.md",
+        permanent: false,
+      },
       {
         source: "/changelog/2025-08-20-ignore-changes",
         destination: "/changelog/2025-07-20-ignore-changes",
