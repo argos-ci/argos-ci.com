@@ -1,10 +1,10 @@
 ---
-title: "Cypress visual regression testing: the 2026 guide"
-description: "How to do visual regression testing in Cypress in 2026: local diff plugins vs cloud services, real setup code, and a comparison of your options."
+title: "Cypress visual regression testing: the 2027 guide"
+description: "How to do visual regression testing in Cypress in 2027: local diff plugins vs cloud services, tested setup code, and a comparison of your options."
 category: guides
 author: jeremy
 date: 2026-08-06
-updatedAt: 2026-10-21
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of two overlapping browser windows with highlighted pixel differences along their seam"
 related:
@@ -13,7 +13,7 @@ related:
   - screenshot-testing-guide
 ---
 
-Cypress has no built-in visual regression testing, so you add it one of two ways: a **local diff plugin** (like cypress-visual-regression or cypress-image-diff-js) that compares screenshots against baselines committed to your repo, or a **cloud service** (like Argos) that captures screenshots in your Cypress browser, diffs them server-side, and gives your team a review workflow on every pull request. Plugins are free and fine for a handful of stable pages; cloud services are what you want once multiple people ship UI changes daily. This guide covers both, with runnable code.
+Cypress has no built-in visual regression testing, so you add it one of two ways: a **local diff plugin** (like cypress-visual-regression or cypress-image-diff-js) that compares screenshots against baselines committed to your repo, or a **cloud service** (like Argos) that captures screenshots in your Cypress browser, diffs them server-side, and gives your team a review workflow on every pull request. Plugins are free and fine for a handful of stable pages; a cloud service pays off once several people ship UI changes and need to review them. This guide covers both. We ran both plugin setups and the Argos one on Cypress 16.7.0 in January 2027.
 
 <MainImage />
 
@@ -23,14 +23,14 @@ Cypress assertions verify the DOM: an element exists, contains text, is visible.
 
 [Visual regression testing](/blog/what-is-visual-testing) fills that gap by capturing screenshots during your tests and comparing them pixel-by-pixel against known-good baselines. Any difference is flagged for a human (or an AI agent) to approve or reject.
 
-The [official Cypress documentation on visual testing](https://docs.cypress.io/app/tooling/visual-testing) splits the ecosystem exactly along the line this guide follows: open-source plugins that diff locally, and commercial services with official Cypress integrations. Argos is one of the services Cypress recommends there: "Argos captures screenshots during your Cypress runs and provides a review workflow with CI and pull request integration to detect and approve visual changes."
+The [official Cypress documentation on visual testing](https://docs.cypress.io/app/tooling/visual-testing) splits the ecosystem exactly along the line this guide follows: open-source plugins that diff locally, and commercial services with Cypress integrations. Argos is one of the services it lists: "Argos captures screenshots during your Cypress runs and provides a review workflow with CI and pull request integration to detect and approve visual changes."
 
 ## Option 1: local diff plugins
 
-Two plugins dominate this category as of 2026, and both are actively maintained:
+These are two of the plugins the Cypress docs list. Both run on Cypress 16:
 
-- **[cypress-visual-regression](https://github.com/cypress-visual-regression/cypress-visual-regression)**: the classic. Baselines live in `cypress/snapshots/base`, and you switch between generating and comparing baselines with the `visualRegressionType` option.
-- **[cypress-image-diff-js](https://github.com/haim-io/cypress-image-diff)**: built on Pixelmatch, with an HTML report and one-click baseline updates. Baselines live in `cypress-image-diff-screenshots/baseline`.
+- **[cypress-visual-regression](https://github.com/cypress-visual-regression/cypress-visual-regression)**: version 6.0.1, released in September 2026, requires Cypress 15 or later. Baselines live in `cypress/snapshots/base`, and you switch between generating and comparing baselines with the `visualRegressionType` option.
+- **[cypress-image-diff-js](https://github.com/haim-io/cypress-image-diff)**: built on Pixelmatch, with an HTML report and one-click baseline updates. Its latest release, 2.8.0, dates from March 2026. Baselines live in `cypress-image-diff-screenshots/baseline`.
 
 Here is a minimal cypress-visual-regression setup. Register the plugin in `cypress.config.js`:
 
@@ -67,21 +67,21 @@ it("renders the homepage", () => {
 });
 ```
 
-Generate baselines with `npx cypress run --expose visualRegressionType=base`, then run comparisons with `npx cypress run --expose visualRegressionType=regression`. Since version 6, the plugin reads Cypress `expose` values, so the older `CYPRESS_visualRegressionType` environment variable no longer works. The cypress-image-diff-js API is similar (`cy.compareSnapshot("home-page")`) with its own config file and reporter.
+Generate baselines with `npx cypress run --expose visualRegressionType=base`, then run comparisons with `npx cypress run --expose visualRegressionType=regression`. Since version 6, the plugin reads Cypress `expose` values, so the older `CYPRESS_visualRegressionType` environment variable no longer works. Cypress 16 [removed `Cypress.env()`](https://docs.cypress.io/app/references/migration-guide) as well. A second argument, `cy.compareSnapshot("homepage", 0.1)`, sets how much difference the plugin tolerates. The cypress-image-diff-js API is similar (`cy.compareSnapshot("home-page")`) with its own config file and reporter.
 
 ### Where the plugin approach breaks down
 
 Plugins are a good fit for a small suite maintained by one or two developers. But three problems show up as soon as the suite or the team grows:
 
-1. **CI rendering differences.** A screenshot taken on your Mac will not match one taken on the Linux CI runner: font rasterization, scrollbars, and GPU rendering all differ. In practice you must generate baselines in CI, or in a Docker image identical to CI, and every developer needs that workflow wired up. Most teams learn this after a week of "why does CI fail when it passes locally?"
+1. **CI rendering differences.** A screenshot taken on your Mac will not match one taken on the Linux CI runner: font rasterization, scrollbars, and GPU rendering all differ. In practice you must generate baselines in CI, or in a Docker image identical to CI, and every developer needs that workflow wired up. You usually find out when CI fails on a test that passes locally.
 2. **Baselines committed to Git.** Hundreds of PNGs bloat the repository, produce unreviewable binary diffs in PRs, and create merge conflicts when two branches update the same baseline. Updating baselines means re-running the suite in base mode and committing the output.
-3. **No review workflow.** A failed diff is an image buried in CI artifacts. There is no UI where a designer or teammate can look at before/after side by side, approve intentional changes, or comment on a regression. Every red diff is a developer downloading artifacts and squinting.
+3. **No review workflow.** A failed diff is an image in your CI artifacts. cypress-image-diff-js adds an HTML report you can open locally, but neither plugin gives your team a shared page on the pull request to compare before and after, approve an intended change, or comment on a regression.
 
-There is also the flakiness tax: plugins compare raw pixels, so animations, unfinished font loading, and lazy-loaded images produce false positives you must engineer around yourself. We wrote a whole post on [screenshot stabilization](/blog/screenshot-stabilization) because this is hard to get right.
+Flakiness is the other cost. Plugins compare pixels, so unfinished font loading and lazy-loaded images produce false positives that you have to prevent yourself. Our [screenshot stabilization checklist](/blog/screenshot-stabilization) covers how.
 
 ## Option 2: cloud visual testing with Argos
 
-The cloud approach keeps capture in your existing Cypress run and moves storage, diffing, and review to a service. Argos is built specifically for this workflow, and setup takes about five minutes ([full quickstart here](/docs/quickstart)).
+The cloud approach keeps capture in your existing Cypress run and moves storage, diffing, and review to a service. With Argos, that takes one package, one import and one task ([Cypress quickstart](/docs/quickstart/cypress-quickstart)). The SDK supports Cypress 12 to 16.
 
 Install the SDK:
 
@@ -122,42 +122,73 @@ it("screenshot homepage", () => {
 });
 ```
 
-Run your suite in CI with the `ARGOS_TOKEN` environment variable set, and screenshots upload automatically. That is the whole integration.
+Finally, run your suite in CI with `ARGOS_TOKEN` set, and the task uploads the screenshots when the run ends. On GitHub Actions:
 
-Three things make this fundamentally different from the plugin workflow:
+```yaml
+# .github/workflows/visual.yml
+name: Visual tests
 
-- **Screenshots are captured locally, in your real Cypress browser.** Argos does not re-render your pages in a remote cloud browser. What your test sees is exactly what gets diffed, so there is no second rendering environment to keep in sync. Before capture, `cy.argosScreenshot` waits for fonts, images, and `aria-busy` loaders, and hides carets and scrollbars, which eliminates most flakiness at the source.
-- **Baselines come from Git history, automatically.** Argos picks the correct baseline build by looking at your branch's merge base. No baseline PNGs in the repo, no base/regression mode switching, no "regenerate baselines" chore.
-- **Review happens on the pull request.** Each PR gets a status check; visual changes appear in a [collaborative review UI](/review) with side-by-side and overlay diffs, threads, and one-click approval. Once you approve and merge, the build on `main` is auto-approved and becomes the new baseline for everyone. You can even let [AI agents review builds](/ai-agents) through the CLI and API.
+on:
+  pull_request:
+  push:
+    branches: [main]
 
-Pricing is deliberately simple: **free up to 5,000 screenshots/month**, then a flat **$100/month Pro plan with 35,000 screenshots included** and unlimited parallelization ([pricing details](/pricing)). Argos is also open source, so the SDK and platform code are on [GitHub](https://github.com/argos-ci).
+permissions:
+  contents: read
+
+jobs:
+  cypress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: cypress-io/github-action@v7
+        with:
+          start: npm start # the command that serves your app
+          wait-on: "http://localhost:3000"
+          browser: chrome
+        env:
+          ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
+```
+
+`ARGOS_TOKEN` is a [project API key](/docs/learn/account-and-access/project-api-keys): create it in your project's **Settings → Authentication** and store it as a repository secret. To avoid a secret, use [OIDC or tokenless authentication](/docs/learn/integrations/github-actions-authentication). The workflow names Chrome because Cypress 16 [deprecated Electron as a test browser](https://docs.cypress.io/app/references/changelog#16-0-0), and changing browsers later changes your screenshots. The push to `main` matters too: it creates the first baseline.
+
+Three things differ from the plugin workflow:
+
+- **Screenshots are captured locally, in your real Cypress browser.** Argos does not re-render your pages in a remote cloud browser. What your test sees is what gets diffed, so there is no second rendering environment to keep in sync. Before capture, `cy.argosScreenshot` waits for fonts, images, and `aria-busy` loaders, and hides carets and scrollbars, which removes common causes of flakiness.
+- **Baselines come from Git history, automatically.** Argos picks the correct baseline build by looking at your branch's merge base. There are no PNGs in the repository and no mode to switch.
+- **Review happens on the pull request.** Each PR gets a status check; visual changes appear in a [collaborative review UI](/review) with side-by-side and overlay diffs, threads, and approval. Once you approve and merge, the build on `main` is approved automatically by default and becomes the new baseline for everyone. [AI agents can review builds](/ai-agents) too, through the CLI, the API or the MCP server.
+
+Argos is **free up to 5,000 screenshots a month**. The **Pro plan is $100/month with 35,000 screenshots included**, then $0.003 per extra screenshot, and parallel test runs cost nothing extra ([pricing details](/pricing)). Argos is open source: the SDK and platform code are on [GitHub](https://github.com/argos-ci).
 
 ## Argos vs Percy vs Chromatic for Cypress users
 
-All three appear on the Cypress docs page as commercial integrations. Here is how they compare for a Cypress-first team, as of 2026:
+All three appear on the Cypress docs page as commercial integrations. Here is how they compare for a Cypress-first team, with prices checked on January 2, 2027 ([Percy](https://www.browserstack.com/pricing?product=percy), [Chromatic](https://www.chromatic.com/pricing)):
 
-|                                         | Argos                                 | Percy (BrowserStack)                       | Chromatic                        |
-| --------------------------------------- | ------------------------------------- | ------------------------------------------ | -------------------------------- |
-| Capture model                           | Locally, in your real Cypress browser | DOM uploaded, re-rendered in Percy's cloud | Rendered in Chromatic's cloud    |
-| Baseline management                     | Automatic from Git history            | From Git (merge base or default branch)    | From Git history, per branch     |
-| Entry paid plan                         | $100/mo flat (35k screenshots)        | $199/mo billed annually (10k screenshots)  | $179/mo                          |
-| Free tier                               | 5,000 screenshots/mo                  | 5,000 screenshots/mo                       | 5,000 snapshots/mo (Chrome only) |
-| Parallel test runs                      | Unlimited, included                   | Supported                                  | Included                         |
-| Open source                             | Yes                                   | No                                         | No                               |
-| Snapshot any file (JSON, Markdown, ...) | Yes                                   | No                                         | No                               |
-| Best fit                                | Cypress/Playwright E2E teams          | Cross-browser cloud rendering needs        | Storybook-centric teams          |
+|                     | Argos                                 | Percy (BrowserStack)                       | Chromatic                        |
+| ------------------- | ------------------------------------- | ------------------------------------------ | -------------------------------- |
+| Capture model       | Locally, in your real Cypress browser | DOM uploaded, re-rendered in Percy's cloud | Rendered in Chromatic's cloud    |
+| Baseline management | Automatic from Git history            | From Git (merge base or default branch)    | From Git history, per branch     |
+| Free tier           | 5,000 screenshots/mo                  | 5,000 screenshots/mo                       | 5,000 snapshots/mo (Chrome only) |
+| Entry paid plan     | $100/mo (35,000 screenshots)          | $199/mo billed annually (10,000)           | $179/mo (35,000 snapshots)       |
+| Extra screenshot    | $0.003                                | $0.036                                     | $0.008                           |
+| Parallel test runs  | Unlimited, included                   | Supported                                  | Included                         |
+| Open source         | Yes                                   | No                                         | No                               |
+| Best fit            | Cypress/Playwright E2E teams          | Cross-browser cloud rendering needs        | Storybook-centric teams          |
 
-Where the alternatives win: Percy's cloud re-rendering gives you real cross-browser rendering at multiple widths from a single capture, and Chromatic, made by the Storybook maintainers, is excellent if your visual testing strategy is component-first in Storybook. But Percy's cloud re-render means the diffed page is not exactly what your Cypress test rendered, which can introduce hard-to-debug discrepancies with complex JavaScript, and both are priced well above Argos. See the detailed breakdowns on [Argos vs Percy](/compare/percy) and [Argos vs Chromatic](/compare/chromatic), or the migration guide for [moving from Percy to Argos](/docs/learn/how-to-guides/migrate-to-argos/from-percy).
+Where the alternatives win: Percy's cloud re-rendering gives you real cross-browser rendering at multiple widths from a single capture, and Chromatic, made by the Storybook maintainers, is the better choice if your visual tests start from Storybook stories. The trade-off of both is that the diffed page is rendered again in their cloud, so it is not the page your Cypress test saw. See the detailed breakdowns on [Argos vs Percy](/compare/percy) and [Argos vs Chromatic](/compare/chromatic), or the migration guide for [moving from Percy to Argos](/docs/learn/how-to-guides/migrate-to-argos/from-percy).
 
 ## Which approach should you pick?
 
 Use a **local plugin** if all of these are true: solo project or very small team, fewer than a few dozen screenshots, a single stable CI environment, and you are comfortable managing baselines in Git.
 
-Use a **cloud service** when any of these apply: multiple contributors ship UI changes, you want visual checks as a PR status, designers or non-engineers should review changes, or you are tired of fighting baseline drift and CI rendering mismatches. The free 5,000 screenshots/month tier on Argos covers most projects at the point where plugins start hurting, so the switch usually costs nothing.
+Use a **cloud service** when any of these apply: multiple contributors ship UI changes, you want visual checks as a PR status, designers or non-engineers should review changes, or baseline updates and CI rendering mismatches take up your time. All three services above have a free tier of 5,000 a month, enough to try one on a real suite.
 
 ## Conclusion
 
-Cypress visual regression testing in 2026 is a solved problem, and the Cypress docs themselves point the way: plugins like cypress-visual-regression and cypress-image-diff-js for small, self-managed setups; a cloud service for team workflows. Among the services Cypress lists, Argos stands out for Cypress users specifically because it diffs exactly what your Cypress browser rendered, manages baselines from Git history with zero ceremony, and does it at a flat $100/month with a generous free tier. Add `cy.argosScreenshot("name")` to a test, set `ARGOS_TOKEN` in CI, and you have PR-level visual reviews on your next push.
+Cypress leaves visual comparison to other tools, and its docs list both kinds: plugins like cypress-visual-regression and cypress-image-diff-js for small, self-managed setups, and services for teams that review visual changes together. Argos is the one to pick if you want to diff what your Cypress browser rendered, with baselines taken from Git history. Add `cy.argosScreenshot("name")` to a test, set `ARGOS_TOKEN` in CI, and the next pull request gets a visual review.
 
 ## FAQ
 
@@ -167,15 +198,15 @@ No. Cypress ships `cy.screenshot()` for capturing images but has no built-in com
 
 ### What is the best Cypress visual testing plugin?
 
-cypress-visual-regression and cypress-image-diff-js are the two most established open-source options, both actively maintained in 2026. They work well for small suites, but you manage baselines in Git, keep rendering environments consistent yourself, and review diffs from CI artifacts without a UI.
+cypress-visual-regression and cypress-image-diff-js are two open-source options that both ran on Cypress 16.7.0 in our January 2027 test. cypress-visual-regression has the more recent release (September 2026); cypress-image-diff-js comes with an HTML report. They work well for small suites, but you manage baselines in Git, keep rendering environments consistent yourself, and review diffs from CI artifacts.
 
 ### How do I avoid flaky visual tests in Cypress?
 
-Most flakiness comes from capturing before the page settles: fonts loading, images decoding, animations running, blinking carets. `cy.argosScreenshot()` from @argos-ci/cypress handles this automatically by waiting for fonts, images, and `aria-busy` loaders and hiding carets and scrollbars. With raw plugins you must implement that stabilization yourself; our [screenshot stabilization guide](/blog/screenshot-stabilization) covers the techniques.
+Most flakiness comes from capturing before the page settles: fonts loading, images decoding, blinking carets. `cy.argosScreenshot()` from `@argos-ci/cypress` waits for fonts, images, and `aria-busy` loaders, and hides carets and scrollbars. With a plugin you write that stabilization yourself; our [screenshot stabilization checklist](/blog/screenshot-stabilization) covers the techniques.
 
 ### How much does Cypress visual testing with Argos cost?
 
-Argos is free for individual developers up to 5,000 screenshots per month on the Hobby plan, commercial use included. The Pro plan, for teams, is a flat $100/month with 35,000 screenshots included and $0.003 per extra screenshot, with unlimited parallelization at no extra cost, as of 2026. Compare that with Chromatic at $179/month on its entry paid tier, and Percy at $199/month billed annually for 10,000 screenshots.
+Argos is free for individual developers up to 5,000 screenshots per month on the Hobby plan, commercial use included. The Pro plan, for teams, is $100/month with 35,000 screenshots included and $0.003 per extra screenshot, and parallel test runs cost nothing extra. As of January 2027, Chromatic starts at $179/month for 35,000 snapshots, and Percy at $199/month billed annually for 10,000 screenshots.
 
 ### Do I need to commit screenshot baselines to Git with Argos?
 

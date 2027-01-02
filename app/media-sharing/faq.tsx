@@ -8,12 +8,20 @@ export const MEDIA_SHARING_QUESTIONS: FAQQuestion[] = [
     answer: (
       <>
         <p>
-          GitHub has no public API for comment attachments. Dragging an image
-          into a pull request needs a signed-in browser session, which an agent
-          or a CI job doesn&apos;t have. With Argos,{" "}
-          <Code>argos media upload --branch</Code> stages the file from the
-          terminal, and when a pull request opens for that branch, Argos posts
-          it there in a managed comment, automatically.
+          From the terminal, in one of two ways. If the picture only needs to be
+          seen, GitHub CLI is enough: since version 2.99.0,{" "}
+          <Link href="https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli">
+            <Code>gh pr create --attach</Code> and{" "}
+            <Code>gh pr comment --attach</Code>
+          </Link>{" "}
+          upload an image or a video, with push access to the repository.
+        </p>
+        <p>
+          If the picture is there to be reviewed, use Argos.{" "}
+          <Code>argos media upload --branch</Code> stages the file, and when a
+          pull request opens for that branch, Argos posts it there in one
+          managed comment. Reviewers pin comments on the image, the agent reads
+          them from the CLI, and the next upload updates the same link.
         </p>
         <p>
           For an issue or a chat message, paste the Markdown line the command
@@ -22,7 +30,7 @@ export const MEDIA_SHARING_QUESTIONS: FAQQuestion[] = [
       </>
     ),
     textAnswer:
-      "GitHub has no public API for comment attachments. Dragging an image into a pull request needs a signed-in browser session, which an agent or a CI job doesn't have. With Argos, `argos media upload --branch` stages the file from the terminal, and when a pull request opens for that branch, Argos posts it there in a managed comment, automatically. For an issue or a chat message, paste the Markdown line the command prints.",
+      "From the terminal, in one of two ways. If the picture only needs to be seen, GitHub CLI is enough: since version 2.99.0, `gh pr create --attach` and `gh pr comment --attach` upload an image or a video, with push access to the repository. If the picture is there to be reviewed, use Argos. `argos media upload --branch` stages the file, and when a pull request opens for that branch, Argos posts it there in one managed comment. Reviewers pin comments on the image, the agent reads them from the CLI, and the next upload updates the same link. For an issue or a chat message, paste the Markdown line the command prints.",
   },
   {
     name: "Is media sharing the same as visual testing?",

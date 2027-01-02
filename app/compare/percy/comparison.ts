@@ -22,7 +22,7 @@ export const comparison: Comparison = {
     },
     snapshotTesting: { argos: "✔️", competitor: "❌" },
     deployments: { argos: "✔️", competitor: "❌" },
-    collaborativeReviews: { argos: "✔️", competitor: "Comments" },
+    collaborativeReviews: { argos: "✔️", competitor: "✔️" },
     agentReady: { argos: "✔️", competitor: "Via BrowserStack MCP" },
     playwrightDebugging: { argos: "✔️", competitor: "❌" },
     playwrightTestRetries: { argos: "✔️", competitor: "❌" },
@@ -31,7 +31,7 @@ export const comparison: Comparison = {
     githubActionsPartialReRuns: { argos: "✔️", competitor: "❌" },
     githubLight: { argos: "✔️", competitor: "❌" },
     monitoringMode: { argos: "✔️", competitor: "✔️" },
-    diffSensitivityPerScreenshot: { argos: "✔️", competitor: "❌" },
+    diffSensitivityPerScreenshot: { argos: "✔️", competitor: "✔️" },
     spendManagement: { argos: "✔️", competitor: "Alerts only" },
   },
   chooseArgos: [
@@ -62,6 +62,10 @@ export const comparison: Comparison = {
     {
       label: "Percy build results",
       href: "https://www.browserstack.com/docs/percy/visual-testing-workflows/view-percy-build-results/overview",
+    },
+    {
+      label: "Percy snapshot rules",
+      href: "https://www.browserstack.com/docs/percy/visual-testing-workflows/view-percy-build-results/snapshot-rules",
     },
     {
       label: "Percy tools in the BrowserStack MCP server",

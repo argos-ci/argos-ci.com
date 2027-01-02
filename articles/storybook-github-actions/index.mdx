@@ -1,11 +1,11 @@
 ---
-title: "Integrating Argos with Storybook and GitHub Actions: a complete guide"
-description: "Set up Argos with Storybook and GitHub Actions to automate visual regression checks and keep UI quality high."
+title: "Storybook visual testing with GitHub Actions and Argos"
+description: "Run Storybook visual tests in GitHub Actions: the Vitest addon tests every story, Argos screenshots it and reports the changes on each pull request."
 slug: storybook-github-actions
 category: guides
 author: greg
 date: 2024-10-29
-updatedAt: 2026-12-02
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a Storybook sidebar and preview feeding a CI node and a visual comparison"
 related:
@@ -14,164 +14,183 @@ related:
   - fix-flaky-visual-tests
 ---
 
+To run Storybook visual regression tests in GitHub Actions, run your stories as tests with Storybook's Vitest addon and add the Argos plugin next to it. The plugin takes a screenshot of every story, uploads the set from your workflow, and posts a check on the pull request that links to the stories whose pixels changed. This guide goes from an existing Storybook to a complete workflow file. We ran the Vitest configuration below on Storybook 11.1.2, Vitest 5.1.2 and Playwright 1.66.1 in January 2027, without the upload.
+
 <MainImage />
 
-> **Using Storybook 9 or later?** This guide covers the Storybook test runner, which supports Storybook 8 to 10. [Storybook 11 drops it](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon/migration-guide) in favor of the Vitest addon, which Argos supports from Storybook 9: see [visual testing for Storybook](/integrations/storybook) for the configuration and the GitHub Actions workflow.
-
-Visual regression testing is crucial for maintaining UI consistency. **Argos** automates this by comparing screenshots over time, catching visual changes early. By integrating Argos with [**Storybook**](https://storybook.js.org/) and **GitHub Actions**, you can run visual regression tests directly within your CI/CD pipeline, catching issues early in development.
-
-This guide provides a step-by-step walkthrough to integrate Argos with Storybook and GitHub Actions, ensuring any visual inconsistencies are caught during development.
-
-## Overview
-
-- [Prerequisites](#prerequisites)
-- [Setting Up Argos](#setting-up-argos)
-- [Configuring Storybook for Visual Testing](#configuring-storybook-for-visual-testing)
-- [Automating with GitHub Actions](#automating-with-github-actions)
-- [Conclusion](#conclusion)
+> **Still on the Storybook test runner?** It doesn't work with Storybook 11. Your options are in the section near the end, "Still on the Storybook test runner?".
 
 ## Prerequisites
 
-Before beginning, make sure you have:
+- A GitHub repository with **Storybook 9 or later** on a framework that uses Vite, such as `@storybook/react-vite`, `@storybook/vue3-vite` or `@storybook/nextjs-vite`. The Vitest addon doesn't run on Webpack.
+- **Vitest 4 or 5.** Storybook 11 [requires Vitest 4 or later](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#vitest-addon-requires-vitest-40-or-higher). On Storybook 9, update to the latest 9.1 release, which accepts Vitest 4.
+- **Node.js 22.12 or later**, which both Storybook 11 and Vitest 5 require.
 
-- A GitHub repository with **Storybook** already installed and configured.
-- Basic knowledge of GitHub Actions and experience with CI/CD workflows.
+## Setting up Argos
 
-## Setting Up Argos
+Open [app.argos-ci.com/new](https://app.argos-ci.com/new), sign in with GitHub and import your repository. Then choose how the workflow authenticates. Argos supports [three methods](/docs/learn/integrations/github-actions-authentication), and the SDK picks the first one available:
 
-Follow these steps to configure Argos for your project:
+| Method          | What to set up                                                                                                                                                                 | Good to know                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Project API key | In the project's **Settings → Authentication**, create a [project API key](/docs/learn/account-and-access/project-api-keys) and save it as the `ARGOS_TOKEN` repository secret | Argos shows the key once, and it expires after 90 days unless you choose another expiration |
+| OIDC            | Turn on **Enable GitHub Actions OIDC** in the same settings, and give the job the `id-token: write` permission                                                                 | No secret to store or rotate                                                                |
+| Tokenless       | Turn on **Enable tokenless authentication** in the same settings                                                                                                               | Works on pull requests from forks, but can't deploy to production                           |
 
-### 1. Create an Argos Account
+OIDC and tokenless authentication are off by default on new projects. The workflow below uses an API key, and we show the OIDC version right after it.
 
-- Sign up at [argos-ci.com](https://argos-ci.com/) using your GitHub account.
-- Authorize Argos to access your repositories.
+To add the secret on GitHub, open **Settings → Secrets and variables → Actions**, select **New repository secret**, name it `ARGOS_TOKEN` and paste the key.
 
-### 2. Add Your Repository
+## Configuring Storybook for visual testing
 
-- Open [app.argos-ci.com/new](https://app.argos-ci.com/new).
-- Under **Import a Git repository**, select the GitHub repository you want to integrate.
-- Follow the setup instructions on the screen to complete the configuration.
-
-### 3. Copy the Argos Token
-
-- In your project on Argos, open **Settings → Authentication** and create a token on the **Project tokens** card.
-- Copy it right away, as Argos only shows it once. You'll use it as `ARGOS_TOKEN` in your GitHub Actions configuration.
-- On GitHub Actions, you can skip the token with [OIDC or tokenless authentication](https://argos-ci.com/docs/learn/integrations/github-actions-authentication).
-
-## Configuring Storybook for Visual Testing
-
-To capture screenshots, we’ll use the **Storybook Test Runner** and Argos SDK.
-
-### 1. Install Dependencies
-
-Add the necessary dependencies for the Storybook test runner and Argos SDK:
+### 1. Install the Vitest addon and the Argos SDK
 
 ```bash
-npm install --save-dev @argos-ci/cli @argos-ci/storybook @storybook/test-runner
+npx storybook add @storybook/addon-vitest
+npm install --save-dev @argos-ci/storybook @argos-ci/cli
 ```
 
-### 2. Update `package.json` Scripts
+The first command installs the addon with Vitest's browser mode and writes the test configuration. Skip it if you already run stories with Vitest. The Argos CLI deploys your Storybook at the end of the workflow.
 
-In your `package.json`, add scripts to build Storybook, run tests, and upload screenshots:
+If you already use `@argos-ci/storybook`, update it with Storybook: Storybook 11.1.1 and later need version 7.2.3 or later.
 
-```json
-{
-  "scripts": {
-    "build-storybook": "storybook build",
-    "test-storybook": "NODE_NO_WARNINGS=1 NODE_OPTIONS=--experimental-vm-modules test-storybook",
-    "upload-screenshots": "npm exec argos -- upload screenshots --build-name storybook"
-  }
-}
-```
+### 2. Add the Argos plugin
 
-- The `test-storybook` script uses Storybook’s test runner to execute tests and capture screenshots.
-- The `upload-screenshots` script uploads the screenshots to Argos for visual comparison.
-
-**Note:** `NODE_OPTIONS=--experimental-vm-modules` is required due to Storybook’s reliance on Jest, which needs this flag to run modern packages like Argos Storybook SDK.
-
-### 3. Add a `.storybook/test-runner.ts` File
-
-Create a `test-runner.ts` file in your `.storybook` directory to configure screenshot capture:
+Put `argosVitestPlugin()` next to `storybookTest()` in the Storybook project:
 
 ```ts
-// .storybook/test-runner.ts
-import { argosScreenshot } from "@argos-ci/storybook/test-runner";
-import type { TestRunnerConfig } from "@storybook/test-runner";
+// vitest.config.ts
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { argosVitestPlugin } from "@argos-ci/storybook/vitest-plugin";
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import { playwright } from "@vitest/browser-playwright";
+import { defineConfig } from "vitest/config";
 
-const config: TestRunnerConfig = {
-  async postVisit(page, context) {
-    await argosScreenshot(page, context);
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        extends: true,
+        plugins: [
+          // Turns every story into a test.
+          storybookTest({ configDir: path.join(dirname, ".storybook") }),
+          // Screenshots every tested story. Uploads on CI only.
+          argosVitestPlugin({ uploadToArgos: !!process.env.CI }),
+        ],
+        test: {
+          name: "storybook",
+          browser: {
+            enabled: true,
+            headless: true,
+            viewport: { width: 1200, height: 900 },
+            provider: playwright({
+              // Reduces text rendering differences between machines.
+              launchOptions: {
+                args: ["--disable-lcd-text", "--font-render-hinting=none"],
+              },
+            }),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+    ],
   },
-};
-
-export default config;
+});
 ```
 
-This configuration will capture screenshots of your stories in the `./screenshots` directory. Be sure to add this directory to `.gitignore`.
+Two cases need a small change:
 
-### 4. Run Storybook Test Runner Locally
+- **Your stories need the plugins of `vite.config.ts`.** Wrap the config in `mergeConfig(viteConfig, …)`, as in [Storybook's example](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon#example-configuration-files).
+- **You are on Storybook 9 to 10.2.** Keep the `setupFiles: [".storybook/vitest.setup.ts"]` entry that the installer generated. From Storybook 10.3 the addon applies `.storybook/preview` itself, and Storybook 11 [throws an error](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#vitest-addon-setprojectannotations-must-not-be-called-in-setup-files) if that file still calls `setProjectAnnotations`.
 
-Run the Storybook test runner locally to verify screenshots are generated correctly:
+### 3. Run it locally
 
 ```bash
-npx test-storybook
+npx vitest run --project=storybook
 ```
 
-This command will capture screenshots of your stories and save them to `./screenshots`.
+Each story runs as a test, with its `play` function if it has one, and leaves a PNG in `./screenshots`. Nothing is uploaded, because `CI` isn't set on your machine. Add `screenshots/` to `.gitignore`.
+
+To capture a state in the middle of a `play` function, cover light and dark mode, or leave a story out, see [how to screenshot every Storybook story](/blog/storybook-screenshot-every-story).
 
 ## Automating with GitHub Actions
 
-Next, we’ll set up GitHub Actions to automate visual regression testing. This example runs against a locally served Storybook instance.
-
-### 1. Add ARGOS_TOKEN to GitHub Secrets
-
-- In your GitHub repository, go to **Settings > Secrets and variables > Actions**.
-- Click on **New repository secret**.
-- Add a secret named `ARGOS_TOKEN` and paste in the token from Argos.
-
-### 2. Create the GitHub Actions Workflow
-
-Add the following workflow file to `.github/workflows/storybook-tests.yml`:
+This workflow runs the stories and uploads the screenshots, then builds your Storybook and publishes it on its own URL:
 
 ```yaml
-# .github/workflows/storybook-tests.yml
+# .github/workflows/storybook.yml
+name: Storybook visual tests
 
-name: "Storybook Tests"
 on:
   pull_request:
   push:
-    branches:
-      - main
+    branches: [main]
+
+permissions:
+  contents: read
+
 jobs:
-  test:
-    timeout-minutes: 60
+  storybook:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version-file: ".nvmrc"
-      - name: Install dependencies
-        run: npm ci
-      - name: Install Playwright
-        run: npx playwright install --with-deps
-      - name: Build Storybook
-        run: npm run build-storybook -- --quiet
-      - name: Serve Storybook and Run Tests
-        run: |
-          npx concurrently -k -s first -n "SB,TEST" -c "magenta,blue" \
-            "npx http-server storybook-static --port 6006 --silent" \
-            "npx wait-on tcp:127.0.0.1:6006 && npm run test-storybook && npm run upload-screenshots"
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      # Run every story, screenshot it and upload the set to Argos
+      - run: npx vitest run --project=storybook
+        env:
+          ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
+
+      # Build the Storybook and publish it on its own URL
+      - run: npm run build-storybook
+      - run: npx --no-install argos deploy ./storybook-static
         env:
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
 ```
 
-**Note:** Storybook outputs the build to `storybook-static` by default. If using a different output directory, adjust accordingly.
+`build-storybook` is the `storybook build` script that Storybook adds to `package.json`. If you don't want the preview, drop the last two steps and uninstall `@argos-ci/cli`.
 
-This workflow triggers on every push to `main` and on pull requests. It will build Storybook, serve it locally, run the tests, and upload screenshots to Argos.
+Keep the `push` trigger. Argos compares a pull request with a build from your main branch ([baseline selection](/docs/learn/platform-fundamentals/baseline-build)), so main needs builds too. Until it has one, pull request builds are marked orphan and have nothing to compare with.
+
+### Using OIDC instead of a secret
+
+Turn on OIDC in the project settings, replace the `permissions` block, and remove both `ARGOS_TOKEN` entries. If the variable is set, the SDK uses it and skips OIDC.
+
+```yaml
+# .github/workflows/storybook.yml (excerpt)
+permissions:
+  contents: read
+  # Lets Argos verify the run with a short-lived GitHub token
+  id-token: write
+```
+
+If you accept pull requests from forks, turn on tokenless authentication as well. GitHub gives forks neither secrets nor an OIDC token, and the SDK falls back to tokenless there. Don't add `id-token: write` before you turn on OIDC in Argos: the SDK would choose OIDC and the upload would fail.
+
+## What you see on the pull request
+
+- **`argos`** reports the visual changes. It links to the build, where each changed story shows its baseline next to the new screenshot. One rejection blocks the build; otherwise one approval passes it ([review docs](/docs/learn/review-workflow/review-a-build)).
+- **`argos-deploy/<project>`** links to the Storybook published for this pull request ([deployment docs](/docs/learn/deployments/use-deployments-in-ci)).
+- **The GitHub Actions job** fails when a story doesn't render or an assertion fails. A visual change doesn't fail it, because that decision belongs to the reviewer.
+
+Once you merge, Argos approves the build on main (by default) and uses it as the baseline for the next pull requests, with no image committed to the repository. To block merges until someone has reviewed the changes, make the `argos` status required: our [merge gate guide](/blog/github-actions-visual-approval) shows how.
+
+## Still on the Storybook test runner?
+
+`@storybook/test-runner` still works up to Storybook 10, but its repository is archived and it is [incompatible with Storybook 11](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#test-runner-support-removed). [How to screenshot every Storybook story](/blog/storybook-screenshot-every-story) has the hook, the versions to pin, and a Playwright loop if you can't leave Webpack.
+
+To move to Storybook 11:
+
+- **Your Storybook already uses Vite:** follow Storybook's [migration guide](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon/migration-guide), then the steps above. Plan one review round, because the two runners render stories in different pages and some screenshots change by a pixel.
+- **Your Storybook uses Webpack:** move to the Vite framework first. Storybook has an automatic migration for Next.js (`npx storybook automigrate nextjs-to-nextjs-vite`) and for Angular (`npx storybook automigrate angular-to-angular-vite`).
 
 ## Conclusion
 
-By integrating Argos with Storybook and GitHub Actions, you now have a reliable automated visual regression testing setup. This process helps you catch visual inconsistencies early, ensuring UI stability and quality.
-
-For advanced configurations, check the [Argos documentation](https://argos-ci.com/docs/reference/storybook).
+One plugin and one workflow file give you a screenshot of every story, compared on every pull request, and a published Storybook next to it. The [Storybook SDK reference](/docs/reference/storybook) covers the options we skipped here, such as viewports, several browsers and sharding, and the [Storybook integration page](/integrations/storybook) sums up what Argos supports.

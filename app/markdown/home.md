@@ -107,8 +107,9 @@ only bring you what's left.
   https://mcp.argos-ci.com (OAuth or personal access token) and the REST API
   at https://api.argos-ci.com/v2.
 - `npx skills add https://argos-ci.com` installs the argos-cli,
-  argos-pr-review, argos-upload and argos-automation skills for Claude Code,
-  Codex, Grok Build (formerly Cursor) and other skill-compatible agents.
+  argos-pr-review, argos-explain-changes, argos-upload and argos-automation
+  skills for Claude Code, Codex, Grok Build (formerly Cursor) and other
+  skill-compatible agents.
 - Agents show their work: `argos deploy` puts a live preview on the pull
   request, and `argos media upload` a screenshot or a recording
   ([media sharing](https://argos-ci.com/media-sharing)).

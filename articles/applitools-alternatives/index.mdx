@@ -1,10 +1,10 @@
 ---
-title: "Applitools alternatives in 2026: pricing & 4 tools compared"
-description: "Applitools starts at $667/month, billed annually. Compare the best Applitools alternatives in 2026: Argos, Chromatic, Percy, and more."
+title: "Applitools alternatives in 2027: pricing & 4 tools compared"
+description: "Applitools starts at $667/month, billed annually. Compare Argos, Chromatic, Percy, and free tools on price, diffing and capture, checked January 2027."
 category: guides
 author: greg
 date: 2026-07-07
-updatedAt: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of five tool cards with measurement brackets beneath them, the longest bracket under the dimmed leftmost card"
 related:
@@ -13,70 +13,68 @@ related:
   - percy-alternatives
 ---
 
-The best Applitools alternatives in 2026 are **Argos** (open source, $100/mo flat, free 5,000 screenshots/month), **Chromatic** (deepest Storybook integration, $179/mo), **Percy** (cloud cross-browser re-rendering, from $199/mo billed annually), and free open-source options like **BackstopJS** and **Playwright's `toHaveScreenshot`**. For most product teams, Argos delivers what they actually wanted from Applitools, reliable visual diffs on every PR, without an annual commitment or the black-box AI.
+The main Applitools alternatives in 2027 are **Argos** (open source, $100/month, free for 5,000 screenshots a month), **Chromatic** (deepest Storybook integration, $179/month), **Percy** (cloud cross-browser re-rendering, from $199/month billed annually), and free open-source options like **BackstopJS** and **Playwright's `toHaveScreenshot`**. If what you want is a visual diff on every pull request that your team can review, any of the first three does it for less than Applitools' $667/month. Argos is the cheapest of them, and its diff engine is open source and deterministic.
 
 <MainImage />
 
 ## Why are teams looking for Applitools alternatives?
 
-Applitools pioneered modern visual testing and its "Visual AI" is powerful. But three things push teams to look elsewhere.
+Applitools' "Visual AI" is powerful, and its Ultrafast Grid covers more browsers and devices than most teams need. Three things push teams to look elsewhere.
 
 ### 1. The entry price is high, and it's annual
 
-As of October 2026, [applitools.com/pricing](https://applitools.com/pricing/) lists one price: **Starter at $667/month, paid annually** ($8,004 a year), for 100,000 component checkpoints or 1,000 page checkpoints. Professional and Enterprise are quoted by sales, starting at 150 and 350 active pages.
+As of January 2027, [Applitools' pricing page](https://applitools.com/platform-pricing/) lists one price: **Starter at $667/month, paid annually** ($8,004 a year), with unlimited users and 100,000 component checkpoints or 1,000 page checkpoints. Professional starts at 150 active pages or 1,500 components, Enterprise at 350 active pages, and both are quoted by sales. There is a free trial, but no free plan.
 
-If you're a five-person frontend team that wants visual coverage on your Playwright suite, that's an $8,000 commitment before the first screenshot, and anything beyond Starter is enterprise procurement.
+If you're a five-person frontend team that wants visual coverage on your Playwright suite, that's an $8,000 commitment for the first year.
 
-### 2. Visual AI is a black box
+### 2. Visual AI's verdict is hard to check
 
-Applitools' core differentiator is AI-powered diffing: it ignores anti-aliasing and rendering noise and surfaces only "meaningful" changes. That's a real strength, noise is the number one problem in visual testing.
+Visual AI ignores anti-aliasing and rendering noise and surfaces "meaningful" changes. That's a real strength, because noise is what makes teams stop trusting visual tests.
 
-The trade-off is that the decision isn't yours to inspect. When Visual AI passes or flags a change, you can't reproduce that judgment locally, tune it deterministically, or debug why two runs were classified differently. You configure match levels (Strict, Layout, Ignore Colors, Dynamic, Exact) and trust the model. For teams that treat their test suite as code, an unreproducible assertion is an uncomfortable foundation.
+You do have control over it: a [match level](https://applitools.com/docs/eyes/concepts/working-with-eyes/match-levels) per checkpoint or region (Strict, Layout, Ignore Colors, Dynamic, Exact; Dynamic is the default on the web), and a preview of each level's effect in the dashboard. But the comparison itself is proprietary and runs on Applitools' servers, so you can't rerun it on your machine or read how it decided.
 
-The alternative approach: solve the noise **at capture time**, then diff deterministically. Argos SDKs [stabilize screenshots before capture](/blog/screenshot-stabilization) (wait for fonts, images, and `aria-busy` loaders; hide carets and scrollbars), and a sensitivity preset, per project or per screenshot, handles the rest. Same outcome, fewer false positives, but every decision is reproducible.
+The other approach is to remove the noise **at capture time**, then compare with a deterministic engine. Argos SDKs [stabilize the page before the screenshot](/blog/screenshot-stabilization) (wait for fonts, images, and `aria-busy` loaders; hide carets and scrollbars), and a sensitivity preset, per project or per screenshot, handles the rest. The same two images always give the same result, and [`argos diff`](/docs/reference/argos-command-line-interface-cli) runs the same engine on your machine without uploading anything.
 
-### 3. The enterprise and agentic-SDLC pivot
+### 3. It's built around the enterprise
 
-Applitools' product and messaging increasingly target large enterprises and an "agentic SDLC" narrative. That's a reasonable strategy, but it moves the product further from the everyday dev-team loop of "run tests in CI, review diffs on the PR, merge." If that loop is what you need, you're paying for a platform built around something else.
+Applitools sells an enterprise platform: its home page talks about the "agentic SDLC", and the plans above Starter go through sales. If all you need is to run tests in CI, review diffs on the pull request, and merge, you're paying for more than that.
 
-## Applitools alternatives compared (October 2026)
+## Applitools alternatives compared (January 2027)
 
 | Tool                                     | Entry paid price                   | Free tier            | Diffing model                                  | Capture model                    |
 | ---------------------------------------- | ---------------------------------- | -------------------- | ---------------------------------------------- | -------------------------------- |
 | [Argos](/compare/applitools)             | $100/mo flat (35k screenshots)     | 5,000 screenshots/mo | Deterministic pixel diff + sensitivity presets | Local, in your real test browser |
 | [Chromatic](/compare/chromatic)          | $179/mo                            | 5,000 snapshots/mo   | Pixel diff with anti-flake rendering           | Chromatic's cloud infrastructure |
-| [Percy](/compare/percy)                  | $199/mo (Desktop, billed annually) | 5,000 screenshots/mo | Pixel diff with AI noise reduction             | Cloud DOM re-render              |
-| Applitools                               | $667/mo (Starter, billed annually) | None listed          | Visual AI (black box)                          | Ultrafast Grid or local capture  |
+| [Percy](/compare/percy)                  | $199/mo (Desktop, billed annually) | 5,000 screenshots/mo | Computer vision and machine learning           | Cloud DOM re-render              |
+| Applitools                               | $667/mo (Starter, billed annually) | None (free trial)    | Visual AI, proprietary                         | Ultrafast Grid or local capture  |
 | [BackstopJS](/compare/backstopjs)        | Free (self-hosted)                 | N/A                  | Pixel diff, manual tuning                      | Local Puppeteer/Playwright       |
 | [Playwright native](/compare/playwright) | Free (built-in)                    | N/A                  | Pixel diff, baselines in git                   | Local, platform-dependent        |
 
-Pricing checked on each vendor's pricing page or billing docs in October 2026.
+Pricing checked on each vendor's pricing page or billing docs in January 2027.
 
-## 1. Argos: transparent diffs at a flat $100/month
+## 1. Argos: transparent diffs at $100/month
 
-[Argos](/diff) is an open source visual testing platform built by frontend developers, used by MUI (Material UI) and other well-known open source projects. It targets exactly the workflow Applitools has drifted away from: screenshots captured in CI, a status check on your PR, diffs reviewed and approved in a web UI.
+[Argos](/diff) is an open source visual testing platform, used by MUI (Material UI) and other open source projects. Your tests take screenshots in CI, the pull request gets a status check and a comment, and your team reviews and approves the diffs in a web UI.
 
-Where it answers the three Applitools complaints directly:
+- **Public pricing.** The free Hobby plan has 5,000 screenshots/month for individual developers, commercial use included. Pro is **$100/month** with 35,000 screenshots included, then $0.003 per extra screenshot ($0.0015 for Storybook screenshots). Members are unlimited, and you can [set a spend limit](/docs/learn/billing-and-subscription/spend-management). It's all on the [pricing page](/pricing).
+- **Deterministic diffs you can debug.** You choose the sensitivity: five presets from `strict` to `relaxed` (`standard` by default) or your own detectors, for the project or per screenshot. The [diff engine](/docs/learn/platform-fundamentals/how-argos-detects-visual-differences) is open source, so you can read why a pixel counts as changed.
+- **Local capture in your test browser.** `argosScreenshot(page, "name")` captures in the Playwright or Cypress browser your tests already run: what your test rendered is what gets diffed.
+- **CLI, MCP server, and API for agents.** A [coding agent](/ai-agents) can read a build (`argos build get <ref> --json`) and review it (`argos review create <ref> --event approve`).
+- **Beyond screenshots.** Argos snapshot-tests **any file**: Markdown, JSON, HTML, and more. It also hosts [pull request previews](/deploy) for Storybook or any static build.
 
-- **Public, flat pricing.** Free Hobby plan with 5,000 screenshots/month for individual developers, commercial use included. Pro is **$100/month flat** with 35,000 screenshots included, then $0.003 per extra screenshot ($0.0015 for Storybook screenshots). Unlimited parallelization included, no per-seat fees, and you can set a budget limit to cap spending. It's all on the [pricing page](/pricing), no sales call required.
-- **Deterministic diffs you can debug.** Argos does pixel diffing at a **sensitivity you choose**: five presets from `strict` to `relaxed` (`standard` by default) or your own detectors, for the project or per screenshot. Combined with SDK-level stabilization, this solves the same noise problem Visual AI addresses, transparently. When a diff fires, you can see exactly why, and reproduce it.
-- **Local capture in your real test browser.** `argosScreenshot(page, "name")` captures in the same Playwright or Cypress browser your tests already run. No cloud rendering grid, no second environment to keep in sync: what your test rendered is what gets diffed.
-- **Agent-ready by design.** The [CLI and REST API](/ai-agents) output structured JSON (`argos build get <ref> --json`, `argos review create <ref> --event approve`), so coding agents can inspect and review builds without screen-scraping a dashboard.
-- **Beyond screenshots.** Argos snapshot-tests **any file**: Markdown, JSON, HTML, and more. It also hosts [PR-preview deployments](/deploy) for Storybook or any static build.
-
-Baselines are selected automatically from Git history, so there's no per-branch baseline management in a dashboard, a chore Applitools users know well.
+What you give up: Argos runs no browsers. There is no equivalent of the Ultrafast Grid, so you cover the browsers your own CI runs. Everything also runs in Argos's cloud: if you need a dedicated cloud or an on-premises deployment, that's Applitools.
 
 ## 2. Chromatic: best for Storybook-centric teams
 
-[Chromatic](/compare/chromatic) is built by the Storybook maintainers, and if your visual testing strategy is "every story is a visual test," it's excellent: the deepest Storybook integration available, a polished review UI, accessibility testing, and "SteadySnap" anti-flake rendering. It also supports Playwright and Cypress.
+[Chromatic](/compare/chromatic) is built by the Storybook maintainers, and if your visual testing strategy is "every story is a visual test," it's excellent: the deepest Storybook integration available, a polished review UI, accessibility testing, and "SteadySnap" anti-flake rendering. It also supports Playwright, Cypress, and Vitest, and [React Native](https://www.chromatic.com/blog/chromatic-for-react-native/) since October 2026.
 
-Compared to Applitools, pricing is public and sane: entry at $179/mo. The trade-offs: capture happens in Chromatic's cloud infrastructure rather than your own test browser, snapshot billing grows with viewports and browsers, and deployments are limited to Storybook. If your tests are E2E-first rather than story-first, it's not the natural fit.
+Its [pricing](https://www.chromatic.com/pricing) is public, from $179/month for 35,000 snapshots. The trade-offs: capture happens in Chromatic's cloud rather than your own test browser, the count grows with viewports and browsers ([TurboSnap](https://www.chromatic.com/docs/turbosnap/) bills unaffected stories at a fifth), and it only hosts Storybooks. If your tests are end-to-end first rather than story first, it's not the natural fit.
 
 ## 3. Percy: cloud cross-browser re-rendering
 
-[Percy](/compare/percy) (acquired by BrowserStack) uploads your page's DOM and assets and re-renders snapshots in its cloud across configured widths and browsers. If Applitools' Ultrafast Grid was the feature you cared about, Percy is the closest architectural match.
+[Percy](/compare/percy) (acquired by BrowserStack) uploads your page's DOM and assets and re-renders snapshots in its cloud across configured widths and browsers. If the Ultrafast Grid was the feature you cared about, Percy is the closest architectural match. Its paid plans also include an AI "Visual Review Agent" that points at the changes that matter.
 
-It also inherits the matrix math. Percy's [Desktop plan](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually for 10,000 screenshots, then $0.036 each, and Percy counts every browser and width a snapshot renders in as one screenshot: a 500-page suite at 2 widths in 2 browsers uses 2,000 per build. The cloud re-render also means what you review is not exactly what your test rendered, which produces its own class of hard-to-reproduce diffs.
+Watch the count. Percy's [Desktop plan](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually for 10,000 screenshots, then $0.036 each, and Percy counts every browser and width a snapshot renders in as one screenshot: a 500-page suite at 2 widths in 2 browsers uses 2,000 per build. The cloud re-render also means what you review is not exactly what your test rendered ([what a DOM snapshot loses](/blog/dom-snapshots-vs-screenshots)).
 
 ## 4. Open source and DIY: BackstopJS and Playwright
 
@@ -85,42 +83,55 @@ If the budget is zero, two options:
 - **[BackstopJS](/compare/backstopjs)**: scenario-based config in `backstop.json`, Puppeteer or Playwright engines, HTML diff reports, baselines in git. Free and self-hosted, but no team review UI, no PR status checks, and no release since September 2024.
 - **[Playwright's `toHaveScreenshot`](/compare/playwright)**: built in and free, but rendering is platform-dependent (regenerating baselines requires the same OS and browser), the repo fills up with PNGs, and there's no review workflow. Details in [Playwright visual testing limits](/blog/playwright-visual-testing-limits).
 
-Both work for solo developers. They strain as soon as a team needs to review and approve visual changes together.
+Both work for solo developers. They strain once a team needs to review and approve visual changes together.
 
 ## How to migrate from Applitools to Argos
 
 The full walkthrough is in the docs: [migrate to Argos from Applitools](/docs/learn/how-to-guides/migrate-to-argos/from-applitools). The concept mapping:
 
-| Applitools                                      | Argos                                    |
-| ----------------------------------------------- | ---------------------------------------- |
-| `@applitools/eyes-playwright`                   | `@argos-ci/playwright`                   |
-| `eyes.open()` / `eyes.check()` / `eyes.close()` | `argosScreenshot(page, "Name")`          |
-| `cy.eyesCheckWindow()`                          | `cy.argosScreenshot("Name")`             |
-| Batch                                           | Build                                    |
-| Match levels (Strict, Layout, Dynamic)          | Diff sensitivity presets + stabilization |
-| Ultrafast Grid widths                           | Playwright projects with viewports       |
-| `APPLITOOLS_API_KEY`                            | `ARGOS_TOKEN`                            |
-| Baselines managed in dashboard                  | Baselines auto-selected from Git history |
+| Applitools                                      | Argos                                      |
+| ----------------------------------------------- | ------------------------------------------ |
+| `@applitools/eyes-playwright`                   | `@argos-ci/playwright`                     |
+| `eyes.open()` / `eyes.check()` / `eyes.close()` | `argosScreenshot(page, "Name")`            |
+| `cy.eyesCheckWindow()`                          | `cy.argosScreenshot("Name")`               |
+| Batch                                           | Build                                      |
+| Match levels (Strict, Layout, Dynamic)          | Diff sensitivity presets + stabilization   |
+| Ultrafast Grid widths                           | `viewports` option, or Playwright projects |
+| `APPLITOOLS_API_KEY`                            | `ARGOS_TOKEN` (a project API key)          |
+| Baselines managed in dashboard                  | Baselines auto-selected from Git history   |
 
-In a Playwright test, the three-call Eyes lifecycle collapses into one line:
+In a Playwright test, the three-call Eyes lifecycle becomes one line. Before, with Applitools:
 
 ```ts
-// After (Argos)
-import { argosScreenshot } from "@argos-ci/playwright";
-
-// Before (Applitools)
 await eyes.open(page, "My App", "Homepage");
 await eyes.check("Homepage", Target.window().fully());
 await eyes.close();
+```
+
+After, with Argos, which captures the full page by default:
+
+```ts
+import { argosScreenshot } from "@argos-ci/playwright";
 
 await argosScreenshot(page, "homepage");
 ```
 
-Add the Argos reporter to `playwright.config.ts` (no wrapper command needed):
+Add the Argos reporter to `playwright.config.ts`:
 
 ```ts
+import { defineConfig } from "@playwright/test";
+
 export default defineConfig({
-  reporter: [["list"], ["@argos-ci/playwright/reporter"]],
+  reporter: [
+    ["list"],
+    ["@argos-ci/playwright/reporter", { uploadToArgos: !!process.env.CI }],
+  ],
+  use: {
+    // Reduces text rendering differences between machines (Chromium only)
+    launchOptions: {
+      args: ["--disable-lcd-text", "--font-render-hinting=none"],
+    },
+  },
 });
 ```
 
@@ -132,30 +143,36 @@ await argosScreenshot(page, "dashboard", {
 });
 ```
 
-Swap `APPLITOOLS_API_KEY` for `ARGOS_TOKEN` in CI (on GitHub Actions, OIDC lets you skip the token entirely), push, and your first main-branch run establishes baselines. The [getting started guide](/docs/quickstart) covers the rest.
+Presets don't replace the Layout match level, which compares structure and ignores content. Where a region changes on every run, [hide it with `data-visual-test`](/docs/learn/reliability-and-flakiness/flaky-tests/argos-helpers) or mock its data instead.
+
+In CI, swap `APPLITOOLS_API_KEY` for `ARGOS_TOKEN`, set to a project API key from Settings → Authentication. On GitHub Actions you can use [OIDC](/docs/learn/integrations/github-actions-authentication) instead of a secret once it's enabled on the project. Applitools baselines don't transfer, so run Argos on your default branch first. The [getting started guide](/docs/quickstart) covers the rest.
 
 ## When should you stay on Applitools?
 
-If you're a large enterprise testing across a huge browser and device matrix, the Ultrafast Grid's ability to render one capture across many environments is hard to replicate, and Visual AI's noise handling shines at that scale. If you have compliance requirements, a dedicated-cloud deployment need, and a budget where an annual contract is a rounding error, Applitools remains a serious platform. The alternatives above are for the much larger group of teams paying enterprise prices for a PR-review workflow they could get for $100/month.
+Stay if one of these describes you:
+
+- You test across a large browser and device matrix. Rendering one capture in many environments with the Ultrafast Grid is hard to replicate in your own CI.
+- Your pages mix real data and structure, and the Layout or Dynamic match levels save you from mocking all of it.
+- You need a dedicated cloud or an on-premises deployment, and an annual contract is not a problem.
 
 ## FAQ
 
 ### How much does Applitools cost?
 
-As of October 2026, Applitools' Starter plan is $667/month, paid annually ($8,004 a year), for 100,000 component checkpoints or 1,000 page checkpoints, with unlimited users. Professional and Enterprise plans are quoted by sales and start at 150 and 350 active pages.
+As of January 2027, Applitools' [Starter plan](https://applitools.com/platform-pricing/) is $667/month, paid annually ($8,004 a year), for 100,000 component checkpoints or 1,000 page checkpoints, with unlimited users. Professional and Enterprise plans are quoted by sales and start at 150 and 350 active pages. There is a free trial and no free plan.
 
 ### Is there a free alternative to Applitools?
 
-Yes, for an individual developer: Argos's free Hobby plan includes 5,000 screenshots per month, commercial use and private organization repositories included, and Argos is open source. Teams that review builds together need the Pro plan ($100/month flat). BackstopJS and Playwright's `toHaveScreenshot` are entirely free but self-managed: no team review UI, and baselines live in your git repo.
+Yes, for an individual developer: Argos's free Hobby plan includes 5,000 screenshots per month, commercial use and private organization repositories included, and Argos is open source. Teams that review builds together need the Pro plan ($100/month). Chromatic and Percy also have free plans with 5,000 captures a month and unlimited users. BackstopJS and Playwright's `toHaveScreenshot` are entirely free but self-managed: no team review UI, and baselines live in your git repo.
 
 ### Do I need Visual AI to avoid flaky visual tests?
 
-No. Most visual noise comes from unstable captures: fonts still loading, animations mid-frame, blinking carets. Argos SDKs stabilize all of that before capture, and a less sensitive preset on the few screenshots that need it absorbs residual rendering variance. The result is deterministic: the same input always produces the same verdict, which AI-based diffing can't guarantee.
+No. Most visual noise comes from unstable captures: fonts still loading, animations mid-frame, blinking carets, live data. The Argos SDKs for Playwright, Cypress, Storybook and Vitest handle the first three before capture, and a less sensitive preset on the few screenshots that need it absorbs small rendering differences. Live data you have to mock or hide yourself. For what AI adds and what it doesn't, see [AI visual testing](/blog/ai-visual-testing).
 
 ### How long does migrating from Applitools to Argos take?
 
-For most suites, under a day. It's a package swap, replacing each `eyes.open`/`eyes.check`/`eyes.close` block with a single `argosScreenshot` call (or `cy.argosScreenshot` in Cypress), and switching the CI token. See the [migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-applitools) and the [Argos vs Applitools comparison](/compare/applitools).
+It depends on how many checkpoints you have. The change is mechanical: a package swap, each `eyes.open`/`eyes.check`/`eyes.close` block replaced with one `argosScreenshot` call (or `cy.argosScreenshot` in Cypress), and a new API key in CI. Plan extra time for the checkpoints that relied on Layout or Dynamic matching. See the [migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-applitools) and the [Argos vs Applitools comparison](/compare/applitools).
 
 ## Verdict
 
-Applitools sells a strong product to a specific buyer: large enterprises with big matrices and bigger budgets. If that's not you, **Argos** is the best alternative: open source, $100/month flat, free 5k tier, local capture in your real test browser, and deterministic diffing that solves the noise problem without a black box. **Chromatic** wins for Storybook-first teams, and **Percy** if cloud cross-browser re-rendering is non-negotiable. Start with the [Argos vs Applitools comparison](/compare/applitools).
+Applitools sells a strong product to a specific buyer: large enterprises with big matrices and bigger budgets. If that's not you, pick **Argos** for your test browser's own screenshots, a diff you can reproduce, and $100/month. Pick **Chromatic** if you work story first, and **Percy** if cloud cross-browser re-rendering is non-negotiable. Start with the [Argos vs Applitools comparison](/compare/applitools).

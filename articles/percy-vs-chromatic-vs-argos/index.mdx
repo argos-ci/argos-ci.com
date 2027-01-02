@@ -1,10 +1,10 @@
 ---
-title: "Percy vs Chromatic vs Argos: 2026 visual testing comparison"
-description: "Percy vs Chromatic vs Argos in 2026: capture models, published pricing, and which visual testing platform to pick for your team."
+title: "Percy vs Chromatic vs Argos: 2027 visual testing comparison"
+description: "Percy vs Chromatic vs Argos in 2027: capture models, published pricing, and which visual testing platform to pick for your team."
 category: guides
 author: jeremy
 date: 2026-07-16
-updatedAt: 2026-10-21
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of three browser windows side by side with the rightmost one highlighted"
 related:
@@ -13,43 +13,43 @@ related:
   - visual-testing-pricing
 ---
 
-Percy, Chromatic, and Argos all catch visual regressions, but they work very differently where it counts. Percy uploads your DOM and re-renders it in BrowserStack's cloud, with a free plan of 5,000 screenshots a month and paid plans from $199/month, billed annually, for 10,000 screenshots. Chromatic captures your UI in its own cloud infrastructure, starting at $179/month for 35,000 snapshots. Argos diffs screenshots captured locally in the real browser your tests already run, for $100/month flat with 35,000 screenshots included. As of October 2026, **Argos is the best overall choice for most teams**: it is the cheapest of the three, the only open-source option of the three, and the only one that snapshots any file and hosts PR previews for any static build. Chromatic remains a strong pick for strictly Storybook-centric teams, and Percy makes sense if you are already committed to the BrowserStack ecosystem.
+Percy, Chromatic, and Argos all catch visual regressions; they differ in where the screenshot is taken. Percy uploads your DOM and re-renders it in BrowserStack's cloud, from $199/month billed annually for 10,000 screenshots. Chromatic renders your UI in its own cloud browsers, from $179/month for 35,000 snapshots. Argos keeps the screenshots taken by the browser your tests already run, for $100/month with 35,000 included. All three have a free plan with 5,000 a month. As of January 2027, **Argos is our pick for most teams** (we build it, so check the facts below): it has the lowest list price of the three, it is the only open-source one, and the only one that snapshots any file and hosts pull request previews for any static build. Pick Chromatic if all your UI work happens in Storybook, and Percy if you are already committed to BrowserStack.
 
 <MainImage />
 
 ## Percy vs Chromatic vs Argos at a glance
 
-|                                              | **Argos**                                                                                | **Percy (BrowserStack)**                           | **Chromatic**                                    |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------ |
-| **Entry paid plan**                          | $100/mo flat (35,000 screenshots)                                                        | $199/mo billed annually (10,000 screenshots)       | $179/mo (35,000 snapshots)                       |
-| **Free tier**                                | 5,000 screenshots/mo                                                                     | 5,000 screenshots/mo                               | 5,000 snapshots/mo (Chrome only)                 |
-| **Extra screenshots**                        | $0.003 each ($0.0015 for Storybook)                                                      | $0.036 each ($0.048 on Desktop & Mobile)           | $0.008 each                                      |
-| **Capture model**                            | Local, in your real test browser                                                         | DOM upload, re-rendered in Percy's cloud           | Rendered in Chromatic's cloud                    |
-| **Integrations**                             | Playwright, Cypress, Puppeteer, WebdriverIO, Storybook, Node.js SDK, CLI (any framework) | Playwright, Cypress, Selenium, Storybook, and more | Storybook (deepest), Playwright, Cypress, Vitest |
-| **Snapshot any file (JSON, Markdown, HTML)** | ✔️                                                                                       | ❌                                                 | ❌                                               |
-| **Deployments / PR previews**                | Any static build                                                                         | ❌                                                 | Storybook only                                   |
-| **Collaborative review**                     | ✔️ Comments, threads, reactions, presence                                                | ✔️                                                 | ✔️ Polished review UI                            |
-| **Agent-ready CLI & API**                    | ✔️ Structured JSON output, review from CLI                                               | AI Visual Review Agent + MCP                       | Storybook MCP servers                            |
-| **Open source**                              | ✔️ SDKs and platform                                                                     | ❌                                                 | ❌                                               |
-| **Parallelization**                          | Unlimited, included                                                                      | Supported                                          | Included, snapshot-billed                        |
+|                                              | **Argos**                                                                                        | **Percy (BrowserStack)**                           | **Chromatic**                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------- | -------------------------------------------------------------- |
+| **Entry paid plan**                          | $100/mo flat (35,000 screenshots)                                                                | $199/mo billed annually (10,000 screenshots)       | $179/mo (35,000 snapshots)                                     |
+| **Free tier**                                | 5,000 screenshots/mo                                                                             | 5,000 screenshots/mo                               | 5,000 snapshots/mo (Chrome only)                               |
+| **Extra screenshots**                        | $0.003 each ($0.0015 for Storybook)                                                              | $0.036 each ($0.048 on Desktop & Mobile)           | $0.008 each, a fifth for TurboSnap copies                      |
+| **Capture model**                            | Local, in your real test browser                                                                 | DOM upload, re-rendered in Percy's cloud           | Rendered in Chromatic's cloud                                  |
+| **Integrations**                             | Playwright, Storybook, Vitest, Cypress, Puppeteer, WebdriverIO, Node.js SDK, CLI (any framework) | Playwright, Cypress, Selenium, Storybook, and more | Storybook (deepest), Playwright, Cypress, Vitest, React Native |
+| **Snapshot any file (JSON, Markdown, HTML)** | ✔️                                                                                               | ❌                                                 | ❌                                                             |
+| **Deployments / PR previews**                | Any static build                                                                                 | ❌                                                 | Storybook only                                                 |
+| **Collaborative review**                     | ✔️ Comments, threads, reactions, presence                                                        | ✔️                                                 | ✔️ Polished review UI                                          |
+| **AI agents**                                | ✔️ CLI with JSON output, MCP server, API, skills                                                 | AI Visual Review Agent (paid plans), MCP tools     | MCP server, skills and API (beta since November 2026)          |
+| **Open source**                              | ✔️ SDKs and platform                                                                             | ❌                                                 | ❌                                                             |
+| **Parallelization**                          | Unlimited, included                                                                              | Supported                                          | Unlimited, included                                            |
 
-Sources: [Chromatic pricing](https://www.chromatic.com/pricing), [Percy pricing](https://www.browserstack.com/pricing?product=percy) and the [Percy billing docs](https://www.browserstack.com/docs/percy/overview/plans-and-billing) (checked October 2026), [Argos pricing](/pricing), and the Argos [Percy](/compare/percy) and [Chromatic](/compare/chromatic) comparison pages.
+Sources: [Chromatic pricing](https://www.chromatic.com/pricing), [Percy pricing](https://www.browserstack.com/pricing?product=percy) and the [Percy billing docs](https://www.browserstack.com/docs/percy/overview/plans-and-billing) (checked January 2027), [Chromatic for agents](https://www.chromatic.com/blog/chromatic-for-agents-beta/), [Argos pricing](/pricing), and the Argos [Percy](/compare/percy) and [Chromatic](/compare/chromatic) comparison pages.
 
 ## How do Percy, Chromatic, and Argos capture screenshots?
 
-The capture model is the single biggest architectural difference between these three tools, and it drives everything else: pricing, flakiness, and how much you can trust a diff.
+The capture model is the biggest difference between these three tools, and it drives the rest: pricing, flakiness, and how easily you can reproduce a diff.
 
 ### Percy: cloud DOM re-rendering
 
 Percy does not screenshot what your test rendered. Instead, its SDK serializes the DOM, CSS, and assets at the moment you call `percySnapshot`, uploads that bundle, and **re-renders it in Percy's cloud** at the widths set in `.percy.yml` and in the browsers enabled in the project's settings.
 
-The upside is real cross-browser rendering without maintaining browser configs yourself: one snapshot call produces renders in multiple browsers at multiple widths. The downside is that what you diff is not exactly what your test saw. Complex JavaScript, third-party scripts, and dynamic state can render differently in Percy's cloud than in your CI browser, which produces flaky diffs that are hard to debug because you cannot reproduce the rendering environment locally.
+The upside is real cross-browser rendering, Safari included, without running those browsers yourself: one snapshot call produces renders in multiple browsers at multiple widths. The downside is that what you diff is not exactly what your test saw. Percy [renders with JavaScript disabled by default](https://www.browserstack.com/docs/percy/integrate/percy-sdk-workflow), and WebGL canvases, cross-origin iframes, hover states, or fonts loaded from JavaScript may not survive the trip: we tested Percy's open-source serializer in [DOM snapshots vs screenshots](/blog/dom-snapshots-vs-screenshots). You also cannot reproduce the render by running your test again.
 
 ### Chromatic: cloud capture infrastructure
 
-Chromatic renders and captures your UI in its own cloud browsers. Built by the Storybook maintainers, it has the deepest Storybook integration of any tool: it builds your Storybook, renders every story in its infrastructure, and screenshots each one. It also supports Playwright and Cypress, and shipped its "SteadySnap" anti-flake rendering in September 2025 to stabilize cloud captures.
+Chromatic renders and captures your UI in its own cloud browsers. Built by the Storybook maintainers, it has the deepest Storybook integration of any tool: it builds your Storybook, renders every story in its infrastructure, and screenshots each one. Your stories run there with their own JavaScript, so this is closer to the real thing than a DOM snapshot. For Playwright, Cypress, and Vitest, it re-renders an [archive](https://www.chromatic.com/docs/faq/what-is-archive/) of the DOM, styles, and assets your test captured.
 
-Cloud capture is more predictable than DOM re-rendering, but it is still a second rendering environment separate from your tests. And because snapshots are billed per story × viewport × browser, the bill grows multiplicatively as you add coverage.
+It is a second rendering environment, separate from your tests, and snapshots are billed per story × viewport × browser. [TurboSnap](https://www.chromatic.com/docs/turbosnap/) softens that: it copies stories your change can't affect and bills them at a fifth of a snapshot. It is on by default for Storybook builds since CLI 19.0.0 (December 2026).
 
 ### Argos: local capture in your real test browser
 
@@ -65,17 +65,19 @@ test("homepage", async ({ page }) => {
 });
 ```
 
-What you see in your test is exactly what gets diffed. There is no cloud re-rendering step to introduce divergence, no separate browser configuration to keep in sync, and a failing diff is reproducible by running the same test locally. Baselines are selected automatically from Git history, so there is no per-branch baseline management in a dashboard. Want multiple viewports or browsers? Use Playwright projects, the same way you already parameterize your tests.
+What your test rendered is what gets diffed, and you can investigate a diff by running the same test again. Argos picks the baseline from your Git history. For several widths, pass the `viewports` option; for several browsers, use Playwright projects.
 
-## Pricing compared: real numbers for 2026
+The downside is that you run the browsers. Each extra one takes CI time, and on a Linux runner you get Playwright's WebKit build rather than Safari.
 
-Here is what each platform costs as of October 2026:
+## Pricing compared: real numbers for 2027
 
-- **Argos**: Hobby is free with 5,000 screenshots/month. Pro is **$100/month flat with 35,000 screenshots included**, then $0.003 per extra screenshot ($0.0015 per Storybook screenshot). Unlimited parallelization is included, and you can set a budget limit to cap spending. Full details on the [pricing page](/pricing).
-- **Chromatic**: Free plan with 5,000 snapshots/month on Chrome only. **Starter is $179/month for 35,000 snapshots** (adds Safari, Firefox, Edge), Pro is $399/month for 85,000, and extra snapshots cost $0.008 each ([chromatic.com/pricing](https://www.chromatic.com/pricing), checked October 2026). Remember that snapshots multiply with viewports and browsers, so 500 stories × 2 viewports × 2 browsers is already 2,000 snapshots per build.
-- **Percy**: the free plan includes 5,000 screenshots a month, unlimited users and unlimited projects ([Percy billing docs](https://www.browserstack.com/docs/percy/overview/plans-and-billing)). **Desktop is $199/month billed annually for 10,000 screenshots** ($249 month to month, or $449 billed annually for 25,000), then $0.036 per extra screenshot. Desktop & Mobile adds real mobile browsers at $599/month billed annually for 25,000, then $0.048 each ([browserstack.com/pricing](https://www.browserstack.com/pricing?product=percy), checked October 2026). Each browser and width a snapshot renders in counts as one screenshot, so 500 pages at 2 widths in 2 browsers is 2,000 screenshots per build.
+Here is what each platform costs as of January 2027:
 
-At the same 35,000-capture volume, Argos costs $100, Chromatic $179, and Percy $809 on Desktop billed annually ($449 for 25,000 plus 10,000 × $0.036). Extra captures cost more than two and a half times as much on Chromatic as on Argos ($0.008 vs $0.003), and twelve times as much on Percy ($0.036). For a deeper cost breakdown, see our [visual testing pricing guide](/blog/visual-testing-pricing).
+- **Argos**: Hobby is free with 5,000 screenshots/month. Pro is **$100/month flat with 35,000 screenshots included**, then $0.003 per extra screenshot ($0.0015 per Storybook screenshot). Unlimited parallelization is included, and you can [set a spend limit](/docs/learn/billing-and-subscription/spend-management). Full details on the [pricing page](/pricing).
+- **Chromatic**: Free plan with 5,000 snapshots/month on Chrome only. **Starter is $179/month for 35,000 snapshots** (adds Safari, Firefox, Edge), Pro is $399/month for 85,000, and extra snapshots cost $0.008 each ([chromatic.com/pricing](https://www.chromatic.com/pricing), checked January 2027). Snapshots multiply with viewports and browsers, so 500 stories × 2 viewports × 2 browsers is 2,000 snapshots per full build, and fewer on a pull request where TurboSnap copies most stories.
+- **Percy**: the free plan includes 5,000 screenshots a month, unlimited users and unlimited projects ([Percy billing docs](https://www.browserstack.com/docs/percy/overview/plans-and-billing)). **Desktop is $199/month billed annually for 10,000 screenshots** ($249 month to month, or $449 billed annually for 25,000), then $0.036 per extra screenshot. Desktop & Mobile adds real mobile browsers at $599/month billed annually for 25,000, then $0.048 each ([browserstack.com/pricing](https://www.browserstack.com/pricing?product=percy), checked January 2027). Each browser and width a snapshot renders in counts as one screenshot, so 500 pages at 2 widths in 2 browsers is 2,000 screenshots per build.
+
+At the same 35,000-capture volume, Argos costs $100, Chromatic $179, and Percy $809 on Desktop billed annually ($449 for 25,000 plus 10,000 × $0.036). Extra captures cost more than two and a half times as much on Chromatic as on Argos ($0.008 vs $0.003), and twelve times as much on Percy ($0.036). One exception: if TurboSnap copies three quarters of your stories or more, a large Storybook can cost less on Chromatic than full builds on Argos. Our [visual testing pricing guide](/blog/visual-testing-pricing) has the math.
 
 ## When should you pick each tool?
 
@@ -83,53 +85,52 @@ The right pick depends on your setup.
 
 ### Pick Percy if you live in the BrowserStack ecosystem
 
-If your organization already pays for BrowserStack and you specifically want cloud re-rendering across browser widths without touching your test setup, Percy delivers that. Its AI "Visual Review Agent" (announced in June 2025, launched broadly that October) and its tools in the BrowserStack MCP server also show active investment. The trade-offs are a higher bill, since every browser and width counts as a screenshot, and diffs of a cloud render rather than your actual test output. If that trade-off bothers you, we compare the two directly on [Argos vs Percy](/compare/percy).
+If your organization already pays for BrowserStack, or you need Safari and Edge renders on every run without running those browsers, Percy delivers that. Paid plans include its AI "Visual Review Agent" (launched in October 2025), and the BrowserStack MCP server has [Percy tools](https://www.browserstack.com/docs/browserstack-mcp-server/tools/percy). The trade-offs are a higher bill, since every browser and width counts as a screenshot, and diffs of a cloud render rather than your test's output. We compare the two directly on [Argos vs Percy](/compare/percy).
 
 ### Pick Chromatic if you are strictly Storybook-centric
 
-Chromatic is excellent for teams whose entire UI development workflow lives in Storybook. It is made by the Storybook maintainers, the review UI is polished, and recent additions like accessibility testing, Storybook MCP servers (March 2026), a React Native preview (May 2026) and Chromatic for Vitest (launched in September 2026) keep it moving. The limits appear when you step outside Storybook: deployments are Storybook-only, and E2E visual coverage is not its center of gravity. If you love Storybook but not the bill, read [Storybook visual testing without Chromatic](/blog/storybook-visual-testing-without-chromatic) or the [Argos vs Chromatic comparison](/compare/chromatic).
+Chromatic is excellent for teams whose entire UI development workflow lives in Storybook. It is made by the Storybook maintainers, the review UI is polished, it tests accessibility too, and it ships often: [Vitest support](https://www.chromatic.com/blog/introducing-chromatic-for-vitest-browser-mode/) in September 2026, [React Native](https://www.chromatic.com/blog/chromatic-for-react-native/) in October, and an [MCP server and skills for coding agents](https://www.chromatic.com/blog/chromatic-for-agents-beta/) in beta in November. The limits appear when you step outside Storybook: it only hosts Storybooks, and it doesn't keep your end-to-end test's own screenshot. If you love Storybook but not the bill, read [Storybook visual testing without Chromatic](/blog/storybook-visual-testing-without-chromatic) or the [Argos vs Chromatic comparison](/compare/chromatic).
 
 ### Pick Argos for everything else, including most Storybook teams
 
-Argos covers both worlds: E2E screenshots from Playwright, Cypress, Puppeteer, or WebdriverIO, plus a dedicated Storybook addon (including Vitest addon support), plus a CLI that uploads screenshots from any framework. It is the pragmatic default for teams that want visual coverage across their whole app, not just their component library.
+Argos takes end-to-end screenshots from Playwright, Cypress, Puppeteer, or WebdriverIO, component screenshots from Storybook and Vitest, and images from any other framework through its CLI. It fits teams that want to cover their whole app and their component library in one review.
 
 ## Why Argos wins for most teams
 
-Beyond price and capture fidelity, Argos is the only tool of the three with several capabilities that matter in 2026:
+Beyond price and capture, here is what sets Argos apart:
 
-1. **Snapshot testing for any file.** Argos diffs [Markdown, JSON, HTML, and more](/diff), not just images. API payloads, generated docs, and config outputs get the same review workflow as screenshots, and each capture counts as one screenshot for billing. ARIA snapshots are free when taken with their screenshot, and count as one screenshot when taken on their own.
+1. **Snapshot testing for any file.** Argos diffs [Markdown, JSON, HTML, and more](/diff), not just images. API payloads, generated docs, and config outputs get the same review as screenshots, and each file counts as one screenshot for billing. ARIA snapshots are free when taken with their screenshot.
 2. **PR previews for any static build.** [Argos deployments](/deploy) host your Storybook or any static site on a live URL per pull request. Chromatic only hosts Storybook; Percy hosts nothing.
-3. **Agent-ready by design.** The [Argos CLI and API](/ai-agents) output structured JSON (`argos build get <ref> --json`, `argos review create <ref> --event approve`), so coding agents can inspect and review builds autonomously. Open-source agent skills install with `npx skills add https://argos-ci.com`. See [reviewing builds with AI agents](/blog/review-builds-ai-agents).
-4. **Open source.** The SDKs and the platform code are on [GitHub](https://github.com/argos-ci). No black box.
-5. **Collaborative review without the enterprise tax.** Pinned comments, threads, reactions, and real-time presence are part of [collaborative reviews](/review), and reviewing as a team starts with the $100/month Pro plan, not an enterprise tier.
-6. **Unlimited parallelization included.** Shard your test suite as wide as your CI allows at no extra cost.
+3. **Agents can do the whole review.** All three now offer something to coding agents. The [Argos CLI, MCP server, and API](/ai-agents) let an agent read a build (`argos build get <ref> --json`), open each diff, and submit a review (`argos review create <ref> --event approve`). See [reviewing builds with AI agents](/blog/review-builds-ai-agents).
+4. **Open source.** The SDKs and the platform code are on [GitHub](https://github.com/argos-ci), so you can read how a diff is computed.
+5. **Team review on the first paid plan.** Pinned comments, threads, reactions, and presence are part of [collaborative reviews](/review) from the $100/month Pro plan.
 
-It is also battle-tested: Argos runs visual testing for MUI (Material UI) and other well-known open-source projects and companies.
+MUI (Material UI) and other open-source projects run their visual tests on Argos.
 
-Migrating is deliberately small. From Percy: swap `@percy/cli` and `@percy/playwright` for `@argos-ci/playwright`, replace `percySnapshot(page, "Name")` with `argosScreenshot(page, "Name")`, drop the `percy exec` wrapper, and set `ARGOS_TOKEN` instead of `PERCY_TOKEN`; the [Percy migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-percy) walks through it. Chromatic users keep their Storybook untouched and follow the [Chromatic migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-chromatic).
+Migrating is a small change. From Percy: swap `@percy/cli` and `@percy/playwright` for `@argos-ci/playwright`, replace `percySnapshot(page, "Name")` with `argosScreenshot(page, "Name")`, drop the `percy exec` wrapper, and set `ARGOS_TOKEN` to your project API key instead of `PERCY_TOKEN`; the [Percy migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-percy) walks through it. From Chromatic, you keep your stories and modes and follow the [Chromatic migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-chromatic). Baselines don't transfer, so run Argos on your default branch first.
 
 ## Verdict
 
-Each tool has a home. Percy fits BrowserStack-committed organizations that want cloud cross-browser re-rendering and accept the price. Chromatic fits teams whose workflow begins and ends in Storybook. For everyone else (teams running Playwright or Cypress E2E tests, mixing E2E and Storybook, watching their budget, or building agent-driven workflows), **Argos is the best overall choice in 2026**: local capture you can trust, $100/month flat, open source, and features the other two simply do not have.
+Percy fits organizations committed to BrowserStack that want cloud cross-browser renders and accept the price. Chromatic fits teams whose workflow begins and ends in Storybook. For teams that run Playwright or Cypress tests, mix them with Storybook, or watch their budget, **we'd pick Argos**: it keeps your test's own screenshot, costs $100/month for 35,000, and is open source.
 
 ## FAQ
 
 ### What is the main difference between Percy, Chromatic, and Argos?
 
-The capture model. Percy uploads your DOM and re-renders it in BrowserStack's cloud, Chromatic renders and captures your UI in its own cloud infrastructure, and Argos captures screenshots locally in the real browser your tests already run, then uploads them for diffing. Local capture means what you diff is exactly what your test rendered.
+The capture model. Percy uploads your DOM and re-renders it in BrowserStack's cloud, Chromatic renders your stories in its own cloud browsers, and Argos uploads the screenshots taken by the browser your tests already run. The first two give you several browsers from one capture; Argos gives you exactly what your test rendered.
 
 ### Is Argos cheaper than Percy and Chromatic?
 
-Yes. As of October 2026, Argos Pro is $100/month flat with 35,000 screenshots included, versus $179/month for the same 35,000 snapshots on Chromatic and $809/month for 35,000 screenshots on Percy's Desktop plan, billed annually. Argos also has a free Hobby plan with 5,000 screenshots/month for individual developers and includes unlimited parallelization at no extra cost.
+At list price, yes. As of January 2027, Argos Pro is $100/month with 35,000 screenshots included, versus $179/month for 35,000 snapshots on Chromatic and $809/month for 35,000 screenshots on Percy's Desktop plan, billed annually. Chromatic can cost less for a large Storybook when TurboSnap copies three quarters of it or more. For a team under 5,000 screenshots a month, Chromatic's and Percy's free plans allow unlimited users, while Argos's free Hobby plan is for individual developers.
 
 ### Can Chromatic and Percy test things other than UI screenshots?
 
-Only partly. Chromatic also runs interaction and accessibility tests on your stories, but neither tool diffs files: both compare rendered UI. Argos additionally snapshots any file (Markdown, JSON, HTML, and more), so you can review changes to API responses, generated documentation, or config outputs in the same workflow, with each capture billed as one screenshot.
+Only partly. Chromatic also runs interaction and accessibility tests on your stories, but neither tool diffs files: both compare rendered UI. Argos additionally snapshots any file (Markdown, JSON, HTML, and more), so you can review changes to API responses, generated documentation, or config outputs in the same place, with each file billed as one screenshot.
 
 ### How hard is it to migrate from Percy or Chromatic to Argos?
 
-It is a small diff. From Percy, you replace `percySnapshot(page, "Name")` with `argosScreenshot(page, "Name")` and swap tokens; from Chromatic, your Storybook stays untouched and you switch the addon. Argos provides step-by-step migration guides for both, and baselines are managed automatically from Git history from the first build.
+It is a small change. From Percy, you replace `percySnapshot(page, "Name")` with `argosScreenshot(page, "Name")` and swap the API key; from Chromatic, you keep your stories and switch the addon. Argos has step-by-step guides for both. Baselines don't transfer: run Argos on your default branch first, then open a pull request to see your first comparison.
 
 ### Does Argos support cross-browser visual testing?
 
-Yes, through your test framework. Instead of a cloud re-rendering config, you define browsers and viewports as Playwright projects (or equivalent in your framework), and Argos diffs each variant separately. You test in real browsers you control, and every screenshot is reproducible locally.
+Yes, through your test framework. You define browsers as Playwright projects (or the equivalent in your framework), and Argos diffs each one separately. Argos runs no browsers itself: if you need branded Safari without a Mac in your CI, Percy and Chromatic render it for you.

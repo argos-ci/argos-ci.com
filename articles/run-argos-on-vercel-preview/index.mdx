@@ -5,7 +5,7 @@ category: guides
 slug: run-argos-on-vercel-preview
 author: greg
 date: 2024-04-01
-updatedAt: 2026-11-27
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a deployment branching into a preview panel that feeds a visual comparison"
 related:
@@ -32,9 +32,9 @@ Keep these tests read-only. They run against a real deployment and its data, so 
 
 ## 1. Create an Argos project
 
-[Sign up to Argos](https://app.argos-ci.com/signup), import your repository and copy its [project token](/docs/learn/account-and-access/project-api-keys). Store it as the `ARGOS_TOKEN` secret of your GitHub repository.
+[Sign up to Argos](https://app.argos-ci.com/signup), import your repository and copy its [project API key](/docs/learn/account-and-access/project-api-keys). Store it as the `ARGOS_TOKEN` secret of your GitHub repository.
 
-Argos links the preview only to builds that authenticate with a project token or [GitHub Actions OIDC](/docs/learn/integrations/github-actions-authentication#oidc). Builds that use tokenless authentication skip it.
+You need the key even if your other workflows use [OIDC or tokenless authentication](/docs/learn/integrations/github-actions-authentication): neither works on the `repository_dispatch` event this workflow runs on.
 
 ## 2. Install the Argos Playwright SDK
 
@@ -52,6 +52,7 @@ import { defineConfig } from "@playwright/test";
 import { createArgosReporterOptions } from "@argos-ci/playwright/reporter";
 
 export default defineConfig({
+  fullyParallel: true,
   reporter: [
     // Use "dot" reporter on CI, "list" otherwise (Playwright default).
     process.env.CI ? ["dot"] : ["list"],
@@ -96,6 +97,40 @@ extraHTTPHeaders: {
 },
 ```
 
+### If your pages call other domains
+
+Playwright adds `extraHTTPHeaders` to every request the page makes, including those to other hosts. Third-party hosts then receive your bypass secret, and a cross-origin `fetch` fails when its server doesn't allow the header. Remove `extraHTTPHeaders` from the config, and add the headers only to requests for the preview, in a fixture:
+
+```ts
+// tests/fixtures.ts
+import { test as base } from "@playwright/test";
+
+const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+
+export const test = base.extend({
+  page: async ({ page, baseURL }, use) => {
+    const { origin } = new URL(baseURL!);
+    await page.route(`${origin}/**`, (route) =>
+      route.continue({
+        headers: {
+          ...route.request().headers(),
+          "x-vercel-skip-toolbar": "1",
+          ...(secret
+            ? {
+                "x-vercel-protection-bypass": secret,
+                "x-vercel-set-bypass-cookie": "true",
+              }
+            : {}),
+        },
+      }),
+    );
+    await use(page);
+  },
+});
+```
+
+Then import `test` from `./fixtures` instead of `@playwright/test` in the next step.
+
 ## 4. Take screenshots of your pages
 
 Loop over the pages to cover, one test each ([Capture screenshots from URLs](/docs/learn/how-to-guides/visual-coverage/capture-screenshots-from-urls)):
@@ -135,30 +170,32 @@ on:
 
 permissions:
   contents: read
-  # Lets Argos find the pull request of the commit.
+  # Used with GITHUB_TOKEN below.
   pull-requests: read
 
 jobs:
   visual-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # Test the commit Vercel deployed, not the default branch.
           ref: ${{ github.event.client_payload.git.sha }}
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Install dependencies
-        run: npm ci && npx playwright install --with-deps
+        run: npm ci && npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
         run: npx playwright test
         env:
           BASE_URL: ${{ github.event.client_payload.url }}
+          # Required: OIDC and tokenless authentication don't work on this event.
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
+          # Lets Argos find the pull request of the commit.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Only if your previews use Deployment Protection.
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
@@ -170,19 +207,23 @@ A few things to know about this event:
 - **Argos reads the commit and branch from the event.** The Argos SDK takes them from the payload, and finds the pull request with `GITHUB_TOKEN`. Without it, the build is linked to its branch but not to the pull request.
 - **Production deployments run it too.** Their builds run on your production branch. Argos approves builds of `main` automatically by default, so each production deployment refreshes the baseline your previews are compared with.
 
-This guide used the `deployment_status` event before. Vercel now encourages workflows that depend on it to move to `repository_dispatch`.
+This guide used the `deployment_status` event before. Vercel now encourages workflows that depend on it to move to `repository_dispatch` ([migration notes](https://vercel.com/docs/git/vercel-for-github#migrating-from-deployment_status)). With Argos, the move also brings the pull request comment: on `deployment_status`, the SDK doesn't look up the pull request.
 
 ## What you get on the pull request
 
-Argos posts an `argos` commit status on the pull request, failing while changes wait for review, and the build page shows each change next to its baseline.
+Argos posts an `argos` commit status on the pull request. It fails while changes wait for review, or stays pending if you [choose that in the project settings](/docs/learn/integrations/github-integration#status-while-awaiting-review). The build page shows each change next to its baseline.
 
-Argos also detects the preview. Once the build is complete, it reads the URL of the page each screenshot captured, and records the origin most of them share, such as `https://my-app-git-feature-login-acme.vercel.app/`, as the deployment of that commit. The preview then shows:
+To block the merge until someone approves, make the `argos` status a [required check](/blog/github-actions-visual-approval), not the `visual-tests` job. GitHub [doesn't count job checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks) from a workflow that runs on `repository_dispatch`.
+
+Argos also detects the preview. Once the build is complete, it reads the URL of the page each screenshot captured, and records the origin they share, such as `https://my-app-git-feature-login-acme.vercel.app/`, as the deployment of that commit. The preview then shows:
 
 - **On the build page**, with its URL.
 - **On each screenshot.** It opens on the same page of the preview: Argos keeps the path and query your test captured and swaps the origin.
 - **In the pull request comment**, next to the build.
 - **In the Deployments tab** of your Argos project.
 
-There is nothing to configure. A test that leaves your app for a sign-in or payment page doesn't prevent it. If your tests run on a local server instead, report the preview from CI with `argos deploy --url <url>`. See [Link a deployment hosted elsewhere](/docs/learn/deployments/report-external-deployments).
+There is nothing to configure, as long as one public origin covers at least 80% of the screenshots. A test that leaves your app for a sign-in or payment page doesn't prevent it; a suite split between two sites does. If you set `ARGOS_PREVIEW_BASE_URL` or the SDK's `previewUrl` option before, remove them: both are deprecated, and they take precedence over the detected preview.
+
+If your tests run on a local server instead, report the preview from CI with `argos deploy --url <url>`. See [Link a deployment hosted elsewhere](/docs/learn/deployments/report-external-deployments).
 
 For the same setup with Netlify or Cloudflare, or triggered by `deployment_status`, see [Run on preview deployments](/docs/learn/how-to-guides/ci-pipelines/run-on-preview-deployments).

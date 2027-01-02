@@ -97,7 +97,7 @@ test("user payload", async () => {
     {
       title: "Run it in CI",
       description:
-        "Set `ARGOS_TOKEN` to your project token, or use GitHub Actions OIDC and skip the secret.",
+        "Set `ARGOS_TOKEN` to your project API key, or use GitHub Actions OIDC and skip the secret.",
       filename: ".github/workflows/argos.yml",
       lang: "yaml",
       code: `- run: npx playwright install --with-deps chromium

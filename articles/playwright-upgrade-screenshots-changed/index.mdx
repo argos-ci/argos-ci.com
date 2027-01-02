@@ -1,9 +1,10 @@
 ---
 title: "Why did my screenshots change after upgrading Playwright?"
-description: "Each Playwright release ships new browser builds. I measured upgrades from 1.49 to 1.63: which ones moved pixels, why, and how to upgrade visual tests safely."
+description: "Each Playwright release ships new browsers. I measured upgrades from 1.49 to 1.66: which ones moved pixels, why, and how to upgrade visual tests safely."
 category: guides
 author: greg
 date: 2026-12-15
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a browser window swapped for a newer one while a column of screenshot tiles shifts to new versions"
 related:
@@ -12,16 +13,21 @@ related:
   - fix-flaky-visual-tests
 ---
 
-Your screenshots changed after upgrading Playwright because each Playwright release pins new browser builds, and the matching Docker image brings its own system updates, so the browser rendering your visual regression tests is no longer the one that rendered your baselines. Most upgrades move few pixels: in my tests, every upgrade between Playwright 1.56.1 and 1.63.0 left a text-heavy page untouched, and 1.63.0 changed 20 pixels of a native textarea. Longer jumps do more: going from 1.49.1 to 1.56.1 shifted the anti-aliasing of every line of text, enough to fail three of my four screenshots at `toHaveScreenshot`'s default settings.
+Your screenshots changed after upgrading Playwright because each Playwright release pins new browser builds, and the matching Docker image brings its own system updates, so the browser rendering your visual regression tests is no longer the one that rendered your baselines. Most upgrades move few pixels: in my tests, every upgrade between Playwright 1.56.1 and 1.66.1 left a text-heavy page untouched, and the only change Playwright flagged was 20 pixels of a native textarea in 1.63.0. Longer jumps do more: going from 1.49.1 to 1.56.1 shifted the anti-aliasing of every line of text, enough to fail three of my four screenshots at `toHaveScreenshot`'s default settings.
 
 <MainImage />
 
 ## What changes when you upgrade Playwright?
 
-Each Playwright version downloads specific browser builds, listed in its [release notes](https://playwright.dev/docs/release-notes), and the official Docker image of the same version ships exactly those builds. Here are the recent ones (as of October 2026, when 1.64 was still a pre-release):
+Each Playwright version downloads specific browser builds, listed in its [release notes](https://playwright.dev/docs/release-notes), and the official Docker image of the same version ships exactly those builds. Here are the recent ones, as of January 2027:
 
 | Playwright | Released     | Chromium      | Firefox | WebKit | Notes for screenshot tests                                       |
 | ---------- | ------------ | ------------- | ------- | ------ | ---------------------------------------------------------------- |
+| 1.66.1     | Dec 17, 2026 | 161.0.8219.4  | 162.0.1 | 27.2   | Patch release, new Chromium major                                |
+| 1.66.0     | Dec 10, 2026 | 160.0.8195.19 | 162.0   | 27.2   | Blink mode in the HTML report, `[required]` in ARIA snapshots    |
+| 1.65.1     | Nov 13, 2026 | 159.0.8154.6  | 159.0   | 27.2   | Patch release, new Chromium major                                |
+| 1.65.0     | Nov 5, 2026  | 158.0.8127.18 | 159.0   | 27.2   | Docker images move from Node.js 24 to 26                         |
+| 1.64.0     | Oct 7, 2026  | 156.0.8078.4  | 157.0   | 27.2   | Device descriptors emulate `screen`, seen by media queries       |
 | 1.63.0     | Sep 4, 2026  | 153.0.8010.12 | 155.0   | 26.6   | Linux arm64 switches to Chrome for Testing                       |
 | 1.62.0     | Jul 24, 2026 | 151.0.7922.34 | 153.0   | 26.5   | Optional lossless WebP baselines                                 |
 | 1.61.0     | Jun 15, 2026 | 149.0.7827.55 | 151.0   | 26.5   | Ubuntu 26.04 support                                             |
@@ -30,9 +36,11 @@ Each Playwright version downloads specific browser builds, listed in its [releas
 | 1.58.0     | Jan 23, 2026 | 145.0.7632.6  | 146.0.1 | 26.0   | WebKit drops macOS 13                                            |
 | 1.57.0     | Nov 25, 2025 | 143.0.7499.4  | 144.0.2 | 26.0   | Chrome for Testing builds; headless uses `chrome-headless-shell` |
 
-_Browser versions from the release notes, dates from [GitHub releases](https://github.com/microsoft/playwright/releases)._
+_Browser versions from the release notes and, for the patch releases, from `browsers.json` in each tag. Dates from npm and [GitHub releases](https://github.com/microsoft/playwright/releases)._
 
-The Docker image moves too. Inspecting the linux/amd64 images, `v1.49.1-noble` ran Ubuntu 24.04.1 with Node.js 22.12.0, while `v1.63.0-noble` runs Ubuntu 24.04.4 with Node.js 24.20.0; the Noto Color Emoji package went from 2.042 to 2.047 along the way. The binary changed name too: up to `v1.56.1` the image reported "Chromium 141.0.7390.37", and from `v1.57.0` "Google Chrome for Testing 143.0.7499.4". The font list stayed the same in every image I checked. As of 1.63, each version also ships [`-jammy` and `-resolute` tags](https://playwright.dev/docs/docker) (Ubuntu 22.04 and 26.04) next to `-noble`; switching between them swaps the system packages under the browser, so keep the suffix fixed when you bump the version.
+**Patch releases can change the browser too.** From 1.58 to 1.64, the patch releases I checked kept the browsers of their minor version. 1.65.1 and 1.66.1 didn't: each one moved Chromium to the next major version. A range like `~1.66.0` is no longer enough to keep the same browser.
+
+The Docker image moves too. `v1.49.1-noble` ran Ubuntu 24.04.1 with Node.js 22.12.0, `v1.63.0-noble` runs Ubuntu 24.04.4 with Node.js 24.20.0, and `v1.66.1-noble` runs Ubuntu 24.04.5 with Node.js 26.15.1. The Noto Color Emoji package went from 2.042 to 2.047 along the way. The binary changed name too: up to `v1.56.1` the image reported "Chromium 141.0.7390.37", and from `v1.57.0` "Google Chrome for Testing 143.0.7499.4". The font list stayed the same in every image I checked. Each version also ships [`-jammy` and `-resolute` tags](https://playwright.dev/docs/docker) (Ubuntu 22.04 and 26.04) next to `-noble`; switching between them swaps the system packages under the browser, so keep the suffix fixed when you bump the version.
 
 ## How many pixels does a Playwright upgrade change?
 
@@ -46,6 +54,8 @@ I rendered two pages with five Playwright versions, each in its own official ima
 | 1.61.1 → 1.63.0               | Chrome for Testing 149 → 153          | 0                         | 24 changed, 20 flagged    |
 
 _Each page is 1,024,000 pixels. Measured October 2026._
+
+In January 2027, I checked **1.63.0 → 1.66.1** (Chrome for Testing 153 → 161) the same way, on two new pages with the same kind of content, in the linux/arm64 images. All four screenshots, text and widgets, with system and web fonts, are **byte-identical** in the two versions.
 
 Three results stand out:
 
@@ -77,12 +87,12 @@ When in doubt, run the old version on the same commit. If it passes and the new 
 
 ## How do I upgrade Playwright without breaking visual tests?
 
-**1. Pin the version exactly, in both places.** No caret range in `package.json`, and the same version in the image tag:
+**1. Pin the version exactly, in both places.** No `^` or `~` in `package.json`, and the same version in the image tag, patch number included:
 
 ```json
 {
   "devDependencies": {
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.66.1"
   }
 }
 ```
@@ -93,7 +103,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001
 ```
 
@@ -103,7 +113,7 @@ jobs:
 
 ```bash
 docker run --rm --init --ipc=host -v "$(pwd)":/work -v /work/node_modules -w /work \
-  mcr.microsoft.com/playwright:v1.63.0-noble \
+  mcr.microsoft.com/playwright:v1.66.1-noble \
   /bin/bash -c "npm ci && npx playwright test --update-snapshots"
 ```
 
@@ -126,9 +136,11 @@ The `-v /work/node_modules` volume keeps the container's Linux install separate 
 }
 ```
 
+If you let Renovate merge patch updates on its own, exclude this group: a Playwright patch can change your screenshots.
+
 ## How does Argos handle a Playwright upgrade?
 
-With [Argos](/integrations/playwright), the upgrade pull request produces one build. Argos compares it with the latest approved build from your base branch ([how baselines are chosen](/docs/learn/platform-fundamentals/baseline-build)) and shows each changed screenshot with its diff. You open the build from the pull request's status check, review the changes, and a single approval marks the whole build approved. After the merge, the base branch build becomes the baseline, so later pull requests compare against the new browser. No PNG is regenerated or committed.
+With [Argos](/integrations/playwright), the upgrade pull request produces one build. Argos compares it with the closest approved build of your base branch ([how baselines are chosen](/docs/learn/platform-fundamentals/baseline-build)) and shows each changed screenshot with its diff. You open the build from the pull request's status check, review the changes, and a single approval marks the whole build approved. After the merge, the base branch build becomes the baseline, so later pull requests compare against the new browser. No PNG is regenerated or committed.
 
 ```ts
 // tests/homepage.spec.ts
@@ -151,15 +163,15 @@ If your suite is small and one person owns the upgrade, steps 1 to 4 work well w
 
 ### Does upgrading Playwright change screenshots?
 
-Sometimes. Each version pins new browser builds, and browsers occasionally change how they draw text or native controls. In my tests, upgrades between 1.56.1 and 1.63.0 changed no pixels on a text page and 20 pixels of a textarea, while the older jump from 1.49.1 to 1.56.1 would have failed three of my four screenshots by 2 or 3 pixels each.
+Sometimes. Each version pins new browser builds, and browsers occasionally change how they draw text or native controls. In my tests, upgrades between 1.56.1 and 1.66.1 changed no pixels on a text page and 20 pixels of a textarea (in 1.63.0), while the older jump from 1.49.1 to 1.56.1 would have failed three of my four screenshots by 2 or 3 pixels each.
 
 ### Should I pin the Playwright version?
 
-Yes. Pin `@playwright/test` to an exact version and use the Docker image with the same version, so the browser only changes in a pull request you opened for it. With a caret range, a lockfile refresh can bring a new minor version, and new browsers, into an unrelated pull request.
+Yes. Pin `@playwright/test` to an exact version and use the Docker image with the same version, so the browser only changes in a pull request you opened for it. With a range, a lockfile refresh can bring new browsers into an unrelated pull request. That includes patch versions: 1.65.1 and 1.66.1 each moved Chromium to a new major version.
 
 ### What is chrome-headless-shell?
 
-It is Chrome's old headless mode, which Chrome only ships as a [standalone binary since Chrome 132](https://developer.chrome.com/docs/chromium/headless). Playwright uses it by default for headless Chromium, downloaded from Chrome for Testing since 1.57 (since 1.63 on Linux arm64). Setting `channel: 'chromium'` switches to the full browser in new headless mode, which renders differently.
+It is Chrome's old headless mode, which Chrome only ships as a [standalone binary since Chrome 132](https://developer.chrome.com/docs/automation-and-testing/headless). Playwright uses it by default for headless Chromium, downloaded from Chrome for Testing since 1.57 (since 1.63 on Linux arm64). Setting `channel: 'chromium'` switches to the full browser in new headless mode, which renders differently.
 
 ### Do I need to update the Docker image too?
 
@@ -185,4 +197,4 @@ You only need to re-approve the screenshots that changed. `npx playwright test -
 
 ## Conclusion
 
-A Playwright upgrade swaps the browser that draws your screenshots, and sometimes the system around it. Recent upgrades changed very little in my tests, while a jump of about a year touched every line of text. Pin the version and the image, upgrade in a pull request of its own, regenerate or approve the changes in the CI environment, and merge before feature work starts.
+A Playwright upgrade swaps the browser that draws your screenshots, and sometimes the system around it. Upgrades from 1.56 to 1.66 changed very little in my tests, while a jump of about a year touched every line of text. Pin the version and the image, upgrade in a pull request of its own, regenerate or approve the changes in the CI environment, and merge before feature work starts.

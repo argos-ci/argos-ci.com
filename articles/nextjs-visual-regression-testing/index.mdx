@@ -1,9 +1,10 @@
 ---
 title: "Visual regression testing for Next.js App Router"
-description: "Visual regression testing for the Next.js App Router with Playwright: test next start, wait for streamed content and next/image, and capture loading.tsx states."
+description: "Visual regression testing for the Next.js App Router with Playwright: test next start, wait for streamed content and next/image, capture loading states."
 category: guides
 author: jeremy
 date: 2026-12-03
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a layered page frame streaming in sections, each section captured by a camera bracket"
 related:
@@ -12,7 +13,7 @@ related:
   - fix-flaky-visual-tests
 ---
 
-Visual regression testing for a Next.js App Router app works best with Playwright screenshots of the production build (`next build`, then `next start`), plus three App Router habits: wait for streamed Suspense content, load `next/image` lazy images before capturing, and stub the data your Server Components fetch on the server. We built a small App Router app with Next.js 16.4.0, React 19.3.0 and Playwright 1.63.0 in October 2026, and every snippet below comes from that run, including two ways to screenshot `loading.tsx` states. The last sections run the suite in GitHub Actions and review the diffs with Argos.
+Visual regression testing for a Next.js App Router app works best with Playwright screenshots of the production build (`next build`, then `next start`), plus three App Router habits: wait for streamed Suspense content, load `next/image` lazy images before capturing, and stub the data your Server Components fetch on the server. We built a small App Router app with Next.js 16.4.0, React 19.3.0 and Playwright 1.63.0 in October 2026, and every snippet below comes from that run, including two ways to screenshot `loading.tsx` states. In January 2027 the streaming, `loading.tsx` and server mocking tests passed again on Next.js 16.5.3 and Playwright 1.66.1. The last sections run the suite in GitHub Actions and review the diffs with Argos.
 
 <MainImage />
 
@@ -140,7 +141,7 @@ Dates follow the same rule. [`page.clock`](https://playwright.dev/docs/clock) on
 
 ## How do you screenshot loading.tsx states?
 
-**With Cache Components, use `instant()`.** The [Next.js 16.3 release post](https://nextjs.org/blog/next-16-3) (August 3, 2026) presents an `instant()` test helper in `@next/playwright`. While its callback runs, the page shows only the static shell and prefetched UI, and dynamic data waits until the callback returns ([guide](https://nextjs.org/docs/app/guides/instant-navigation#prevent-regressions-with-e2e-tests)). The package is marked experimental and requires Cache Components. A production build only includes the testing API with `exposeTestingApiInProductionBuild`, set when you run `next build`:
+**With Cache Components, use `instant()`.** Apps created with `create-next-app` have Cache Components on by default since [Next.js 16.4](https://nextjs.org/blog/next-16-4), and the same post says they become the default in Next.js 17. The `instant()` helper comes from `@next/playwright`. While its callback runs, the page shows only the static shell and prefetched UI, and dynamic data waits until the callback returns ([guide](https://nextjs.org/docs/app/guides/testing/playwright#testing-instant-navigations)). The package is marked experimental and requires Cache Components. A production server only has the testing API with [`exposeTestingApiInProductionBuild`](https://nextjs.org/docs/app/api-reference/config/next-config-js/exposeTestingApiInProductionBuild), and it has to be on for both `next build` and `next start`:
 
 ```ts
 // next.config.ts
@@ -150,7 +151,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
-    // Only in builds made for end-to-end tests
+    // Only for end-to-end tests. Set it for `next build` and `next start`.
     exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
   },
 };
@@ -176,7 +177,11 @@ test("dashboard shell", async ({ page }) => {
 });
 ```
 
-For a direct page load, call `page.goto()` inside the callback and pass `{ baseURL }` as the third argument. Both variants passed 4 runs out of 4. Keep the flag out of user-facing deployments; the package README says it "is not meant to be deployed to live production sites" ([README](https://github.com/vercel/next.js/blob/e273d5b2e869d0be06c0e86f788e1594f9dd40cf/packages/next-playwright/README.md)). And don't forget it in the test build: without it, `instant()` didn't throw, our page-load test failed 3 runs out of 3, and the client-side one passed, most likely because our stub API takes 300 ms to answer.
+For a direct page load, call `page.goto()` inside the callback and pass `{ baseURL }` as the third argument. Both variants passed 4 runs out of 4, on 16.4.0 and on 16.5.3.
+
+In the Playwright config above, add `EXPOSE_TESTING_API: "1"` to the `env` of the Next.js server, which covers the build and the start. A missing flag is easy to overlook, because `instant()` doesn't throw: on 16.5.3, whether we left it out entirely or only at startup, our page-load test failed 3 runs out of 3 and the link-click test still passed. Keep the flag out of user-facing deployments; the package README says it "is not meant to be deployed to live production sites" ([README](https://github.com/vercel/next.js/blob/e273d5b2e869d0be06c0e86f788e1594f9dd40cf/packages/next-playwright/README.md)).
+
+Cache Components can also keep the previous page hidden in the DOM after a client navigation. If a CSS locator matches an element of that page, use `getByRole()`, which skips hidden elements, or add `.filter({ visible: true })` ([docs](https://nextjs.org/docs/app/guides/preserving-ui-state#testing)).
 
 **Without Cache Components, hold the request.** In our build, a `<Link>` click fetched the new route's payload with an `_rsc` query parameter, after prefetches that carried a `next-router-prefetch` header. Holding that one request keeps the `loading.tsx` fallback on screen:
 
@@ -206,11 +211,11 @@ test("dashboard loading state", async ({ page }) => {
 });
 ```
 
-It passed 4 runs out of 4 on Next.js 16.4.0, but `_rsc` and that header are implementation details, so recheck the test after each Next.js upgrade.
+It passed 4 runs out of 4 on Next.js 16.4.0 and again on 16.5.3, but `_rsc` and that header are implementation details, so recheck the test after each Next.js upgrade.
 
 ## What about component-level screenshots?
 
-Screenshot pages with Playwright and components with a component tool. For Storybook, the Storybook team recommends `@storybook/nextjs-vite` for most Next.js projects and keeps the Webpack-based `@storybook/nextjs` for custom Webpack or Babel setups ([Storybook docs](https://storybook.js.org/docs/get-started/frameworks/nextjs)). Vitest browser mode is the other option; we compare the three in [where component screenshots should live](/blog/component-screenshots-storybook-vitest-playwright).
+Screenshot pages with Playwright and components with a component tool. For Storybook, use `@storybook/nextjs-vite`: Storybook 11 deprecates the Webpack-based `@storybook/nextjs`, which will be removed in Storybook 12 ([migration notes](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#nextjs-storybooknextjs-is-deprecated)). Vitest browser mode is the other option; we compare the three in [where component screenshots should live](/blog/component-screenshots-storybook-vitest-playwright).
 
 ## How do you run it in CI and review the diffs with Argos?
 
@@ -229,7 +234,7 @@ jobs:
   visual:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - uses: actions/checkout@v7
       - run: npm ci
@@ -238,7 +243,7 @@ jobs:
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
 ```
 
-We ran the same commands with `CI=true` in that image (its arm64 variant): `npm ci`, the Next.js build, the stub API and the three tests all worked.
+In October 2026 we ran the same commands with `CI=true` in the 1.63.0 image (its arm64 variant): `npm ci`, the Next.js build, the stub API and the three tests all worked.
 
 With committed baselines, every intended change means regenerating PNGs in that image. [Argos](/diff) replaces that step: screenshots are uploaded from CI, Argos compares them with the baseline from your base branch, and you approve changes from the pull request check. Add the reporter and the Chromium flags that the [Argos Playwright docs](/docs/reference/playwright) recommend to reduce text rendering differences between machines:
 
@@ -287,13 +292,13 @@ test("dashboard", async ({ page }) => {
 });
 ```
 
-`argosScreenshot()` switches every image to `loading="eager"` and waits until each one is complete ([source](https://github.com/argos-ci/argos-javascript/blob/f75385541f6773071ff4be4d4cff9a7fcf67914f/packages/browser/src/global/stabilization/plugins/waitForImages.ts)): with the 3-second image delay, it waited 3.1 seconds and captured the real images. It also waits until no visible element has `aria-busy="true"` ([docs](/docs/learn/reliability-and-flakiness/flaky-tests/wait-for-loading)). It doesn't freeze time or mock data; keep `page.clock` and your stub. On GitHub Actions you can drop `ARGOS_TOKEN` for [OIDC or tokenless authentication](/docs/learn/integrations/github-actions-authentication).
+`argosScreenshot()` switches every image to `loading="eager"` and waits until each one is complete ([source](https://github.com/argos-ci/argos-javascript/blob/f75385541f6773071ff4be4d4cff9a7fcf67914f/packages/browser/src/global/stabilization/plugins/waitForImages.ts)): with the 3-second image delay, it waited 3.1 seconds and captured the real images. It also waits until no visible element has `aria-busy="true"` ([docs](/docs/learn/reliability-and-flakiness/flaky-tests/wait-for-loading)). It doesn't freeze time or mock data; keep `page.clock` and your stub. `ARGOS_TOKEN` is a [project API key](/docs/learn/account-and-access/project-api-keys) from your Argos project's settings. On GitHub Actions you can replace it with [OIDC or tokenless authentication](/docs/learn/integrations/github-actions-authentication).
 
 To test Vercel preview deployments instead of a CI build, point `baseURL` at the preview URL ([Argos guide](/docs/learn/how-to-guides/ci-pipelines/run-on-preview-deployments), [walkthrough](/blog/run-argos-on-vercel-preview)).
 
 ## When is Playwright's built-in comparison enough?
 
-Choose `toHaveScreenshot` with baselines in Git if you have a handful of pages, few contributors, and you always regenerate baselines in the CI Docker image ([CI guide](/blog/playwright-visual-regression-testing-ci)). Choose Argos when several people review UI changes or you don't want PNGs in the repository. Choose Chromatic if most of your UI lives in Storybook and you want it captured in Chrome, Firefox, Safari and Edge ([Chromatic docs](https://www.chromatic.com/docs/browsers/), checked October 2026; [comparison](/compare/chromatic)). Every option needs the stabilization above: the App Router behaviors are the same whatever compares the pixels.
+Choose `toHaveScreenshot` with baselines in Git if you have a handful of pages, few contributors, and you always regenerate baselines in the CI Docker image ([CI guide](/blog/playwright-visual-regression-testing-ci)). Choose Argos when several people review UI changes or you don't want PNGs in the repository. Choose Chromatic if most of your UI lives in Storybook and you want it captured in Chrome, Firefox, Safari and Edge ([Chromatic docs](https://www.chromatic.com/docs/browsers/), checked January 2027; [comparison](/compare/chromatic)). Every option needs the stabilization above: the App Router behaviors are the same whatever compares the pixels.
 
 ## FAQ
 
@@ -303,7 +308,7 @@ Choose `toHaveScreenshot` with baselines in Git if you have a handful of pages, 
 
 ### How do I screenshot loading.tsx states?
 
-With Cache Components, wrap the link click or page load in `instant()` from `@next/playwright` and build with `experimental.exposeTestingApiInProductionBuild`. Without Cache Components, hold the `_rsc` request that the link click makes with `page.route()` until the screenshot is taken; it relies on Next.js internals, so recheck it after upgrades.
+With Cache Components, wrap the link click or page load in `instant()` from `@next/playwright`, and turn on `experimental.exposeTestingApiInProductionBuild` for both `next build` and `next start`. Without Cache Components, hold the `_rsc` request that the link click makes with `page.route()` until the screenshot is taken; it relies on Next.js internals, so recheck it after upgrades.
 
 ### Why are next/image images missing from screenshots?
 
@@ -311,7 +316,7 @@ With Cache Components, wrap the link click or page load in `instant()` from `@ne
 
 ### Can I run visual tests on Vercel previews?
 
-Yes. Set Playwright's `baseURL` to the preview URL. If Deployment Protection is on, send the `x-vercel-protection-bypass` header with your automation secret, and send `x-vercel-skip-toolbar` to keep the Vercel Toolbar out of screenshots ([bypass docs](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation), [toolbar docs](https://vercel.com/docs/vercel-toolbar/managing-toolbar), checked October 2026). Argos then detects the preview from your screenshots' URLs and links it to the build, so each screenshot opens on the same page of the preview ([docs](/docs/learn/deployments/report-external-deployments)).
+Yes. Set Playwright's `baseURL` to the preview URL. If Deployment Protection is on, send the `x-vercel-protection-bypass` header with your automation secret, and send `x-vercel-skip-toolbar` to keep the Vercel Toolbar out of screenshots ([bypass docs](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation), [toolbar docs](https://vercel.com/docs/vercel-toolbar/managing-toolbar), checked January 2027). Argos then detects the preview from your screenshots' URLs and links it to the build, so each screenshot opens on the same page of the preview ([docs](/docs/learn/deployments/report-external-deployments)).
 
 ### Does this work with the Pages Router?
 

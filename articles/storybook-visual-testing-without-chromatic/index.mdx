@@ -1,10 +1,10 @@
 ---
-title: "Storybook visual testing without Chromatic (2026 guide)"
-description: "Three ways to run Storybook visual testing without Chromatic in 2026: the Argos addon, a DIY Playwright setup, or staying put. Real pricing and setup code."
+title: "Storybook visual testing without Chromatic (2027 guide)"
+description: "Two ways to run Storybook visual testing without Chromatic in 2027, the Argos addon or DIY with Playwright, and when to stay. Pricing and setup code."
 category: guides
 author: jeremy
 date: 2026-07-30
-updatedAt: 2026-10-20
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a Storybook component grid branching into three alternative testing paths"
 related:
@@ -13,42 +13,43 @@ related:
   - storybook-github-actions
 ---
 
-You can run Storybook visual testing without Chromatic in two solid ways: the [Argos Storybook addon](/integrations/storybook), which captures every story during your Vitest or test-runner run and bills Storybook screenshots beyond the 35,000 included in Pro at $0.0015 each (free up to 5,000/month for individual developers), or a DIY setup that runs Playwright's `toHaveScreenshot` against a built Storybook, which is free but leaves baseline management and CI rendering issues on your plate. As of October 2026, Chromatic's paid plans start at $179/month, and that price gap is the main reason teams look at alternatives.
+You can run Storybook visual testing without Chromatic in two ways. The [Argos Storybook addon](/integrations/storybook) captures every story while your Vitest or test-runner tests run, and gives your team a review on the pull request: free up to 5,000 screenshots a month for one developer, then $100/month for 35,000. Or you point Playwright's `toHaveScreenshot` at a built Storybook, which is free but leaves baselines and rendering differences to you. As of January 2027, Chromatic's paid plans start at $179/month.
 
 <MainImage />
 
 ## Why Chromatic is the default, and why that's fair
 
-Chromatic is made by the Storybook maintainers. It has the deepest Storybook integration on the market, a polished review UI, and it keeps shipping: accessibility testing in 2025, "SteadySnap" anti-flake rendering in September 2025, Storybook MCP servers in March 2026, Vitest and React Native previews in May 2026, and Chromatic for Vitest launched in September 2026. If you write stories, Chromatic is the path of least resistance, and there is nothing wrong with defaulting to it.
+Chromatic is made by the Storybook maintainers. It has the deepest Storybook integration on the market, a polished review UI, accessibility testing, and it keeps shipping: [React Native support](https://www.chromatic.com/blog/chromatic-for-react-native/) in October 2026, an [MCP server and skills for coding agents](https://www.chromatic.com/blog/chromatic-for-agents-beta/) in beta since November. If you write stories, Chromatic is the path of least resistance, and there is nothing wrong with defaulting to it.
 
-So why do teams search for a way out? Two reasons come up constantly:
+Teams look elsewhere for two reasons:
 
-1. **Pricing.** Paid plans start at $179/month, and snapshot-based billing grows with every viewport and browser you add. A component library tested at three viewports burns snapshots three times as fast.
-2. **Flexibility.** Chromatic captures screenshots in its own cloud infrastructure, and its deployment/preview feature is limited to Storybook. If you also want visual coverage on your app's E2E tests, or PR previews for a docs site, you need something broader.
+1. **Pricing.** Paid plans start at $179/month, and every viewport and browser you add multiplies the snapshot count. [TurboSnap](https://www.chromatic.com/docs/turbosnap/), on by default for Storybook builds since CLI 19.0.0 (December 2026), lowers the bill by charging a fifth of a snapshot for stories your change can't affect.
+2. **Scope.** Chromatic captures in its own cloud rather than in your CI, and it only hosts Storybooks. If you also want to review your app's end-to-end screenshots, or a preview of your docs site, you may want one tool for all of it.
 
-Here are your three real options, starting with the one we recommend.
+Here are your options, starting with the one we recommend. We build Argos, so weigh that.
 
 ## Option 1: The Argos Storybook addon (recommended)
 
-[Argos](/docs/quickstart) is an open-source visual testing platform with a dedicated Storybook addon. The capture model is the key difference from Chromatic: screenshots are taken **locally, in the browser your tests already run in CI**, then uploaded to Argos for diffing. No cloud re-rendering step, and what you see in your test run is exactly what gets diffed. Baselines are picked automatically from Git history, so there is no per-branch baseline juggling.
+[Argos](/docs/quickstart) is an open-source visual testing platform with a dedicated Storybook addon. The key difference from Chromatic is where the screenshot is taken: **in the browser your tests run in on CI**, then uploaded to Argos for diffing. What your test rendered is what gets diffed. Like Chromatic, Argos picks baselines from your Git history.
 
-On pricing, the comparison is direct (as of October 2026):
+The two side by side, as of January 2027 ([Chromatic pricing](https://www.chromatic.com/pricing), [billing docs](https://www.chromatic.com/docs/billing/)):
 
-|                             | Argos                                                    | Chromatic                                      |
-| --------------------------- | -------------------------------------------------------- | ---------------------------------------------- |
-| Free tier                   | 5,000 screenshots/month (Hobby, individual developers)   | 5,000 snapshots/month (Chrome only)            |
-| Paid entry                  | $100/month flat, 35,000 screenshots included             | $179/month                                     |
-| Extra Storybook screenshots | $0.0015 each                                             | Snapshot billing grows with viewports/browsers |
-| Capture model               | Local, in your CI browser                                | Chromatic's cloud infrastructure               |
-| Deployments / PR previews   | [Any static build](/deploy) (Storybook, docs, apps)      | Storybook only                                 |
-| Parallelization             | Unlimited, included                                      | Unlimited, included                            |
-| Open source                 | Yes ([github.com/argos-ci](https://github.com/argos-ci)) | No                                             |
+|                             | Argos                                                                                                    | Chromatic                                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Free tier                   | 5,000 screenshots/month (Hobby, individual developers)                                                   | 5,000 snapshots/month (Chrome only, unlimited users) |
+| Paid entry                  | $100/month, 35,000 screenshots included                                                                  | $179/month, 35,000 snapshots included                |
+| Extra Storybook screenshots | $0.0015 each                                                                                             | $0.008 each, a fifth of that for TurboSnap copies    |
+| Unchanged stories           | Count, unless you [capture only changed stories](/docs/reference/storybook#capture-only-changed-stories) | Copied by TurboSnap, billed as a fifth               |
+| Capture model               | Local, in your CI browser                                                                                | Chromatic's cloud infrastructure                     |
+| Deployments / PR previews   | [Any static build](/deploy) (Storybook, docs, apps)                                                      | Storybook only                                       |
+| Parallelization             | Unlimited, included                                                                                      | Unlimited, included                                  |
+| Open source                 | Yes ([github.com/argos-ci](https://github.com/argos-ci))                                                 | No                                                   |
 
-A concrete scenario: a design system with 400 stories, tested on every PR, roughly 30 builds a month. That's 12,000 Storybook screenshots, inside the 35,000 included in the $100 Pro plan with room to spare, and a developer working alone under 5,000 screenshots a month pays nothing on the free Hobby plan. You can also set a budget limit to cap spending. Full details on [/pricing](/pricing).
+A concrete scenario: a design system with 400 stories and 30 builds a month is 12,000 captures. That fits Argos Pro at $100 and Chromatic Starter at $179. Do the math with your own TurboSnap rate, though: if it copies three quarters of your stories, those 12,000 captures bill as 4,800 snapshots, and Chromatic's free plan covers them on Chrome. Our [pricing guide](/blog/visual-testing-pricing) works through larger suites.
 
 ### How do you set up Argos with Storybook?
 
-The modern path uses the [Storybook Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) (Storybook 9+, with a Vite-based framework). Install the Argos addon, plus the Argos CLI that deploys your Storybook later:
+Use the [Storybook Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) if you have Storybook 9 or later and a Vite-based framework. On Storybook 8, or on a Webpack-based framework such as `@storybook/nextjs` up to Storybook 10, follow the [Test Runner quickstart](/docs/quickstart/storybook-quickstart/storybook-test-runner-quickstart) instead. Install the Argos addon, plus the Argos CLI that deploys your Storybook later:
 
 ```bash
 npm i --save-dev @argos-ci/storybook @argos-ci/cli
@@ -58,10 +59,14 @@ Then add the Argos plugin to your Vitest configuration, next to `storybookTest`:
 
 ```ts
 // vitest.config.ts
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { argosVitestPlugin } from "@argos-ci/storybook/vitest-plugin";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   test: {
@@ -69,7 +74,7 @@ export default defineConfig({
       {
         extends: true,
         plugins: [
-          storybookTest({ configDir: ".storybook" }),
+          storybookTest({ configDir: path.join(dirname, ".storybook") }),
           argosVitestPlugin({
             // Upload to Argos on CI only.
             uploadToArgos: !!process.env.CI,
@@ -80,8 +85,10 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
+            // Size of the browser for stories that don't select a viewport.
+            viewport: { width: 1200, height: 900 },
             provider: playwright({
-              // Stabilize text rendering across macOS and CI.
+              // Reduce text rendering differences between machines.
               launchOptions: {
                 args: ["--disable-lcd-text", "--font-render-hinting=none"],
               },
@@ -97,7 +104,7 @@ export default defineConfig({
 });
 ```
 
-Every story is captured automatically when the tests run. In CI, two commands do the whole job — visual tests plus a live Storybook preview:
+Every story is captured when the tests run. In CI, add the visual tests and a live Storybook preview:
 
 ```yaml
 # .github/workflows/argos.yml (excerpt)
@@ -111,23 +118,54 @@ Every story is captured automatically when the tests run. In CI, two commands do
     ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
 ```
 
-That `argos deploy` step is worth pausing on: Argos hosts your built Storybook on a unique preview URL for every pull request, so reviewers browse the actual components, not just diffs. Chromatic offers this for Storybook only; Argos [deployments](/deploy) host any static build, so the same feature covers your docs site or a static app build. Under the hood, the Argos SDK also waits for fonts, images, and `aria-busy` loaders before each capture, which kills most flakiness at the source ([more on stabilization](/blog/screenshot-stabilization)).
+`ARGOS_TOKEN` is a project API key, created in your Argos project's Settings → Authentication. Run the workflow on your default branch first: that build is the baseline your pull requests are compared with. The full workflow is in our [Storybook + GitHub Actions guide](/blog/storybook-github-actions).
 
-If you're on the Storybook test-runner rather than Vitest, the setup is just as supported: see our [Storybook + GitHub Actions guide](/blog/storybook-github-actions). And if you're migrating an existing Chromatic project, the [Chromatic migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-chromatic) walks through it step by step.
+The `argos deploy` step hosts your built Storybook on its own URL for every pull request, so reviewers can open the component and not just the diff. Chromatic does this for Storybook; Argos [deployments](/deploy) take any static build, so the same command covers your docs site. Before each capture, the SDK also waits for fonts and images, which removes a common source of flaky diffs. Waiting for `aria-busy` loaders is off by default in Storybook: turn it on with `stabilize: { waitForAriaBusy: true }` ([more on stabilization](/blog/screenshot-stabilization)).
+
+### How do you capture only the stories that changed?
+
+This is the closest equivalent to TurboSnap. On pull requests, let Vitest pick the stories whose files import something you changed, and mark the build as a subset so the others aren't reported as removed:
+
+```bash
+ARGOS_SUBSET=true npx vitest run --project=storybook --changed origin/main
+```
+
+Check out the repository with `fetch-depth: 0`, and keep running every story on your default branch. Vitest only follows imports, so a change to `.storybook/preview.ts` or a global stylesheet runs nothing by default: the [Storybook reference](/docs/reference/storybook#capture-only-changed-stories) shows how to rerun everything in that case.
+
+### Can you try Argos next to Chromatic?
+
+Yes. Your stories don't change, and Argos reads the modes you already defined in `parameters.chromatic.modes`. Run both in CI, where each one posts its own check, and remove the one you don't keep. The [Chromatic migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-chromatic) covers the rest.
 
 ## Option 2: DIY with Playwright and a built Storybook
 
-If you want zero SaaS involvement, you can build visual testing yourself. Point Playwright at a built Storybook and snapshot each story with `toHaveScreenshot`:
+If nothing can go through a third-party service, you can build visual testing yourself. Run `storybook build`, serve the result, and tell Playwright where it is:
 
 ```ts
-// stories.spec.ts
+// playwright.config.ts
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  fullyParallel: true,
+  use: { baseURL: "http://localhost:6006" },
+  webServer: {
+    command: "npx http-server storybook-static --port 6006",
+    url: "http://localhost:6006/iframe.html",
+  },
+});
+```
+
+Then read the list of stories and snapshot each one with `toHaveScreenshot`:
+
+```ts
+// tests/stories.spec.ts
+import { readFileSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
 
-import index from "../storybook-static/index.json";
-
-const stories = Object.values(index.entries).filter(
-  (entry) => entry.type === "story",
-);
+const index = JSON.parse(readFileSync("storybook-static/index.json", "utf8"));
+const stories = Object.values<{ id: string; type: string }>(
+  index.entries,
+).filter((entry) => entry.type === "story");
 
 for (const story of stories) {
   test(story.id, async ({ page }) => {
@@ -137,43 +175,44 @@ for (const story of stories) {
 }
 ```
 
-It works, it's free, and for a small project with one or two developers it can be enough. But count the ongoing cost:
+It's free, and for a small project with one or two developers it can be enough. Count the ongoing cost, though:
 
 - **Baselines live in your Git repo.** Hundreds of PNGs bloat the repository, and every intentional UI change means regenerating and committing them.
-- **Rendering is platform-dependent.** Screenshots taken on macOS won't match Linux CI pixel-for-pixel. In practice you must generate baselines in CI (usually via Docker), which makes local iteration painful.
-- **You own the stabilization.** Fonts still loading, images not decoded, animations mid-flight: each one is a flaky failure you debug yourself. Play functions and lazy-loaded stories need explicit waits.
-- **There's no review workflow.** Diffs are red-pixel overlays in a terminal or HTML report. No team UI, no approvals, no history.
+- **Rendering is platform-dependent.** Screenshots taken on macOS won't match Linux CI pixel-for-pixel. In practice you generate baselines in CI or in Docker, which slows down local work.
+- **You own the stabilization.** `toHaveScreenshot` stops CSS animations and waits for two identical captures in a row. Loading states, play functions, and lazy-loaded stories need explicit waits.
+- **There's no shared review.** Diffs are in Playwright's HTML report, which you download from CI. No approvals, no history.
 
-We wrote a deeper analysis of where this approach breaks down in [Playwright visual testing limits](/blog/playwright-visual-testing-limits). The pattern: DIY costs nothing in dollars and a lot in engineering hours once the story count and team size grow.
+[Playwright visual testing limits](/blog/playwright-visual-testing-limits) covers where this gets hard, and [self-hosted visual regression testing](/blog/self-hosted-visual-regression-testing) the tools that add a review page on your own server.
 
 ## Option 3: Staying on Chromatic
 
-Sometimes the right move is not to move. Chromatic remains a strong choice if:
+Chromatic remains the better choice if:
 
 - Your visual testing is **Storybook-only** and will stay that way.
-- The $179/month tier fits your budget and your snapshot volume is stable.
-- You value having the tool built by the same team that builds Storybook.
+- You want Safari, Firefox, and Edge renders of every story without running those browsers in your CI.
+- TurboSnap keeps you on the free plan, or the $179/month tier fits your budget.
+- Your team is small and under 5,000 snapshots a month: its free plan has unlimited users, and Argos's is for one person.
 
-The trade-offs to accept: cloud-based capture means what's diffed is rendered on Chromatic's infrastructure rather than in your own CI browser, snapshot billing scales with every viewport and browser you enable, and previews stop at Storybook. If any of those pinch, the [Argos vs. Chromatic comparison](/compare/chromatic) lays out the differences feature by feature.
+What you accept in return: stories are rendered on Chromatic's infrastructure rather than in your CI, the count grows with every viewport and browser you enable, and previews stop at Storybook. The [Argos vs Chromatic comparison](/compare/chromatic) goes feature by feature.
 
 ## Verdict
 
-For most teams asking this question, the answer is the Argos Storybook addon. You keep the "every story is a visual test" workflow that made Chromatic popular, at $100/month flat (or free under 5,000 screenshots/month) instead of $179/month, with local capture in your own CI browser, PR preview deployments for any static build, and an open-source stack you can inspect. DIY with `toHaveScreenshot` is fine for tiny projects that will stay tiny; Chromatic is fine if budget isn't the constraint and Storybook is your whole testing world. Migration takes an afternoon: [start here](/docs/learn/how-to-guides/migrate-to-argos/from-chromatic).
+Pick the Argos Storybook addon if you want to keep "every story is a visual test" with screenshots from your own CI, next to your end-to-end screenshots, for $100/month instead of $179. Pick the DIY setup for a small project, or when nothing can leave your infrastructure. Stay on Chromatic if Storybook is your whole testing world and its price, TurboSnap included, works for you. If you hesitate, run Argos and Chromatic side by side on a few pull requests: [start here](/docs/learn/how-to-guides/migrate-to-argos/from-chromatic).
 
 ## FAQ
 
 ### Can I use Storybook visual testing without Chromatic?
 
-Yes. The Argos Storybook addon captures every story during your Vitest or test-runner run and uploads screenshots for review, with a free tier of 5,000 screenshots/month. You can also build a DIY setup with Playwright's `toHaveScreenshot`, at the cost of managing baselines and CI rendering differences yourself.
+Yes. The Argos Storybook addon captures every story during your Vitest or test-runner run and uploads screenshots for review, with a free tier of 5,000 screenshots/month for one developer. You can also build a DIY setup with Playwright's `toHaveScreenshot`, at the cost of managing baselines and CI rendering differences yourself.
 
 ### How much cheaper is Argos than Chromatic for Storybook?
 
-As of October 2026, Chromatic's paid plans start at $179/month with snapshot billing that grows with viewports and browsers. Argos Pro is $100/month flat with 35,000 screenshots included, extra Storybook screenshots at $0.0015 each, and a free Hobby plan covering 5,000 screenshots/month for individual developers.
+At list price, $79 a month. As of January 2027, Chromatic Starter is $179/month for 35,000 snapshots, then $0.008 each, or $0.0016 for the stories TurboSnap copies. Argos Pro is $100/month for 35,000 screenshots, then $0.0015 per extra Storybook screenshot. Two cases go the other way: TurboSnap keeps you under Chromatic's free 5,000, or it copies three quarters or more of a large Storybook.
 
 ### Does Argos host my Storybook like Chromatic does?
 
-Yes. Running `argos deploy ./storybook-static` in CI publishes your built Storybook to a unique preview URL on every pull request. Unlike Chromatic, Argos deployments aren't limited to Storybook: the same feature hosts any static build, such as a docs site.
+Yes. Running `argos deploy ./storybook-static` in CI publishes your built Storybook to its own preview URL on every pull request. The same command hosts any static build, such as a docs site, where Chromatic only hosts Storybooks.
 
 ### Do I have to rewrite my stories to migrate from Chromatic?
 
-No. Your stories are the test suite in both tools, so they stay untouched. Migration means installing `@argos-ci/storybook`, adding the plugin to your Vitest config (or the test-runner hook), and swapping the CI step. The migration guide covers the details.
+No. Your stories are the test suite in both tools, so they stay untouched. Migration means installing `@argos-ci/storybook`, adding the plugin to your Vitest config (or the test-runner hook), and swapping the CI step. Modes defined in `parameters.chromatic.modes` keep working. Baselines don't transfer, so run Argos on your default branch first.

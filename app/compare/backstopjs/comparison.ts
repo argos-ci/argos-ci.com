@@ -22,7 +22,7 @@ export const comparison: Comparison = {
     monitoringMode: { argos: "✔️", competitor: "❌" },
     diffSensitivityPerScreenshot: {
       argos: "✔️",
-      competitor: "Global only",
+      competitor: "Threshold per scenario",
     },
     spendManagement: { argos: "✔️", competitor: "❌" },
   },
@@ -73,5 +73,5 @@ export const comparison: Comparison = {
       href: "https://github.com/garris/BackstopJS/issues/1625",
     },
   ],
-  checkedAt: "2026-10-04",
+  checkedAt: "2027-01-02",
 };

@@ -1,10 +1,10 @@
 ---
-title: "Migrating from Radix to React Aria: improving accessibility and UX"
-description: "We migrated from Radix and Ariakit to React Aria to enhance accessibility, improving keyboard navigation, screen reader support, and overall user experience."
+title: "Migrating from Radix to React Aria for accessibility and UX"
+description: "Why we moved Argos from Radix and Ariakit to React Aria in 2024, what was hard (tooltips, disabled buttons, menus) and what we liked."
 category: engineering
 author: greg
 date: 2024-05-27
-updatedAt: 2026-12-02
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of two plain component modules replaced by an accessible panel with focus rings and a keyboard path"
 ---
@@ -13,7 +13,7 @@ In the past seven years, Argos has utilized various UI libraries. We started wit
 
 <MainImage />
 
-> **Update, December 2026:** Argos no longer uses React Aria. In August 2026, we moved the frontend to [Base UI](https://base-ui.com/), one component family per pull request this time, and [the last one](https://github.com/argos-ci/argos/pull/2502) removed React Aria. This article describes the 2024 migration from Radix and Ariakit to React Aria.
+> **Update, January 2027:** Argos no longer uses React Aria. In August 2026, we moved the frontend to [Base UI](https://base-ui.com/), one component family per pull request this time, and [the last one](https://github.com/argos-ci/argos/pull/2502) removed React Aria. This article describes the 2024 migration from Radix and Ariakit to React Aria.
 
 ## Why React Aria?
 
@@ -21,7 +21,7 @@ In the past seven years, Argos has utilized various UI libraries. We started wit
 
 To me, [React Aria](https://react-aria.adobe.com/) is the most advanced component library in terms of UX and accessibility. [Devon Govett](https://x.com/devongovett) and his team have done an incredible job creating low-level hooks and components that provide a top-tier experience.
 
-The attention to detail is remarkable. The [press event of the button](https://react-aria.adobe.com/blog/building-a-button-part-1) is designed to work seamlessly across all platforms, fixing common issues with `:active` and `:hover`. In contrast, Radix doesn't even provide a button component.
+The attention to detail is remarkable. The [press event of the button](https://react-aria.adobe.com/blog/building-a-button-part-1) is designed to work the same way on all platforms, fixing common issues with `:active` and `:hover`. In contrast, Radix doesn't even provide a button component.
 
 Additionally, the work on [the submenu](https://react-aria.adobe.com/blog/creating-a-pointer-friendly-submenu-experience) shows their commitment to delivering an outstanding user experience.
 
@@ -48,7 +48,7 @@ Visual testing, a core feature of Argos, provided the confidence needed to ensur
 
 ## Difficulties
 
-React Aria is highly accessible, adhering strictly to ARIA patterns, which sometimes means certain practices are not allowed. While libraries like Ariakit or Radix offer flexibility to bypass some accessibility rules, React Aria does not compromise. This strict adherence ensures a genuinely accessible experience but comes with some limitations that require creative solutions.
+React Aria is highly accessible, adhering strictly to ARIA patterns, which sometimes means certain practices are not allowed. While libraries like Ariakit or Radix offer flexibility to bypass some accessibility rules, React Aria does not compromise. You get an accessible component by default, and some limitations to work around.
 
 ### The Tooltip Problem
 
@@ -69,6 +69,8 @@ function TooltipTarget(props: { children: React.ReactElement }) {
   );
 }
 ```
+
+> **Update, January 2027:** you no longer need this component. React Aria Components now has a [`<Focusable>` wrapper](https://react-aria.adobe.com/Tooltip) for custom tooltip triggers. The child needs an ARIA role or a semantic HTML element, so that screen readers announce the tooltip.
 
 ### Putting Tooltips on Disabled Buttons
 
@@ -223,6 +225,6 @@ It makes composing components a breeze.
 
 ## Conclusion
 
-React Aria stands out as the best UI library I've used. Its solid foundation, meticulous attention to detail, and unwavering commitment to accessibility make it a top choice for modern web applications. The library not only simplifies the implementation of accessible components but also ensures a seamless user experience across all platforms. Backed by Adobe, React Aria promises long-term support and reliability. This migration has significantly enhanced Argos, proving that prioritizing accessibility and user experience is not only beneficial but essential for creating outstanding web applications.
+In 2024, React Aria was the best UI library I had used. Its attention to detail shows in every interaction, and it makes the accessible version of a component the default one. It is stricter than Radix or Ariakit, so expect to change a few of your own patterns on the way. Migrating everything at once worked because our visual tests showed us what had changed.
 
 For more details, check out the [pull-request on GitHub](https://github.com/argos-ci/argos/pull/1302).
