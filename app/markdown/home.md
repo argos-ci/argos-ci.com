@@ -36,7 +36,7 @@ Machine-readable map: https://argos-ci.com/llms.txt
 - Request several reviewers and track each verdict: one rejection blocks,
   otherwise one approval passes. Agents review too, from the CLI
   (`argos review create`), the MCP server or the REST API, with a personal
-  access token so every verdict is attributed to a user.
+  API key so every verdict is attributed to a user.
 - The result lands on the pull request as a check you can require and one
   comment kept current, and [automations](https://argos-ci.com/automations)
   tell the right people and follow up when a review stalls.
@@ -91,7 +91,7 @@ Machine-readable map: https://argos-ci.com/llms.txt
 
 - Every pillar is reachable from the CLI (`@argos-ci/cli`), the
   [MCP server](https://argos-ci.com/docs/agents/mcp-server) at
-  https://mcp.argos-ci.com (OAuth or personal access token) and the REST API
+  https://mcp.argos-ci.com (OAuth or personal API key) and the REST API
   at https://api.argos-ci.com/v2.
 - `npx skills add https://argos-ci.com` installs the argos-cli,
   argos-pr-review, argos-explain-changes, argos-upload and argos-automation

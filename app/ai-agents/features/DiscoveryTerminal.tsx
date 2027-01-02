@@ -6,7 +6,7 @@ const API_CODE = `# One base URL, one bearer token
 API=https://api.argos-ci.com/v2
 AUTH="Authorization: Bearer $ARGOS_TOKEN"
 
-# A test's changes; a project token can read
+# A test's changes; a project API key can read
 curl -H "$AUTH" \\
   $API/projects/acme/app/tests/<testId>/changes
 

@@ -646,7 +646,7 @@ export const WEBMCP_TOOLS: WebMcpTool[] = [
   {
     name: "get_mcp_connection_info",
     description:
-      "How to connect an AI agent to Argos itself: the MCP server endpoint, OAuth and personal access token authentication, and the REST API endpoints.",
+      "How to connect an AI agent to Argos itself: the MCP server endpoint, OAuth and personal API key authentication, and the REST API endpoints.",
     inputSchema: NO_ARGS_SCHEMA,
     annotations: READ_ONLY,
     execute: async (_input, options) =>

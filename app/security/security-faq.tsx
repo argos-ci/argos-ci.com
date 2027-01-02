@@ -45,7 +45,7 @@ export const SECURITY_QUESTIONS: FAQQuestion[] = [
         <p>
           Yes. Team owners find it in <strong>Team Settings → Audit log</strong>
           . It records changes to members and roles, sign-in settings (SSO, SCIM
-          and the required sign-in method), tokens, billing, integrations,
+          and the required sign-in method), API keys, billing, integrations,
           projects and tests, with who made each change, how they signed in, and
           the CLI, MCP client or coding agent they went through.
         </p>
@@ -63,7 +63,7 @@ export const SECURITY_QUESTIONS: FAQQuestion[] = [
       </>
     ),
     textAnswer:
-      "Yes. Team owners find it in Team Settings → Audit log. It records changes to members and roles, sign-in settings (SSO, SCIM and the required sign-in method), tokens, billing, integrations, projects and tests, with who made each change, how they signed in, and the CLI, MCP client or coding agent they went through. The same log is in the REST API, the Argos CLI and the MCP server: https://argos-ci.com/docs/learn/account-and-access/audit-log",
+      "Yes. Team owners find it in Team Settings → Audit log. It records changes to members and roles, sign-in settings (SSO, SCIM and the required sign-in method), API keys, billing, integrations, projects and tests, with who made each change, how they signed in, and the CLI, MCP client or coding agent they went through. The same log is in the REST API, the Argos CLI and the MCP server: https://argos-ci.com/docs/learn/account-and-access/audit-log",
   },
   {
     name: "Where are screenshots stored?",

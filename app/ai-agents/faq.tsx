@@ -51,32 +51,32 @@ export const AI_AGENTS_QUESTIONS: FAQQuestion[] = [
       'The MCP server generates its tools from the REST API: every operation a user can call is a tool with the same name, parameters, and permissions. An agent can list builds and inspect diffs, approve or reject a build, request reviewers, read and post comments, investigate flaky tests and ignore their changes, configure projects, build and test automations, administer a team, upload media, and read analytics and usage. What it may actually do is decided by the OAuth scopes you grant, such as projects:read, reviews:write, comments:write, or account:admin, and by your client\'s approval prompt on write actions. See <a href="/docs/agents/mcp-server#available-tools">the available tools</a>.',
   },
   {
-    name: "Which token does my agent need?",
+    name: "Which API key does my agent need?",
     answer: (
       <>
         <p>
           Uploads, deployments, and read-only commands such as{" "}
           <Code>build get</Code>, <Code>build snapshots</Code>,{" "}
           <Code>test list</Code>, <Code>test get</Code>, and{" "}
-          <Code>test changes</Code> work with a project token, the one your CI
+          <Code>test changes</Code> work with a project API key, the one your CI
           already has. Anything attributed to a user, such as submitting a
           review, requesting reviewers, posting a comment, ignoring a change, or
-          configuring a project, needs a personal access token, because the
-          action is checked against that user&apos;s permissions. Locally,{" "}
-          <Code>argos login</Code> stores one for you.
+          configuring a project, needs a personal API key, because the action is
+          checked against that user&apos;s permissions. Locally, you can run{" "}
+          <Code>argos login</Code> instead.
         </p>
         <p>
-          The MCP server takes OAuth or a personal access token and does not
-          accept project tokens. See{" "}
+          The MCP server takes OAuth or a personal API key and does not accept
+          project API keys. See{" "}
           <Link href="/docs/reference/argos-command-line-interface-cli#project-api-keys-and-personal-api-keys">
-            project tokens and personal access tokens
+            project API keys and personal API keys
           </Link>
           .
         </p>
       </>
     ),
     textAnswer:
-      'Uploads, deployments, and read-only commands such as build get, build snapshots, test list, test get, and test changes work with a project token, the one your CI already has. Anything attributed to a user, such as submitting a review, requesting reviewers, posting a comment, ignoring a change, or configuring a project, needs a personal access token, because the action is checked against that user\'s permissions. Locally, argos login stores one for you. The MCP server takes OAuth or a personal access token and does not accept project tokens. See <a href="/docs/reference/argos-command-line-interface-cli#project-api-keys-and-personal-api-keys">project tokens and personal access tokens</a>.',
+      'Uploads, deployments, and read-only commands such as build get, build snapshots, test list, test get, and test changes work with a project API key, the one your CI already has. Anything attributed to a user, such as submitting a review, requesting reviewers, posting a comment, ignoring a change, or configuring a project, needs a personal API key, because the action is checked against that user\'s permissions. Locally, you can run argos login instead. The MCP server takes OAuth or a personal API key and does not accept project API keys. See <a href="/docs/reference/argos-command-line-interface-cli#project-api-keys-and-personal-api-keys">project API keys and personal API keys</a>.',
   },
   {
     name: "Does Argos use AI to decide whether a change is acceptable?",

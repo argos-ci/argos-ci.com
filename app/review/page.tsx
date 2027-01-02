@@ -80,11 +80,11 @@ const REVIEW_DOCS = "/docs/learn/review-workflow/review-a-build";
 
 const agentCode = `npx skills add https://argos-ci.com
 
-# Read: a project token is enough
+# Read: a project API key is enough
 argos build get <build>
 argos build snapshots <build> --needs-review --json
 
-# Decide: needs a personal access token
+# Decide: needs a personal API key
 argos review create <build> --event approve \\
   --body "Matches the PR intent."
 argos comment list <build> --json`;
@@ -598,7 +598,7 @@ export default function Page() {
             description: (
               <>
                 Submit, list, and dismiss reviews; create comments and replies,
-                react, resolve. Project tokens read, personal tokens decide.
+                react, resolve. Project API keys read, personal API keys decide.
                 Agents use build data as review evidence; they do not replace
                 your team&apos;s ownership of review decisions.
               </>

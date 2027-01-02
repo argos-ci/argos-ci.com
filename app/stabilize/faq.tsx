@@ -148,9 +148,9 @@ export const STABILIZE_QUESTIONS: FAQQuestion[] = [
           The agent then looks for the usual non-determinism, such as
           animations, dates, fonts, unordered data and loading states, and fixes
           the root cause; a change that genuinely cannot be made deterministic
-          gets ignored instead. A project token is enough to read; ignoring
-          needs a personal access token. Review its change like any other: a
-          test that stops asserting is worse than a flaky one. See{" "}
+          gets ignored instead. A project API key is enough to read; ignoring
+          needs a personal API key. Review its change like any other: a test
+          that stops asserting is worse than a flaky one. See{" "}
           <Link href="/docs/learn/reliability-and-flakiness/fix-flaky-tests-with-ai-agents">
             Fix flaky tests with AI agents
           </Link>
@@ -159,6 +159,6 @@ export const STABILIZE_QUESTIONS: FAQQuestion[] = [
       </>
     ),
     textAnswer:
-      "Yes. The test page has a Fix with AI card with a prompt to copy into Claude Code, Codex, Grok Build (formerly Cursor) or any agent working in your repository. It names the test, carries the flakiness Argos measured, and tells the agent to pull the recurring changes and their screenshots with `argos test get` and `argos test changes` (or the getTest and listTestChanges MCP tools, or the REST API) before editing anything. The agent then looks for the usual non-determinism (animations, dates, fonts, unordered data, loading states) and fixes the root cause; a change that genuinely cannot be made deterministic gets ignored instead. A project token is enough to read; ignoring needs a personal access token. Review its change like any other: a test that stops asserting is worse than a flaky one.",
+      "Yes. The test page has a Fix with AI card with a prompt to copy into Claude Code, Codex, Grok Build (formerly Cursor) or any agent working in your repository. It names the test, carries the flakiness Argos measured, and tells the agent to pull the recurring changes and their screenshots with `argos test get` and `argos test changes` (or the getTest and listTestChanges MCP tools, or the REST API) before editing anything. The agent then looks for the usual non-determinism (animations, dates, fonts, unordered data, loading states) and fixes the root cause; a change that genuinely cannot be made deterministic gets ignored instead. A project API key is enough to read; ignoring needs a personal API key. Review its change like any other: a test that stops asserting is worse than a flaky one.",
   },
 ];
