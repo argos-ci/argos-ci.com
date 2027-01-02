@@ -143,11 +143,12 @@ given from a computer.
 
 ## Agents show their work
 
-GitHub has no API for attaching an image to a pull request. With Argos media
-sharing, an agent uploads a screenshot or a screen recording from the terminal
-(`argos media upload <file> --branch <branch>`), the file is staged on its
-branch, and Argos posts it on the pull request the moment it opens, in one
-managed comment. Details: https://argos-ci.com/media-sharing
+With Argos media sharing, an agent uploads a screenshot or a screen recording
+from the terminal (`argos media upload <file> --branch <branch>`), the file is
+staged on its branch, and Argos posts it on the pull request the moment it
+opens, in one managed comment. Reviewers pin comments on the exact spot; the
+agent reads them back, fixes the code and updates the same link. Details:
+https://argos-ci.com/media-sharing
 
 ## For AI agents
 
