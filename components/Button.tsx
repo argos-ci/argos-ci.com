@@ -2,7 +2,11 @@ import { Slot } from "@radix-ui/react-slot";
 import { clsx } from "clsx";
 import { ComponentPropsWithRef } from "react";
 
-export type ButtonVariant = "primary" | "outline" | "outline-primary";
+export type ButtonVariant =
+  | "primary"
+  | "outline"
+  | "outline-primary"
+  | "outline-night";
 export type ButtonSize = "base" | "small" | "large";
 
 export type ButtonProps = ComponentPropsWithRef<"button"> & {
@@ -30,6 +34,13 @@ const variantClassNames: Record<ButtonVariant, string> = {
     "bg-(--primary-1) shadow-[0_0_0_1px_var(--primary-8)]",
     "not-aria-disabled:hover:bg-(--primary-4) not-aria-disabled:hover:shadow-[0_0_0_1px_var(--primary-8)]",
     "focus-visible:ring-(--primary-a7)",
+  ),
+
+  // On the night, which is the same in both themes.
+  "outline-night": clsx(
+    "text-night-text inset-ring inset-ring-night-low/50",
+    "not-aria-disabled:hover:bg-night-raised",
+    "focus-visible:ring-night-violet/50",
   ),
 };
 

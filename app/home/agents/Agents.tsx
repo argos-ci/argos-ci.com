@@ -61,7 +61,7 @@ export function Agents() {
               work, and only bring you what’s left.
             </SectionDescription>
           </SectionHeaderTexts>
-          <Button variant="outline" className="text-default" asChild>
+          <Button variant="outline-night" asChild>
             <Link href="/ai-agents">Explore Argos for AI Agents</Link>
           </Button>
         </SectionHeader>

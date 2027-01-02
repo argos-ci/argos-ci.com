@@ -105,15 +105,18 @@ export function HeroSection(
   );
 }
 
+/** A cell of the page's grid, light enough for any logo. */
+const TRY_EMBLEM = "size-15 border border-night-line bg-app p-3";
+
 export function TrySection(props: EmblemProps) {
   return (
     <CallToActionSection description="Ready to switch to Argos? Get started for free today. No credit card required.">
-      <div className="mb-4 flex items-center justify-center gap-4">
-        <div className="size-14 rounded-full border border-dashed border-(--violet-6) p-2">
+      <div className="flex items-center gap-4">
+        <div className={TRY_EMBLEM}>
           <Emblem {...props} />
         </div>
-        <ArrowRight className="text-low" />
-        <div className="size-14 rounded-full border border-dashed border-(--violet-6) p-2">
+        <ArrowRight className="text-night-low" />
+        <div className={TRY_EMBLEM}>
           <ArgosEmblem className="aspect-square size-full" />
         </div>
       </div>

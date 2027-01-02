@@ -1,5 +1,3 @@
-import clsx from "clsx";
-
 import {
   cypress,
   github,
@@ -11,6 +9,7 @@ import {
   vitest,
 } from "@/app/assets/brands/library";
 import type { Brand } from "@/app/assets/brands/types";
+import { SignalLine } from "@/components/SignalLine";
 import { ThemeImage } from "@/components/ThemeImage";
 
 /** The size of a cell of the page's grid (components/Grid.tsx). */
@@ -50,21 +49,20 @@ export function HeroSignals() {
       className="pointer-events-none absolute top-0 left-1/2 w-max-content -translate-x-1/2 max-xl:hidden"
     >
       {SOURCES.map(({ column, row }, index) => (
-        <Signal
+        <SignalLine
           key={column}
-          column={column + 1}
-          row={row + 1}
-          direction="down"
-          index={index}
+          className={SIGNAL}
+          style={getSignalBox(column + 1, row + 1)}
+          delay={index * 0.9}
         />
       ))}
       {DESTINATIONS.map(({ column, row }, index) => (
-        <Signal
+        <SignalLine
           key={column}
-          column={column}
-          row={row + 1}
+          className={SIGNAL}
+          style={getSignalBox(column, row + 1)}
           direction="up"
-          index={index + 0.5}
+          delay={(index + 0.5) * 0.9}
         />
       ))}
       {[...SOURCES, ...DESTINATIONS].map(({ brand, column, row }) => (
@@ -81,37 +79,13 @@ export function HeroSignals() {
   );
 }
 
-/**
- * The line between a tool and the screenshot, and what travels along it. The
- * pulse is moved by a transform, which the browser animates without painting.
- */
-function Signal(props: {
-  column: number;
-  row: number;
-  direction: "down" | "up";
-  index: number;
-}) {
-  const { column, row, direction, index } = props;
-  return (
-    <span
-      className="absolute w-px bg-(--primary-6)"
-      style={{
-        left: column * CELL,
-        top: row * CELL,
-        height: (SCREENSHOT_ROW - row) * CELL,
-      }}
-    >
-      <span
-        className={clsx(
-          "absolute inset-y-0 -left-[0.5px] w-0.5 overflow-hidden motion-reduce:hidden",
-          direction === "up" && "-scale-y-100",
-        )}
-      >
-        <span
-          className="absolute inset-x-0 top-0 h-1/5 animate-signal bg-(--primary-9)"
-          style={{ animationDelay: `${index * 0.9}s` }}
-        />
-      </span>
-    </span>
-  );
+const SIGNAL = "bg-(--primary-6) text-(--primary-9)";
+
+/** From the bottom of a tool, down to the screenshot. */
+function getSignalBox(column: number, row: number) {
+  return {
+    left: column * CELL,
+    top: row * CELL,
+    height: (SCREENSHOT_ROW - row) * CELL,
+  };
 }
