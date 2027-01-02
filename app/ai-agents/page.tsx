@@ -7,6 +7,7 @@ import {
   GlobeIcon,
   ImageUpIcon,
   KeyRoundIcon,
+  MessageSquareTextIcon,
   MousePointerClickIcon,
   PlugIcon,
   SparklesIcon,
@@ -244,8 +245,9 @@ export default function Page() {
                 <SectionDescription>
                   The CLI runs wherever the agent has a terminal: your machine,
                   CI, a sandbox. The skills teach it the commands, the flags,
-                  the token rules, a complete pull-request review and how to
-                  build an automation, so you don&apos;t write the prompt.
+                  the token rules, how to explain its visual changes, a complete
+                  pull-request review and how to build an automation, so you
+                  don&apos;t write the prompt.
                 </SectionDescription>
               </SectionHeaderTexts>
             </SectionHeader>
@@ -255,7 +257,7 @@ export default function Page() {
           <Container className="flex flex-col items-center gap-8 border-x border-b py-12 md:py-18">
             <Terminal
               title="Terminal"
-              right={<Badge>4 skills</Badge>}
+              right={<Badge>5 skills</Badge>}
               className="animate-slide-up-fade animate-duration-500 fill-mode-both motion-reduce:animate-fade-in"
             >
               <CodeBlock
@@ -281,7 +283,7 @@ export default function Page() {
           </Container>
           <Container
             noGutter
-            className="relative grid grid-cols-1 border-x border-b max-lg:divide-y lg:grid-cols-4 lg:divide-x"
+            className="relative grid grid-cols-1 border-x border-b max-lg:divide-y lg:grid-cols-3 lg:divide-x"
           >
             <FeatureGridFeatureSmall
               title={<Code>argos-cli</Code>}
@@ -309,6 +311,23 @@ export default function Page() {
               href="/docs/learn/review-workflow/review-builds-with-ai-agents"
               icon={GitPullRequestIcon}
             />
+            <FeatureGridFeatureSmall
+              title={<Code>argos-explain-changes</Code>}
+              description={
+                <>
+                  After changing your UI, the agent says why each snapshot
+                  changed: one reason per cause, next to the diffs it covers.
+                  You approve the expected changes together.
+                </>
+              }
+              href="/docs/learn/review-workflow/explain-changes-with-ai-agents"
+              icon={MessageSquareTextIcon}
+            />
+          </Container>
+          <Container
+            noGutter
+            className="relative grid grid-cols-1 border-x border-b max-lg:divide-y lg:grid-cols-2 lg:divide-x"
+          >
             <FeatureGridFeatureSmall
               title={<Code>argos-upload</Code>}
               description={

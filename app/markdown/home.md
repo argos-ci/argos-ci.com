@@ -94,8 +94,9 @@ Machine-readable map: https://argos-ci.com/llms.txt
   https://mcp.argos-ci.com (OAuth or personal access token) and the REST API
   at https://api.argos-ci.com/v2.
 - `npx skills add https://argos-ci.com` installs the argos-cli,
-  argos-pr-review, argos-upload and argos-automation skills for Claude Code,
-  Codex, Grok Build (formerly Cursor) and other skill-compatible agents.
+  argos-pr-review, argos-explain-changes, argos-upload and argos-automation
+  skills for Claude Code, Codex, Grok Build (formerly Cursor) and other
+  skill-compatible agents.
 - Agents show their work: `argos media upload` puts a screenshot or a
   recording on the pull request
   ([media sharing](https://argos-ci.com/media-sharing)).
