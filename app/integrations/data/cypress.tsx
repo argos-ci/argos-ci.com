@@ -18,6 +18,7 @@ import {
   ARGOS_SCREENSHOT_PRICE,
 } from "@/lib/constants";
 
+import { FIRST_SNAPSHOTS } from "../sdks";
 import type { Integration } from "../types";
 
 const hobby = ARGOS_HOBBY_SCREENSHOT_COUNT.toLocaleString("en-US");
@@ -40,7 +41,7 @@ export const cypressIntegration: Integration = {
         "The Cypress SDK adds the `cy.argosScreenshot()` command and a task that uploads the screenshots.",
       filename: "Terminal",
       lang: "bash",
-      code: "npm i --save-dev @argos-ci/cypress",
+      code: FIRST_SNAPSHOTS.cypress.install,
     },
     {
       title: "Add the command",
@@ -74,12 +75,7 @@ module.exports = defineConfig({
       title: "Capture screenshots",
       description:
         "`cy.argosScreenshot()` waits for fonts, images and `aria-busy` to settle and hides carets and scrollbars before it captures.",
-      filename: "cypress/e2e/homepage.cy.js",
-      lang: "js",
-      code: `it("homepage", () => {
-  cy.visit("http://localhost:3000/");
-  cy.argosScreenshot("homepage");
-});`,
+      ...FIRST_SNAPSHOTS.cypress,
     },
     {
       title: "Run it in CI",
@@ -147,7 +143,7 @@ module.exports = defineConfig({
       description:
         "Before each capture, the SDK waits for fonts, images and `aria-busy` to settle, hides carets and scrollbars and pins sticky elements, so the same page gives the same pixels on every run.",
       href: "/docs/reference/cypress",
-      illustration: <Stabilization compact />,
+      illustration: <Stabilization />,
     },
     {
       title: "The verdict lands on the pull request",

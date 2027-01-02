@@ -309,6 +309,255 @@
   }
 
   /*
+    The night of the blog artwork: the homepage's agents section, the closing
+    call to action. Fixed in both themes: the night is always night.
+  */
+  --color-night: #070927;
+  --color-night-raised: #0f1240;
+  --color-night-line: #2b2f74;
+  --color-night-violet: #7b63ee;
+  --color-night-lilac: #c9bcff;
+  --color-night-text: #efeffb;
+  --color-night-low: #b3b7da;
+
+  /* The eye of app/home/diff/features/IrisEye.tsx: its ring turns, its blades
+     open and close. */
+  --animate-orbit: spin 60s linear infinite;
+  --animate-aperture: aperture 9s ease-in-out infinite;
+
+  @keyframes aperture {
+    0%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+    50% {
+      transform: rotate(38deg) scale(0.94);
+    }
+  }
+
+  /*
+    What iris finds, in the Diff cells of the homepage (app/home/diff), 9s
+    each. Layout shift: the whole page reads as changed, then the baseline
+    opens a gap where the banner was added and only the banner is left in red.
+    Changed words: plain text, then the marks sweep over the words that differ.
+  */
+  --animate-shift-gap: shiftGap 9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --animate-shift-noise: shiftNoise 9s ease infinite;
+  --animate-shift-label: shiftLabel 9s ease infinite;
+  --animate-word-mark: wordMark 9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+
+  @keyframes shiftGap {
+    0%,
+    16%,
+    100% {
+      transform: translateY(calc(var(--shift) * -1));
+    }
+    30%,
+    94% {
+      transform: none;
+    }
+  }
+
+  @keyframes shiftNoise {
+    0%,
+    18%,
+    100% {
+      opacity: 0.24;
+    }
+    32%,
+    94% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes shiftLabel {
+    0%,
+    30%,
+    96%,
+    100% {
+      opacity: 0;
+    }
+    36%,
+    92% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes wordMark {
+    0%,
+    14%,
+    100% {
+      background-size: 0% 100%;
+    }
+    26%,
+    96% {
+      background-size: 100% 100%;
+    }
+  }
+
+  /* The robot of app/home/agents/Robot.tsx: its eyes, its head. */
+  --animate-blink: blink 5s ease infinite;
+  --animate-bob: bob 5s ease-in-out infinite;
+
+  @keyframes bob {
+    50% {
+      transform: translateY(3px) rotate(-1.5deg);
+    }
+  }
+
+  @keyframes blink {
+    0%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+    97% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  /*
+    The robot changing what it holds (app/home/agents/AgentShowcase.tsx): the
+    window goes down with the arm, out of the scene, then the next one comes up
+    with it. The moments below are the same in the three of them.
+  */
+  --animate-arm-swap: armSwap 1550ms both;
+  --animate-window-out: windowOut 420ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  --animate-window-in: windowIn 800ms cubic-bezier(0.3, 1.35, 0.5, 1) 750ms both;
+
+  @keyframes armSwap {
+    0% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    27% {
+      transform: rotate(105deg);
+    }
+    48% {
+      transform: rotate(105deg);
+      animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes windowOut {
+    to {
+      transform: translateY(135%);
+    }
+  }
+
+  @keyframes windowIn {
+    from {
+      transform: translateY(135%);
+    }
+  }
+
+  /* A command being typed, and a word said (components/AgentCard.tsx, which
+     sets when). */
+  --animate-type: type both;
+  --animate-appear: appear 120ms both;
+
+  @keyframes type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* A faint light going along a line of the grid, then a pause: half of a
+     straight line (components/SignalLine.tsx), a dash of "0.2 2" on a path of
+     length 1 where lines turn (app/home/integrations/Integrations.tsx). */
+  --animate-signal: signal 10s cubic-bezier(0.4, 0, 0.6, 1) infinite backwards;
+  --animate-signal-path: signalPath 9s cubic-bezier(0.4, 0, 0.6, 1) infinite
+    backwards;
+
+  @keyframes signal {
+    0% {
+      transform: translateY(-100%);
+    }
+    45%,
+    100% {
+      transform: translateY(200%);
+    }
+  }
+
+  @keyframes signalPath {
+    0% {
+      stroke-dashoffset: 0.21;
+    }
+    40%,
+    100% {
+      stroke-dashoffset: -1.01;
+    }
+  }
+
+  /* The time left on a tab (components/Countdown.tsx, which sets how long). */
+  --animate-countdown: countdown linear both;
+
+  @keyframes countdown {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  /* A viewfinder locking on what it frames (components/Viewfinder.tsx). */
+  --animate-focus: focus 900ms var(--ease-outer) both;
+
+  @keyframes focus {
+    from {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  /* Something new in an illustration: a verdict, a step, a pin. */
+  --animate-pop: pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+
+  /* A bar of a chart (app/home/stabilize/features/FlakyIndicator.tsx). */
+  --animate-grow-up: growUp 400ms var(--ease-outer) both;
+
+  @keyframes growUp {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  /* Dashes moving along a path, one "2 5" period at a time. */
+  --animate-dashes: dashes 700ms linear infinite;
+
+  @keyframes dashes {
+    to {
+      stroke-dashoffset: -7;
+    }
+  }
+
+  /* Rendering noise, never the same twice (components/ProductShot.tsx). */
+  --animate-noise: noise 2.4s ease-in-out infinite;
+
+  @keyframes noise {
+    50% {
+      opacity: 0.15;
+    }
+  }
+
+  /*
     The phone review loop on /review (app/review/features/PhoneReview.tsx), 10s:
     snapshot A is accepted (press, fill, stamp, ring), slides out for B, then B
     is accepted and slides out for A, which lands where the loop starts.
@@ -580,16 +829,19 @@
   html.dark .shiki,
   html.dark .shiki span {
     color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
     /* Optional, if you also want font styles */
     font-style: var(--shiki-dark-font-style) !important;
     font-weight: var(--shiki-dark-font-weight) !important;
     text-decoration: var(--shiki-dark-text-decoration) !important;
   }
 
-  html.dark .shiki,
-  html.dark .shiki span {
-    background-color: #0d1116 !important;
+  /* A code block already on a surface of its own sets it to transparent. */
+  .shiki {
+    background-color: var(--code-background, #fff) !important;
+  }
+
+  html.dark .shiki {
+    background-color: var(--code-background, #0d1116) !important;
   }
 }
 

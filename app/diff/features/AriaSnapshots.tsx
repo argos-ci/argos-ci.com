@@ -113,9 +113,8 @@ const PR_LINES: DiffLine[] = [
 /**
  * Baseline and changes of an ARIA snapshot side by side. The illustration is
  * sized by its container, not the viewport (the `@container` wrapper is what
- * the `@md:` and `@3xl:` variants below measure): it sits in a wide carousel on
- * the homepage and in a feature-grid cell on the Diff page, so the baseline
- * column and the longer labels only appear when there is room for them.
+ * the `@md:` variants below measure), so the baseline column only appears when
+ * there is room for it.
  */
 export function AriaSnapshots() {
   return (
@@ -126,9 +125,6 @@ export function AriaSnapshots() {
             <SmallTitle className="whitespace-nowrap">
               <GitBranchIcon className="size-3 shrink-0" />
               Baseline from main
-              <span className="hidden font-normal text-low @3xl:inline">
-                5 days ago
-              </span>
             </SmallTitle>
           }
           lines={BASELINE_LINES}
@@ -140,9 +136,6 @@ export function AriaSnapshots() {
             <SmallTitle className="whitespace-nowrap">
               <GitBranchIcon className="size-3 shrink-0" />
               Changes from feature-x
-              <span className="hidden font-normal text-low @3xl:inline">
-                one day ago
-              </span>
             </SmallTitle>
           }
           lines={PR_LINES}
@@ -172,7 +165,6 @@ function DiffColumn(props: {
         {title}
         <Badge className="shrink-0 text-xxs whitespace-nowrap text-low">
           <ScanTextIcon className="size-3" aria-hidden />
-          <span className="hidden @3xl:inline">ARIA snapshot</span>
         </Badge>
       </div>
       <div className="relative space-y-0.5 overflow-hidden mask-b-from-80% p-3 font-mono text-xxs leading-[1.45]">

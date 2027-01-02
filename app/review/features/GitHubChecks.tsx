@@ -78,19 +78,21 @@ export function GitHubChecks() {
   );
 }
 
-function CheckRow(props: {
+export function CheckRow(props: {
   title: string;
   description: string;
   status: CheckStatus;
   provider: Provider;
   required?: boolean;
+  /** In place of the status icon. */
+  action?: React.ReactNode;
 }) {
-  const { title, description, status, provider, required } = props;
+  const { title, description, status, provider, required, action } = props;
 
   return (
     <div
       className={clsx(
-        "flex items-center gap-3 rounded-xl border px-3 py-2 shadow-xs",
+        "flex items-center gap-3 rounded-xl border px-3 py-2 shadow-xs transition-colors duration-300",
         {
           success: "border-(--success-7)/50 bg-(--success-2)",
           fail: "border-(--danger-7)/60 bg-(--danger-2)",
@@ -108,7 +110,7 @@ function CheckRow(props: {
           {description}
         </div>
       </div>
-      <CheckStatusIcon status={status} />
+      {action ?? <CheckStatusIcon status={status} />}
     </div>
   );
 }

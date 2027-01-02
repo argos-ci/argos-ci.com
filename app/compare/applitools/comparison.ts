@@ -20,7 +20,7 @@ export const comparison: Comparison = {
   features: {
     pricing: {
       argos: `$${ARGOS_PRO_FLAT_PRICE}/mo`,
-      competitor: "From $667/mo",
+      competitor: "$667/mo, billed yearly",
     },
     snapshotTesting: { argos: "✔️", competitor: "❌" },
     deployments: { argos: "✔️", competitor: "❌" },

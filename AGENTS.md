@@ -30,7 +30,7 @@ in the same commit.** The twins:
 
 | HTML surface                                                                                  | Markdown twin                                                                                                                                                        |
 | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Homepage (`app/homepage.tsx`, `app/home/**`)                                                  | `app/markdown/home.md` (curated by hand)                                                                                                                             |
+| Homepage (`app/homepage.tsx`, `app/home/**`)                                                  | `app/markdown/home.md` (curated by hand); `getHomeMarkdown()` fills its `<!-- pricing -->` with the tables of `app/home/cost/{prices,matrix}.ts`                     |
 | `/pricing` (`app/pricing/**`)                                                                 | `getPricingMarkdown()` in `lib/markdown.ts` (hand-written)                                                                                                           |
 | Pillar pages `/deploy`, `/diff`, `/review`, `/stabilize`, plus `/ai-agents`, `/media-sharing` | `app/markdown/<slug>.md` (curated by hand, no FAQ inside) + the page's `faq.tsx` questions, appended by `getCuratedPageMarkdown()`                                   |
 | Blog & changelog                                                                              | derived automatically from their MDX, nothing to do                                                                                                                  |
@@ -118,9 +118,15 @@ Every pillar page follows the same skeleton, built from shared blocks:
 "For AI agents" block, anchored `#agents`) → `QuoteBlock` → `FAQSection` →
 `PillarLinks` → `CallToActionSection`. `/ai-agents` is a lean hub (no
 `TrustedBy`, no `PillarLinks`) that deep-links into each pillar's `#agents`.
-The homepage has one `FeatureSection` per pillar (`app/home/<pillar>/`), which
-imports illustrations from the pillar's `features/` folder, plus one for
-Automations (`app/home/automations/`) right after Review, which it extends.
+The homepage (`app/homepage.tsx`) opens on the hero and `Platform`, an index of
+everything Argos does (the pillars, then the pages that cut across them), and
+has one `FeatureSection` per pillar (`app/home/<pillar>/`), which shares
+illustrations with the pillar's `features/` folder. Diff, what visitors come
+for, shows all its features at once (`FeatureCells`); the others pass
+`features` and get a carousel. After Review come `Agents`, the one night-blue section, then
+Automations. `Cost` prices a month on each tool (`PriceBars`) and compares what
+they do (`FeatureMatrix`), all from `lib/pricing.ts` and the compare pages' data:
+re-check a competitor there, never in the section.
 
 Old routes (`/visual-testing`, `/deployments`, `/collaborative-reviews`,
 `/flaky-management`, `/test-debugging`, `/playwright`) redirect permanently in
@@ -156,7 +162,8 @@ Registration points, all required unless noted:
 6. `app/llms.txt/route.ts`: add a bullet so agents can discover the page.
 7. `app/markdown/home.md`: mention it if the homepage copy does.
 8. Cross-link it: pillar pages close on `PillarLinks`; other pages hand-roll
-   a 3-up grid of `FeatureGridFeatureSmall`.
+   a 3-up grid of `FeatureGridFeatureSmall`. A product page also gets a cell in
+   the homepage's index (`app/home/platform/Platform.tsx`).
 9. Pages own a `FeatureColor` (`components/feature-section/colors.tsx`);
    pick one not already claimed (see the list above).
 10. Markdown variant: see the section above. Product pages should have one.
@@ -226,10 +233,31 @@ here:
   `bg-(--danger-2)`), `border-[0.5px]` inside illustrations, `text-xxs`/
   `text-xxxs` type, `mask-b-from-70%` bottom fades. No static illustration
   images, no framer-motion (CSS + SVG SMIL only).
+- The lines are the layout: a 60px grid (`components/Grid.tsx`), 18 cells
+  between the two guides of `Container`. Whatever is drawn on it (signals,
+  logo tiles, columns, the corners of a `Viewfinder`) starts and ends on a line,
+  and nothing is tilted or straddles a guide.
+- The identity comes from the blog artwork, in small doses: the `Viewfinder`
+  around what Argos looks at, violet signals along the grid, and the night
+  (`--color-night*` in `styles/globals.css`) for the agents section and the
+  closing call to action only.
+- One story runs through the illustrations: pull request #4 of SNKR.shop
+  enlarges the product picture and loses the price. Draw it with `ProductShot`
+  (`state`, `mask`) rather than a new mock page.
+- The homepage's illustrations can be played with. Each one runs a short script
+  once in view (`useScript`), and the reader's first choice ends it: real
+  `<button>`s (`aria-pressed` only when the label stays the same), a `hint` on
+  the carousel's feature, and nothing that only works with a mouse. Carousel
+  illustrations share one frame, `SceneCard` (14 cells by 6) split with
+  `ScenePane`, so none looks small beside the next. `FollowPointer` is for
+  eyes only.
 - Dark mode is automatic when you use semantic/Radix tokens — avoid `dark:`
   branches except for raster images (`ThemeImage`).
 - Entry animation: `animate-slide-up-fade animate-duration-500 fill-mode-both
-  motion-reduce:animate-fade-in`, staggered with `animate-delay-*`.
+  motion-reduce:animate-fade-in`, staggered with `animate-delay-*`. Don't
+  swap content with a fade: type it, move it, or let something carry it. Keep
+  looping motion light and add `motion-reduce:animate-none`; the base style is the
+  finished state, which is what the visual tests capture.
 - Check every change at mobile (375px) and desktop widths, in light and dark.
 
 ## AI visibility tracking

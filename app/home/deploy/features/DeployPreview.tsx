@@ -1,90 +1,74 @@
+"use client";
+
 import clsx from "clsx";
-import { GlobeIcon, LockIcon } from "lucide-react";
+import { GlobeIcon, LockKeyholeIcon, LockKeyholeOpenIcon } from "lucide-react";
+import { useState } from "react";
 
-import { storybook } from "@/app/assets/brands/library";
 import { ArgosEmblem } from "@/components/ArgosEmblem";
-import { DotIndicator } from "@/components/DotIndicator";
-import { ThemeImage } from "@/components/ThemeImage";
+import { BrowserCard } from "@/components/BrowserCard";
+import { ProductShot } from "@/components/ProductShot";
 
-const ENVS = [
-  {
-    key: "preview",
-    label: "Preview",
-    url: "storybook-feat-checkout-acme.argos-ci.live",
-    tag: "feat/checkout",
-    tone: "teal" as const,
-    icon: <ThemeImage src={storybook.logo} alt="" className="size-5" />,
-  },
-  {
-    key: "production",
-    label: "Production",
-    url: "storybook.acme.com",
-    tag: "main",
-    tone: "primary" as const,
-    icon: <GlobeIcon className="size-4 text-(--primary-11)" />,
-  },
-];
-
+/**
+ * The same build at two addresses: the pull request's preview asks for an
+ * Argos login, production is open to everyone. Signing in shows the preview.
+ */
 export function DeployPreview() {
+  const [isSignedIn, setIsSignedIn] = useState(false);
   return (
-    <div className="w-full max-w-md animate-slide-up-fade overflow-hidden rounded-xl border-[0.5px] bg-app shadow-md/7 animate-duration-500 fill-mode-both motion-reduce:animate-fade-in">
-      <div className="flex items-center gap-2 border-b-[0.5px] px-3 py-2">
-        <ArgosEmblem className="size-4 text-(--teal-11)" />
-        <span className="text-xs font-medium">Argos Deployment</span>
-        <Pill className="ml-auto border-(--success-7) text-(--success-11)">
-          <DotIndicator variant="success" className="animate-pulse" />
-          Ready
-        </Pill>
-      </div>
-      <div className="space-y-3 p-4">
-        {ENVS.map((env) => (
-          <div
-            key={env.key}
-            className="flex items-center gap-3 rounded-lg border-[0.5px] p-2.5"
+    <div className="relative grid w-full max-w-180 animate-slide-up-fade items-center animate-duration-500 fill-mode-both motion-reduce:animate-fade-in sm:grid-cols-[1fr_1fr]">
+      <BrowserCard
+        url="storybook-product-image-acme.argos-ci.live"
+        icon={
+          isSignedIn ? (
+            <LockKeyholeOpenIcon className="text-(--teal-11)" />
+          ) : (
+            <LockKeyholeIcon className="text-(--teal-11)" />
+          )
+        }
+        className={clsx(
+          "max-sm:mr-8 max-sm:-mb-14 sm:-mr-4 sm:mb-12",
+          // In front, once there is something to see.
+          isSignedIn && "z-10",
+        )}
+      >
+        <button
+          type="button"
+          aria-label={isSignedIn ? "Sign out of the preview" : "Sign in"}
+          onClick={() => setIsSignedIn(!isSignedIn)}
+          className="group relative block w-full cursor-pointer text-left"
+        >
+          <ProductShot
+            state="fixed"
+            className={clsx(
+              "w-full transition-[filter,opacity] duration-500",
+              isSignedIn ? null : "opacity-50 blur-[3px]",
+            )}
+          />
+          <span
+            className={clsx(
+              "absolute inset-0 flex items-start justify-center pt-[9%] transition duration-300 sm:items-center sm:pt-0",
+              isSignedIn && "scale-95 opacity-0",
+            )}
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-md border-[0.5px] bg-app">
-              {env.icon}
+            <span className="flex flex-col items-center gap-1.5 rounded-xl border-[0.5px] bg-app px-5 py-4 text-center shadow-lg/10">
+              <ArgosEmblem className="size-6 text-(--primary-9)" />
+              <span className="text-xs font-medium">
+                This preview is private to your team
+              </span>
+              <span className="mt-1.5 rounded-md bg-(--primary-9) px-3 py-1 text-xs font-medium text-white transition group-hover:bg-(--primary-10) group-active:scale-95">
+                Sign in to view
+              </span>
             </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">{env.label}</span>
-                <Pill
-                  className={
-                    {
-                      teal: "border-(--teal-7) text-(--teal-11)",
-                      primary: "border-(--primary-7) text-(--primary-11)",
-                    }[env.tone]
-                  }
-                >
-                  {env.tag}
-                </Pill>
-              </div>
-              <div className="font-mono text-xs text-low max-sm:break-words sm:truncate">
-                {env.url}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="flex items-center gap-2 border-t-[0.5px] px-3 py-2">
-        <LockIcon className="size-3 text-low" />
-        <span className="text-xxs text-low">
-          Preview private to your team · Production public
-        </span>
-      </div>
+          </span>
+        </button>
+      </BrowserCard>
+      <BrowserCard
+        url="snkr.shop"
+        icon={<GlobeIcon className="text-(--success-11)" />}
+        className="relative max-sm:ml-8 sm:mt-12 sm:-ml-4"
+      >
+        <ProductShot state="fixed" />
+      </BrowserCard>
     </div>
-  );
-}
-
-function Pill(props: { children: React.ReactNode; className?: string }) {
-  return (
-    <span
-      className={clsx(
-        "bg-app text-xxxs inline-flex items-center gap-1 rounded-md border-[0.5px] px-1.5 py-0.5 leading-none font-medium",
-        props.className,
-      )}
-    >
-      {props.children}
-    </span>
   );
 }

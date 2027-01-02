@@ -18,6 +18,7 @@ import {
   ARGOS_SCREENSHOT_PRICE,
 } from "@/lib/constants";
 
+import { FIRST_SNAPSHOTS } from "../sdks";
 import type { Integration } from "../types";
 
 const hobby = ARGOS_HOBBY_SCREENSHOT_COUNT.toLocaleString("en-US");
@@ -40,7 +41,7 @@ export const playwrightIntegration: Integration = {
         "The Playwright SDK ships a reporter that uploads your screenshots and the `argosScreenshot()` helper that captures them.",
       filename: "Terminal",
       lang: "bash",
-      code: "npm i --save-dev @argos-ci/playwright",
+      code: FIRST_SNAPSHOTS.playwright.install,
     },
     {
       title: "Add the Argos reporter",
@@ -75,15 +76,7 @@ export default defineConfig({
       title: "Capture screenshots",
       description:
         "Call `argosScreenshot()` wherever you want a screenshot. It waits for fonts, images and `aria-busy` to settle and hides carets and scrollbars before it captures. Pass `viewports` to capture several sizes in one call.",
-      filename: "tests/homepage.spec.ts",
-      lang: "ts",
-      code: `import { test } from "@playwright/test";
-import { argosScreenshot } from "@argos-ci/playwright";
-
-test("homepage", async ({ page }) => {
-  await page.goto("http://localhost:3000");
-  await argosScreenshot(page, "homepage");
-});`,
+      ...FIRST_SNAPSHOTS.playwright,
     },
     {
       title: "Run it in CI",
@@ -165,7 +158,7 @@ jobs:
       description:
         "Before each capture, the SDK waits for fonts, images and `aria-busy` to settle, hides carets and scrollbars, pauses GIFs on their first frame and pins sticky elements. The same page gives the same pixels on every run.",
       href: "/docs/reference/playwright#api-overview",
-      illustration: <Stabilization compact />,
+      illustration: <Stabilization />,
     },
     {
       title: "Failed tests come with their trace",

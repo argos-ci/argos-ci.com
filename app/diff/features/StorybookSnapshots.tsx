@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { CheckCircle2Icon, Clock3Icon } from "lucide-react";
+import { ArrowRightIcon, CheckCircle2Icon, Clock3Icon } from "lucide-react";
 
 import { storybook } from "@/app/assets/brands/library";
 import { ArgosEmblem } from "@/components/ArgosEmblem";
@@ -39,13 +39,14 @@ const SNAPSHOTS: Array<{
   // { key: "table", title: "Table", subtitle: "Dense", status: "neutral" },
 ];
 
+/** Made for the full width of a carousel; half a page takes `StorySnapshotList`. */
 export function StorybookSnapshots() {
   return (
     <div className="relative isolate mx-auto w-full max-w-5xl cursor-default mask-b-from-80% p-4 max-sm:self-start">
       <Glow position="left" />
       <Glow position="right" />
 
-      <div className="relative grid gap-5 lg:grid-cols-2">
+      <div className="relative grid gap-5 sm:grid-cols-2">
         <Card
           className={clsx(
             "relative overflow-hidden border bg-[linear-gradient(220deg,--alpha(var(--plum-3)/70%),var(--neutral-1))] p-5 shadow-md",
@@ -53,15 +54,10 @@ export function StorybookSnapshots() {
           )}
         >
           <SmallTitle>
-            <ThemeImage
-              alt=""
-              src={storybook.logo}
-              className="size-5"
-              aria-hidden
-            />
+            <StorybookLogo className="size-5" />
             Stories in Storybook
           </SmallTitle>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
             {STORIES.map((story) => (
               <StoryCard
                 key={story.key}
@@ -94,6 +90,55 @@ export function StorybookSnapshots() {
   );
 }
 
+/** Each story next to its snapshot, for a cell of a feature grid. */
+export function StorySnapshotList() {
+  return (
+    <Card
+      shadow="high"
+      className="w-full max-w-100 animate-slide-up-fade cursor-default overflow-hidden animate-duration-500 select-none fill-mode-both motion-reduce:animate-fade-in"
+    >
+      <div className="grid grid-cols-2 divide-x-[0.5px] text-xs">
+        <SmallTitle className="bg-(--plum-2) px-4 py-3">
+          <StorybookLogo className="size-4" />
+          Stories
+        </SmallTitle>
+        <SmallTitle className="px-4 py-3">
+          <ArgosEmblem className="size-3 w-auto text-(--primary-10)" />
+          Snapshots
+        </SmallTitle>
+      </div>
+      {SNAPSHOTS.map(({ key, title, subtitle, status }) => (
+        <div
+          key={key}
+          className="relative grid grid-cols-2 divide-x-[0.5px] border-t-[0.5px]"
+        >
+          <div className="bg-(--plum-2) px-4 py-3">
+            <div className="text-sm font-semibold">{title}</div>
+            <div className="text-xs text-low">{subtitle}</div>
+          </div>
+          <span className="absolute top-1/2 left-1/2 grid size-5 -translate-1/2 place-items-center rounded-full border-[0.5px] bg-app text-low">
+            <ArrowRightIcon aria-hidden className="size-3" />
+          </span>
+          <div className="flex items-center pr-3 pl-5">
+            <StatusBadge status={status} />
+          </div>
+        </div>
+      ))}
+    </Card>
+  );
+}
+
+function StorybookLogo(props: { className: string }) {
+  return (
+    <ThemeImage
+      alt=""
+      src={storybook.logo}
+      className={props.className}
+      aria-hidden
+    />
+  );
+}
+
 function StoryCard(props: {
   title: string;
   subtitle: string;
@@ -112,12 +157,7 @@ function StoryCard(props: {
     >
       <div className="flex items-center gap-2 text-xxs font-semibold text-(--neutral-11)">
         <div className="grid size-7 place-items-center rounded-md border shadow-xs">
-          <ThemeImage
-            alt=""
-            src={storybook.logo}
-            className="size-3.5"
-            aria-hidden
-          />
+          <StorybookLogo className="size-3.5" />
         </div>
         <span>Story</span>
         {highlight ? <DotIndicator variant="primary" /> : null}

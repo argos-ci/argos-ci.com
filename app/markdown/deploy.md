@@ -34,7 +34,7 @@ to the pull request. The Hobby plan includes Storybook and static deployments.
 - **Deployment URL** `https://<project>-<random>-<account>.argos-ci.live`:
   immutable, one per deployment.
 - **Branch URL** `https://<project>-<branch>-<account>.argos-ci.live`, for
-  example `https://storybook-feat-checkout-acme.argos-ci.live`: follows the
+  example `https://storybook-product-image-acme.argos-ci.live`: follows the
   latest deployment on that branch. Useful in pull request templates and
   review checklists.
 - **Production domain** `https://<slug>.argos-ci.live`: serves the latest
@@ -48,7 +48,7 @@ to the pull request. The Hobby plan includes Storybook and static deployments.
   requires a team.
 - **Access protection**, per project: Public; Standard (login required on
   preview URLs, production domain public; all plans); All deployments (login
-  required everywhere; Team plans). Viewers must have access to the project.
+  required everywhere; on Pro). Viewers must have access to the project.
 - The Deployments tab lists every build across branches and commits with all
   of its URLs, and marks the deployment currently serving production.
 

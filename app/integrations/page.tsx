@@ -12,7 +12,8 @@ import { ThemeImage } from "@/components/ThemeImage";
 import { SectionDescription, SectionTitle } from "@/components/Typography";
 import { getMetadata } from "@/lib/metadata";
 
-import { INTEGRATIONS, OTHER_SDKS } from "./integrations";
+import { INTEGRATIONS } from "./integrations";
+import { OTHER_SDKS } from "./sdks";
 
 /** The hero heading, also the headline of the page's social image. */
 const heroTitle = "Visual testing for the tests you already run";

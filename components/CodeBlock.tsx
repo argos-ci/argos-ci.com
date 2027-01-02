@@ -12,7 +12,7 @@ export async function CodeBlock(props: {
   return (
     <div
       className={clsx(
-        "[&_.highlighted]:inline-block [&_.highlighted]:w-full",
+        "[--code-background:transparent] [&_.highlighted]:inline-block [&_.highlighted]:w-full",
         className,
       )}
       dangerouslySetInnerHTML={{ __html: html }}

@@ -47,7 +47,7 @@ export const PILLARS = [
     href: "/stabilize",
     name: "Stabilize",
     description: "Kill flakes and debug failures with full per-test history.",
-    short: "Flaky detection, traces, retries",
+    short: "Flaky tests, traces, test history",
     color: "amber",
   },
   {
@@ -56,7 +56,7 @@ export const PILLARS = [
     name: "Deploy",
     description:
       "Free preview URLs for your Storybook or static site on every PR.",
-    short: "Storybook & static builds on every PR",
+    short: "A preview URL on every PR",
     color: "teal",
   },
 ] as const satisfies readonly Pillar[];

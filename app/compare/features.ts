@@ -77,8 +77,8 @@ export const FEATURE_DEFINITIONS: FeatureDefinition[] = [
   },
   {
     key: "agentReady",
-    title: "Agent-ready CLI & API",
-    description: "Agents inspect and review builds from the CLI and REST API",
+    title: "Ready for AI agents",
+    description: "Agents read and review builds from MCP, the CLI or the API",
     href: "/ai-agents",
   },
   {
@@ -102,7 +102,7 @@ export const FEATURE_DEFINITIONS: FeatureDefinition[] = [
   {
     key: "spendManagement",
     title: "Spend Management",
-    description: "Control your spendings by setting a budget limit",
+    description: "Control your spending with a budget limit",
     href: "/docs/learn/billing-and-subscription/spend-management",
   },
   {

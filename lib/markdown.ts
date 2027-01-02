@@ -16,7 +16,15 @@ import {
 } from "@/app/compare/features";
 import { DEPLOY_QUESTIONS } from "@/app/deploy/faq";
 import { DIFF_QUESTIONS } from "@/app/diff/faq";
-import { INTEGRATIONS, OTHER_SDKS } from "@/app/integrations/integrations";
+import {
+  MATRIX_COMPARISONS,
+  MATRIX_ROWS,
+  PRICE_CAVEATS,
+  PRICE_SOURCES,
+} from "@/app/home/cost/matrix";
+import { getPrices, SCENARIOS } from "@/app/home/cost/prices";
+import { INTEGRATIONS } from "@/app/integrations/integrations";
+import { OTHER_SDKS } from "@/app/integrations/sdks";
 import {
   type IntegrationSlug,
   isIntegrationSlug,
@@ -62,9 +70,10 @@ import {
 import { findMarkdownPage, type MarkdownPagePath } from "./markdown-pages";
 import {
   COMPETITORS,
-  type CompetitorSlug,
+  formatCheckedAt,
   getArgosProPricing,
   getCompetitorPrice,
+  isCompetitorSlug,
 } from "./pricing";
 import { getRoadmap } from "./roadmap";
 import {
@@ -545,20 +554,55 @@ function featureRowMarkdown(row: {
   title: string;
   description: string;
   href?: string;
-  argos: string;
-  competitor: string;
+  /** Argos first. */
+  cells: string[];
 }): string {
   const title = row.href
     ? `**[${row.title}](${absoluteUrl(row.href)})**`
     : `**${row.title}**`;
-  return `| ${title} — ${row.description} | ${formatFeatureCell(row.argos)} | ${formatFeatureCell(row.competitor)} |`;
+  return `| ${title} — ${row.description} | ${row.cells.map(formatFeatureCell).join(" | ")} |`;
 }
 
 /** Volumes at which the pricing section quotes both tools. */
 const PRICING_SAMPLE_VOLUMES = [10_000, 50_000, 100_000];
 
-function isCompetitorSlug(slug: string): slug is CompetitorSlug {
-  return slug in COMPETITORS;
+/** Where `home.md` leaves room for the tables of the pricing section. */
+const HOME_PRICING_PLACEHOLDER = "<!-- pricing -->";
+
+/**
+ * The homepage: curated, except for the tables of its pricing section, from
+ * the same data as the page.
+ */
+async function getHomeMarkdown(): Promise<string> {
+  const page = await readCuratedPage("home.md");
+  if (!page.includes(HOME_PRICING_PLACEHOLDER)) {
+    throw new Error(`home.md has no ${HOME_PRICING_PLACEHOLDER}`);
+  }
+  return page.replace(HOME_PRICING_PLACEHOLDER, () => getHomePricingMarkdown());
+}
+
+function getHomePricingMarkdown(): string {
+  const scenarios = SCENARIOS.map(({ label, usage }) => ({
+    label: `${label}: ${formatCount(usage.screenshots)} screenshots and ${formatCount(usage.storybookScreenshots)} from Storybook`,
+    prices: getPrices(usage),
+  }));
+  const tools = scenarios[0]?.prices ?? [];
+  return [
+    `Pro is $${ARGOS_PRO_FLAT_PRICE} a month for ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots and your whole team, then $${ARGOS_SCREENSHOT_PRICE} per screenshot, or $${ARGOS_STORYBOOK_SCREENSHOT_PRICE} from Storybook. [Test balancing](${SITE_URL}/docs/learn/test-balancing), which splits Playwright and Vitest shards by time so they finish together, is included with ${formatCount(ARGOS_PRO_TEST_MINUTE_COUNT)} test minutes a month. Hobby is free for individual developers: ${formatCount(ARGOS_HOBBY_SCREENSHOT_COUNT)} screenshots and ${formatCount(ARGOS_HOBBY_TEST_MINUTE_COUNT)} test minutes a month.`,
+    "",
+    `| A month | ${tools.map((tool) => `${tool.name} (${tool.note})`).join(" | ")} |`,
+    `| --- |${" --- |".repeat(tools.length)}`,
+    ...scenarios.map(
+      ({ label, prices }) =>
+        `| ${label} | ${prices.map(({ price, ratio }) => `$${formatCount(price)}${ratio ? ` (${ratio})` : ""}`).join(" | ")} |`,
+    ),
+    "",
+    `| Feature | Argos | ${MATRIX_COMPARISONS.map(({ slug, name }) => `[${name}](${SITE_URL}/compare/${slug})`).join(" | ")} |`,
+    `| --- | --- |${" --- |".repeat(MATRIX_COMPARISONS.length)}`,
+    ...MATRIX_ROWS.map(featureRowMarkdown),
+    "",
+    `Published prices: ${PRICE_SOURCES.map(({ name, source, checkedAt }) => `[${name}](${source}) (${formatCheckedAt(checkedAt)})`).join(", ")}. ${PRICE_CAVEATS} [compare with Happo](${SITE_URL}/compare/happo).`,
+  ].join("\n");
 }
 
 /**
@@ -586,16 +630,21 @@ function getComparePricingMarkdown(comparison: Comparison): string | null {
   }
   const slug = comparison.slug;
   const competitor = COMPETITORS[slug];
-  const tiers = competitor.steps
+  const tiers = competitor.tiers
     .map(
-      (step) =>
-        `$${step.price}/month for ${formatCount(step.screenshots)} screenshots`,
+      (tier) =>
+        `$${formatCount(tier.price)}/month for ${formatCount(tier.screenshots)} screenshots`,
+    )
+    .join(", ");
+  const rates = competitor.rates
+    .map(({ upTo, price }) =>
+      upTo === Infinity ? `$${price}` : `$${price} up to ${formatCount(upTo)}`,
     )
     .join(", then ");
   const lines = [
     "## Pricing",
     "",
-    `Argos Pro is $${ARGOS_PRO_FLAT_PRICE}/month including ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots, then $${ARGOS_SCREENSHOT_PRICE} per extra screenshot ($${ARGOS_STORYBOOK_SCREENSHOT_PRICE} for Storybook screenshots). The estimate uses the same assumptions as the calculator on the page: ${competitor.name} at ${tiers}, and $${competitor.screenshotPrice} per additional screenshot.`,
+    `Argos Pro is $${ARGOS_PRO_FLAT_PRICE}/month including ${formatCount(ARGOS_PRO_FLAT_SCREENSHOT_COUNT)} screenshots, then $${ARGOS_SCREENSHOT_PRICE} per extra screenshot ($${ARGOS_STORYBOOK_SCREENSHOT_PRICE} for Storybook screenshots). The estimate uses the same assumptions as the calculator on the page: ${competitor.name} at the cheapest of ${tiers}, and ${rates} per additional screenshot.`,
     "",
     `| Screenshots per month | Argos | ${comparison.name} |`,
     "| --- | --- | --- |",
@@ -746,13 +795,17 @@ function getCompareMarkdown(slug: CompareSlug): string {
         title: definition.title,
         description: definition.description,
         href: definition.href,
-        argos: feature.argos,
-        competitor: feature.competitor,
+        cells: [feature.argos, feature.competitor],
       }),
     );
     if (definition.key === ADDITIONAL_FEATURES_AFTER) {
       for (const additional of comparison.additionalFeatures ?? []) {
-        lines.push(featureRowMarkdown(additional));
+        lines.push(
+          featureRowMarkdown({
+            ...additional,
+            cells: [additional.argos, additional.competitor],
+          }),
+        );
       }
     }
   }
@@ -848,7 +901,7 @@ const resolvers: Record<
   MarkdownPagePath,
   (rest: string[]) => Promise<string | null> | string | null
 > = {
-  "/": () => readCuratedPage("home.md"),
+  "/": () => getHomeMarkdown(),
   "/deploy": (rest) =>
     rest.length === 0
       ? getCuratedPageMarkdown("deploy.md", DEPLOY_QUESTIONS)

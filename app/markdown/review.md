@@ -99,6 +99,29 @@ given from a computer.
   Reviewer or Project Administrator role (Enterprise). Dismissing another
   person's review requires an administrator-level role.
 
+## Know why it changed
+
+A diff shows what changed, not why. The coding agent that wrote the code can
+attach an **explanation** to the snapshots, one for each cause, and reviewers
+read it next to the diff.
+
+- Each explanation covers every change with the same cause and has a verdict
+  (**Expected**, **Unexpected** or **Unsure**), a reason in plain text, and its
+  author: the user whose API key or session wrote it, with the agent that did
+  it for them.
+- On the build's overview, the **Explanations** card lists the unexpected and
+  unsure ones first. **Approve** accepts every change of an expected
+  explanation at once; the others only offer a closer look.
+- An explanation approves nothing and doesn't change the build's status. The
+  changes the agent left out are counted and listed under **No explanation**.
+- An explanation follows its changes to the next builds of the branch, while
+  they stay identical.
+- Ask for them with the skill: `Use $argos-explain-changes to explain the
+  snapshot changes of this branch.` Without skills, agents use
+  `argos explanation create` or the MCP server. A personal API key or
+  `argos login` is required, since an explanation is attributed to a user.
+- Guide: https://argos-ci.com/docs/learn/review-workflow/explain-changes-with-ai-agents
+
 ## The verdict lands on your pull request
 
 - GitHub commit statuses, posted on the pull request's head commit: `argos`

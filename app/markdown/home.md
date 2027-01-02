@@ -11,9 +11,14 @@ Machine-readable map: https://argos-ci.com/llms.txt
 
 - Deterministic pixel diffing with iris, Argos's open-source diff engine (not AI), with
   capture defaults that wait for fonts and images, hide carets and scrollbars
-  and pause GIFs, so a diff is a real change. Content that only moved, such as
-  a page pushed down by a banner, is lined up side by side and left out of the
-  changes.
+  and pause GIFs, so a diff is a real change.
+- Layout shifts, lined up: when a banner pushes the page down, iris finds what
+  only moved and lines the two screenshots up, so the banner is the one change
+  you see
+  ([how it works](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#layout-shifts)).
+- Changed words, highlighted: when a text changes, iris picks out the words,
+  red for the ones that are gone and green for the new ones
+  ([how it works](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#changed-words)).
 - Diff sensitivity you choose: five presets from `strict` to `relaxed`
   (`standard` by default), or your own detectors, for the project or per
   screenshot with the SDK's `diff` option.
@@ -33,12 +38,17 @@ Machine-readable map: https://argos-ci.com/llms.txt
 - Side-by-side or overlay views, keyboard shortcuts (`Y`/`N` to accept or
   reject), comments pinned to the exact pixel, an area or a text line,
   threads with mentions, reactions and resolve, all in real time.
-- Request several reviewers and track each verdict: one rejection blocks,
-  otherwise one approval passes. Agents review too, from the CLI
+- Your agent says why: the coding agent that wrote the change explains it next
+  to the diff, one reason per cause, as expected, unexpected or unsure. You
+  check it and approve the expected changes together; an explanation approves
+  nothing by itself
+  ([how it works](https://argos-ci.com/docs/learn/review-workflow/explain-changes-with-ai-agents)).
+- Ask the people you need and follow each verdict: one rejection blocks the
+  build, and without one a single approval passes it. Agents review too, from the CLI
   (`argos review create`), the MCP server or the REST API, with a personal
   API key so every verdict is attributed to a user.
 - The result lands on the pull request as a check you can require and one
-  comment kept current, and [automations](https://argos-ci.com/automations)
+  comment Argos keeps up to date, and [automations](https://argos-ci.com/automations)
   tell the right people and follow up when a review stalls.
 - Review from your phone: on a phone, the build page switches to a review
   screen made for touch (step through the changes, hold to see the baseline,
@@ -64,7 +74,7 @@ Machine-readable map: https://argos-ci.com/llms.txt
   gets a URL that follows its latest build, and production gets
   `<slug>.argos-ci.live` or your own custom domain (one CNAME, automatic TLS).
 - Standard protection keeps previews behind Argos sign-in and production
-  public; Team plans can lock every deployment.
+  public; Pro can lock every deployment.
 - The URL lands in the Argos pull request comment next to the visual build,
   with an `argos-deploy/<project>` status you can require in branch
   protection. Deployments never expire and don't count toward the screenshot
@@ -87,8 +97,17 @@ Machine-readable map: https://argos-ci.com/llms.txt
   and the argos-automation skill.
 - Learn more: https://argos-ci.com/automations
 
-## Built for AI agents
+## For AI agents: your agents check their own work
 
+They read what their change did, fix what they broke, show their work, and
+explain what's left for you to approve.
+
+- Agents fix what they broke: when Argos surfaces a change nobody asked for,
+  the agent reads the build (`argos build snapshots <build> --needs-review`),
+  corrects it and pushes again.
+- Agents explain what's left: for each change that stays, the agent says why
+  next to the diff (`argos explanation create`, or the
+  `argos-explain-changes` skill). You check the reason and approve.
 - Every pillar is reachable from the CLI (`@argos-ci/cli`), the
   [MCP server](https://argos-ci.com/docs/agents/mcp-server) at
   https://mcp.argos-ci.com (OAuth or personal API key) and the REST API
@@ -97,8 +116,8 @@ Machine-readable map: https://argos-ci.com/llms.txt
   argos-pr-review, argos-explain-changes, argos-upload and argos-automation
   skills for Claude Code, Codex, Grok Build (formerly Cursor) and other
   skill-compatible agents.
-- Agents show their work: `argos media upload` puts a screenshot or a
-  recording on the pull request
+- Agents show their work: `argos deploy` puts a live preview on the pull
+  request, and `argos media upload` a screenshot or a recording
   ([media sharing](https://argos-ci.com/media-sharing)).
 - Learn more: https://argos-ci.com/ai-agents
 
@@ -110,11 +129,12 @@ Trusted by teams like Google, Meta, The Economist, Red Bull, Qonto,
 ClickHouse, GitBook, Pydantic, Attio and Doctolib
 ([customers](https://argos-ci.com/customers)).
 
-## Pricing
+## Pricing: costs less, does more
 
-Cut visual testing costs, not coverage: 5,000 free screenshots per month on
-Hobby (Storybook and static deployments included), transparent per-screenshot
-pricing on Pro (see [pricing](https://argos-ci.com/pricing)).
+<!-- pricing -->
+
+Every Argos plan includes Storybook and static deployments. All plans:
+[pricing](https://argos-ci.com/pricing).
 
 ## For agents
 
@@ -127,8 +147,23 @@ pricing on Pro (see [pricing](https://argos-ci.com/pricing)).
 
 ## Get started
 
+Ask your coding agent (Claude Code, Codex, Grok Build) to do it, at the root of
+your repository:
+
+```
+Set up Argos visual testing in this repository. Read https://argos-ci.com/docs/quickstart.md and follow "Install with an AI agent".
+```
+
+It finds your test framework, installs the SDK, takes the first screenshots in
+your tests and passes `ARGOS_TOKEN` in your CI workflow. What's left for you is
+to create the project, add its API key to your CI secrets and open a pull
+request.
+
+Or do it yourself:
+
 1. Sign up at https://app.argos-ci.com/signup (GitHub, GitLab, or Google).
-2. Install an SDK: `npm install @argos-ci/playwright` (or `@argos-ci/storybook`, `@argos-ci/vitest`, `@argos-ci/cli`).
-3. Upload screenshots from CI, deploy your Storybook, and review changes on every pull request.
+2. Install the SDK of the test framework you already use: `npm i --save-dev @argos-ci/playwright` (or `@argos-ci/storybook`, `@argos-ci/vitest`, `@argos-ci/cypress`, `@argos-ci/puppeteer`, `@argos-ci/webdriverio`, or `@argos-ci/cli` for any screenshot folder).
+3. Take a screenshot in a test. With Playwright: `await argosScreenshot(page, "homepage")`.
+4. Open a pull request: Argos compares the screenshots and posts a check that waits for your decision.
 
 Quickstart: https://argos-ci.com/docs/quickstart

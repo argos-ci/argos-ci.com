@@ -149,7 +149,8 @@ export function ComparePricingSlider(props: { competitor: CompetitorSlug }) {
   const argosPrice = getArgosProPricing(usage).price;
   const competitor = COMPETITORS[props.competitor];
   const competitorPrice = getCompetitorPrice(props.competitor, usage);
-  // Negative at some volumes (Happo's 50,000-snapshot tier): say so.
+  // Negative at some volumes (Happo under 30,000 snapshots, or over 200,000
+  // outside Storybook): say so.
   const savings = competitorPrice - argosPrice;
 
   return (

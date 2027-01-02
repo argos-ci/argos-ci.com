@@ -22,23 +22,34 @@ export function FeatureIndicator(props: {
   );
 }
 
-export function FeatureSection(props: {
+type FeatureSectionProps = {
   color: FeatureColor;
   featureName: string;
   title: string;
   description: string;
   cta: React.ReactNode;
-  features: Feature[];
   story?: {
     quote: CustomerQuote;
     href?: string;
   };
-}) {
-  const { color, featureName, cta, title, description, features, story } =
-    props;
+} & (
+  | {
+      /** One at a time, in a carousel. */
+      features: Feature[];
+      children?: never;
+    }
+  | {
+      /** All at once, as `FeatureCells`. */
+      children: React.ReactNode;
+      features?: never;
+    }
+);
+
+export function FeatureSection(props: FeatureSectionProps) {
+  const { color, featureName, cta, title, description, story } = props;
   const [firstLine, ...rest] = description.split("\n");
   return (
-    <div className="separator-b relative px-4">
+    <section className="separator-b relative px-4">
       <Container className="border-x" noGutter>
         <SectionHeader className="container-gutter">
           <SectionHeaderTexts>
@@ -51,10 +62,14 @@ export function FeatureSection(props: {
           </SectionHeaderTexts>
           {cta}
         </SectionHeader>
-        <FeaturesCarousel color={color} features={features} />
+        {props.features ? (
+          <FeaturesCarousel color={color} features={props.features} />
+        ) : (
+          <div className="border-b">{props.children}</div>
+        )}
         <CustomerStory color={color} story={story} />
-        <div className="h-12 border-t" />
+        <div className={clsx("h-12", story && "border-t")} />
       </Container>
-    </div>
+    </section>
   );
 }

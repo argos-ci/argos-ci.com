@@ -13,8 +13,7 @@ import {
   ZapIcon,
 } from "lucide-react";
 
-import { slack } from "@/app/assets/brands/library";
-import msteams from "@/app/home/integrations/assets/msteams.svg";
+import { microsoftTeams, slack } from "@/app/assets/brands/library";
 import { Chip } from "@/components/Chip";
 import { DiscordIcon } from "@/components/icons/DiscordIcon";
 import { ThemeImage } from "@/components/ThemeImage";
@@ -27,7 +26,7 @@ import { SmallTitle } from "@/components/Typography";
 export const STEP_ICONS = {
   trigger: <ZapIcon className="text-(--primary-11)" />,
   slack: <ThemeImage src={slack.logo} alt="" />,
-  teams: <ThemeImage src={msteams} alt="" />,
+  teams: <ThemeImage src={microsoftTeams.logo} alt="" />,
   discord: <DiscordIcon className="text-[#5865F2]" />,
   webhook: <WebhookIcon />,
   requestReview: <UserPlusIcon />,
@@ -36,6 +35,31 @@ export const STEP_ICONS = {
   delay: <ClockIcon />,
   waitForReview: <HourglassIcon />,
 };
+
+/** The steps of the editor's menu, in its order. */
+export const STEPS = {
+  slack: { label: "Post in Slack", kind: "Action" },
+  teams: { label: "Post in Microsoft Teams", kind: "Action" },
+  discord: { label: "Post in Discord", kind: "Action" },
+  webhook: { label: "Call a webhook", kind: "Action" },
+  requestReview: { label: "Request a review", kind: "Action" },
+  email: { label: "Send an email", kind: "Action" },
+  paths: { label: "Split into paths", kind: "Paths" },
+  delay: { label: "Delay", kind: "Delay" },
+  waitForReview: { label: "Wait for review", kind: "Wait" },
+};
+export type StepKey = keyof typeof STEPS;
+export const STEP_KEYS = Object.keys(STEPS) as StepKey[];
+/** The first one that shapes the flow, after the actions. */
+export const FIRST_FLOW_STEP: StepKey = "paths";
+
+/** What an activity summary counts, in the order and the words Argos sends. */
+export const SUMMARY_COUNTS = [
+  "Builds",
+  "Approved",
+  "Rejected",
+  "Snapshots regressed",
+];
 
 /**
  * A step as the automation canvas draws it: an icon tile, what kind of step
@@ -123,7 +147,8 @@ export function ReviewOutcomes(props: {
   );
 }
 
-function Outcome(props: {
+/** One of the three paths: its line, its name, then what it holds. */
+export function Outcome(props: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   visited?: boolean;
@@ -137,8 +162,8 @@ function Outcome(props: {
         className={clsx(
           "text-xxs whitespace-nowrap",
           visited
-            ? "border-(--orange-8) bg-(--orange-2) text-(--orange-11)"
-            : "text-low",
+            ? "border-(--orange-8)! bg-(--orange-2)! text-(--orange-11)!"
+            : "bg-app text-low",
         )}
       >
         <Icon className="size-3 shrink-0" />
@@ -154,15 +179,22 @@ function Outcome(props: {
   );
 }
 
+/** A rule's name. */
+export function RuleTitle(props: { children: React.ReactNode }) {
+  return (
+    <SmallTitle className="min-w-0">
+      <WorkflowIcon className="size-3.5 shrink-0" />
+      <span className="truncate">{props.children}</span>
+    </SmallTitle>
+  );
+}
+
 /** A rule's name above its canvas or one of its runs, with its status. */
 export function RuleCardHeader(props: { title: string; status: string }) {
   const { title, status } = props;
   return (
     <div className="flex items-center justify-between gap-2 border-b-[0.5px] px-3 py-2">
-      <SmallTitle className="min-w-0">
-        <WorkflowIcon className="size-3 shrink-0" />
-        <span className="truncate">{title}</span>
-      </SmallTitle>
+      <RuleTitle>{title}</RuleTitle>
       <Chip variant="success" className="shrink-0 text-xxs">
         {status}
       </Chip>

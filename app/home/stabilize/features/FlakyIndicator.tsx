@@ -1,25 +1,38 @@
-import clsx from "clsx";
-import { CheckIcon, MousePointer2Icon, WavesIcon } from "lucide-react";
+"use client";
 
-import { ApplicationSVG } from "@/components/ApplicationSVG";
+import clsx from "clsx";
+import { CheckIcon, WavesIcon } from "lucide-react";
+
 import { Badge } from "@/components/Badge";
-import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
 import { DotIndicator } from "@/components/DotIndicator";
+import { ProductShot } from "@/components/ProductShot";
+import { SceneCard, SceneHeader, ScenePane } from "@/components/SceneCard";
 import { SmallTitle } from "@/components/Typography";
+import { useScript } from "@/components/useScript";
 
 const TOTAL_BUILDS = 28;
+
+type Change = {
+  file: string;
+  title: string;
+  device: string;
+  width: string;
+  occurrences: number;
+  noise: number;
+  seed?: number;
+};
 
 /**
  * The changed tests of a build under review. Each one carries the badge Argos
  * computes from the auto-approved builds of the last 7 days: how many of them
- * showed exactly this change. Two flakes, one real change, so the badge reads
+ * showed exactly this change. Two flakes, two real changes, so the badge reads
  * as a verdict per test rather than a decoration on the list.
  */
-const CHANGES = [
+const CHANGES: Change[] = [
   {
-    file: "pricing.spec.ts",
-    title: "plan toggle",
+    file: "cart.spec.ts",
+    title: "empty cart",
     device: "Desktop",
     width: "1280px",
     occurrences: 12,
@@ -27,8 +40,8 @@ const CHANGES = [
     seed: 3,
   },
   {
-    file: "checkout.spec.ts",
-    title: "cart total",
+    file: "sneakers.spec.ts",
+    title: "product list",
     device: "Desktop",
     width: "1440px",
     occurrences: 4,
@@ -36,78 +49,72 @@ const CHANGES = [
     seed: 7,
   },
   {
-    file: "navigation.spec.ts",
-    title: "mobile menu",
+    file: "sneakers.spec.ts",
+    title: "product page",
     device: "Mobile",
     width: "480px",
     occurrences: 0,
     noise: 0,
-    seed: 1,
   },
   {
-    file: "settings.spec.ts",
-    title: "billing form",
+    file: "sneakers.spec.ts",
+    title: "size picker",
     device: "Tablet",
     width: "1024px",
     occurrences: 0,
     noise: 0,
-    seed: 2,
   },
 ];
 
-/**
- * The row whose badge is hovered, its tooltip open. The second one, so the
- * tooltip hangs near the middle of the list rather than off its top corner.
- */
-const HOVERED = CHANGES[1]!;
+const SCRIPT = [0, 2, 1];
+const TIMES = [1600, 3200];
 
+/** The list, and what Argos knows about the change the reader selects. */
 export function FlakyIndicator() {
+  const {
+    ref,
+    value: current,
+    setValue: setCurrent,
+    isChosen,
+  } = useScript(SCRIPT, TIMES);
   return (
-    <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center gap-3 p-4">
-      <Card
-        shadow="high"
-        // Room on the right for the tooltip, which hangs off the hovered
-        // badge; the card and that room are centered together.
-        className={clsx(
-          "relative w-full max-w-108 md:mr-76",
-          "animate-slide-up-fade motion-reduce:animate-fade-in animate-duration-500 fill-mode-both",
-        )}
-      >
-        <div className="flex items-center justify-between gap-3 border-b-[0.5px] px-3 py-2">
-          <SmallTitle className="min-w-0">
-            <DotIndicator variant="danger" />
-            <span className="truncate">{CHANGES.length} changed tests</span>
-          </SmallTitle>
-          <Badge className="shrink-0">Build #11136</Badge>
-        </div>
-        <ol className="flex flex-col divide-y-[0.5px] px-1.5 py-1">
+    <SceneCard ref={ref}>
+      <SceneHeader>
+        <SmallTitle className="min-w-0">
+          <DotIndicator variant="danger" />
+          <span className="truncate">{CHANGES.length} changed tests</span>
+        </SmallTitle>
+        <Badge className="shrink-0">Build 12</Badge>
+      </SceneHeader>
+      <div className="grid min-h-0 flex-1 sm:grid-cols-[1.15fr_1fr]">
+        <ol className="flex flex-col gap-1 p-2">
           {CHANGES.map((change, index) => (
-            <ChangeRow
-              key={change.title}
-              index={index}
-              hovered={change === HOVERED}
-              {...change}
-            />
+            <li key={change.title} className="flex flex-1">
+              <ChangeRow
+                {...change}
+                isSelected={index === current}
+                onClick={() => setCurrent(index)}
+              />
+            </li>
           ))}
         </ol>
-      </Card>
-      {/* On phones the tooltip cannot hang off the list without leaving the
-          screen, so it follows the card instead. */}
-      <FlakyTooltip
-        occurrences={HOVERED.occurrences}
-        className={clsx(
-          "w-full max-w-108 md:hidden",
-          "animate-slide-up-fade animate-delay-500 motion-reduce:animate-fade-in animate-duration-500 fill-mode-both",
-        )}
-      />
-    </div>
+        <ScenePane className="p-5 sm:px-8">
+          <div aria-live={isChosen ? "polite" : "off"} className="w-full">
+            <Occurrences
+              key={current}
+              occurrences={CHANGES[current]!.occurrences}
+            />
+          </div>
+        </ScenePane>
+      </div>
+    </SceneCard>
   );
 }
 
 function ChangeRow(
-  props: (typeof CHANGES)[number] & {
-    index: number;
-    hovered: boolean;
+  props: Change & {
+    isSelected: boolean;
+    onClick: () => void;
   },
 ) {
   const {
@@ -118,106 +125,96 @@ function ChangeRow(
     occurrences,
     noise,
     seed,
-    index,
-    hovered,
+    isSelected,
+    onClick,
   } = props;
-  const flaky = occurrences > 1;
+  const isFlaky = occurrences > 1;
   return (
-    <li
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      onClick={onClick}
       className={clsx(
-        "flex items-center gap-3 rounded-lg px-2 py-2.5",
-        hovered && "bg-(--neutral-3)",
-        "animate-slide-up-fade motion-reduce:animate-fade-in animate-duration-500 fill-mode-both",
-        {
-          0: "animate-delay-100",
-          1: "animate-delay-200",
-          2: "animate-delay-300",
-          3: "animate-delay-[400ms]",
-        }[index],
+        "flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-200",
+        isSelected ? "bg-(--neutral-4)" : "hover:bg-(--neutral-3)",
       )}
     >
-      <ApplicationSVG
-        withChanges
+      <ProductShot
+        state="regression"
+        mask
         noise={noise}
         noiseSeed={seed}
         className="h-12 w-auto shrink-0 rounded border-[0.5px]"
       />
-      <div className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1">
         {/* On phones the file and the viewport width would push both lines
             into an ellipsis; the title and the device still name the test. */}
-        <div className="truncate text-xs font-medium">
-          <span className="max-sm:hidden">{file} › </span>
+        <span className="block truncate text-xs font-medium">
+          <span className="max-md:hidden">{file} › </span>
           {title}
-        </div>
-        <div className="mt-0.5 truncate text-xxs text-low">
+        </span>
+        <span className="mt-0.5 block truncate text-xxs text-low">
           {device}
           <span className="max-sm:hidden"> · {width}</span>
-        </div>
-      </div>
-      <span className="relative shrink-0">
-        <Chip
-          icon={flaky ? WavesIcon : CheckIcon}
-          variant={flaky ? "danger" : "success"}
-          className="text-xs"
-        >
-          {flaky ? `${occurrences} / ${TOTAL_BUILDS}` : "Stable"}
-        </Chip>
-        {hovered ? (
-          <>
-            <MousePointer2Icon
-              className={clsx(
-                "absolute -right-1.5 -bottom-2 size-4 fill-(--neutral-12) text-(--neutral-1)",
-                "animate-fade-in animate-delay-500 motion-reduce:animate-fade-in animate-duration-500 fill-mode-both",
-              )}
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-            <FlakyTooltip
-              occurrences={occurrences}
-              caret
-              className={clsx(
-                "absolute top-1/2 left-full z-10 ml-5 hidden w-68 -translate-y-1/2 md:block",
-                "animate-fade-in animate-delay-500 motion-reduce:animate-fade-in animate-duration-500 fill-mode-both",
-              )}
-            />
-          </>
-        ) : null}
+        </span>
       </span>
-    </li>
+      <Chip
+        icon={isFlaky ? WavesIcon : CheckIcon}
+        variant={isFlaky ? "danger" : "success"}
+        className="shrink-0 text-xs"
+      >
+        {isFlaky ? `${occurrences} / ${TOTAL_BUILDS}` : "Stable"}
+      </Chip>
+    </button>
   );
 }
 
-/**
- * What hovering the badge shows: the same sentence Argos uses, with the
- * numbers the badge abbreviates.
- */
-function FlakyTooltip(props: {
-  occurrences: number;
-  caret?: boolean;
-  className?: string;
-}) {
-  const { occurrences, caret, className } = props;
+/** The builds of the week, the ones that showed this very change in red. */
+function Occurrences(props: { occurrences: number }) {
+  const { occurrences } = props;
+  const isFlaky = occurrences > 1;
   return (
-    <Card
-      shadow="high"
-      className={clsx("flex flex-col gap-1.5 p-3 text-xs", className)}
-    >
-      {caret ? (
-        <span
-          className="absolute top-1/2 -left-1 size-2 -translate-y-1/2 rotate-45 border-b-[0.5px] border-l-[0.5px] bg-app"
-          aria-hidden="true"
-        />
-      ) : null}
-      <div className="flex items-center gap-1.5 font-medium">
-        <WavesIcon className="size-3.5 text-(--danger-10)" />
-        Test is flaky
+    <div>
+      <div className="text-xxs font-semibold text-low">
+        Same change, last 7 days
       </div>
-      <p className="text-low">
-        <strong className="font-medium text-default">
-          {occurrences} / {TOTAL_BUILDS} auto-approved builds
-        </strong>{" "}
-        showed exactly the same change in the last 7 days.
+      <div className="mt-1 font-accent text-5xl font-medium tabular-nums">
+        {occurrences}
+        <span className="text-2xl text-subtle"> / {TOTAL_BUILDS}</span>
+      </div>
+      <div aria-hidden className="mt-5 flex h-12 items-end gap-[3px]">
+        {Array.from({ length: TOTAL_BUILDS }, (_, build) => {
+          // Spread over the week: 5 and 28 have no common factor, so each
+          // build gets a rank of its own.
+          const isOccurrence = (build * 5) % TOTAL_BUILDS < occurrences;
+          return (
+            <span
+              key={build}
+              style={{ animationDelay: `${build * 18}ms` }}
+              className={clsx(
+                "flex-1 origin-bottom animate-grow-up rounded-xs motion-reduce:animate-none",
+                isOccurrence
+                  ? "h-full bg-(--danger-9)"
+                  : "h-1/3 bg-(--neutral-6)",
+              )}
+            />
+          );
+        })}
+      </div>
+      <div className="mt-5 flex items-center gap-1.5 text-sm font-medium">
+        {isFlaky ? (
+          <WavesIcon className="size-4 text-(--danger-10)" />
+        ) : (
+          <CheckIcon className="size-4 text-(--success-10)" />
+        )}
+        {isFlaky ? "This change is flaky" : "This change is new"}
+      </div>
+      {/* As tall with one line as with two. */}
+      <p className="mt-1 min-h-8 text-xs text-balance text-low">
+        {isFlaky
+          ? `${occurrences} of ${TOTAL_BUILDS} auto-approved builds showed the same one.`
+          : "No auto-approved build showed it. It needs a review."}
       </p>
-    </Card>
+    </div>
   );
 }

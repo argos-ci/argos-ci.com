@@ -1,16 +1,20 @@
 import { FlagOffIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
 
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Chip } from "@/components/Chip";
+import { ProductShot } from "@/components/ProductShot";
 
 export function IgnoreFromReviewIllustration() {
   return (
     <div className="relative flex w-full flex-col gap-3 p-3 text-xxs">
       <Toolbar />
       <div className="flex gap-2">
-        <ApplicationSVG className="rounded border-[0.5px] shadow-md/5" />
-        <ApplicationSVG
-          withChanges
+        <ProductShot
+          state="baseline"
+          className="rounded border-[0.5px] shadow-md/5"
+        />
+        <ProductShot
+          state="regression"
+          mask
           className="rounded border-[0.5px] shadow-md/5"
         />
       </div>
