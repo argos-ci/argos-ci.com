@@ -130,7 +130,7 @@ function SecondaryNavbar() {
                       icon={ScaleIcon}
                       color="cyan"
                       title="Test Balancing"
-                      description="CI shards that finish together"
+                      description="Faster tests, smaller CI bill"
                     />
                   </li>
                 </SectionList>

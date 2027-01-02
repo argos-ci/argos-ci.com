@@ -36,7 +36,8 @@ export const MEDIAN_DURATION = getMedian(
   TEST_FILES.map((file) => file.duration),
 );
 
-const TEST_MINUTES =
+/** What a run uses: the time its tests take, added up. */
+export const TEST_MINUTES =
   TEST_FILES.reduce((total, file) => total + file.duration, 0) / 60;
 export const TEST_MINUTES_PER_RUN = Math.round(TEST_MINUTES);
 /** The balanced runs a month of Pro covers, to the nearest ten. */
@@ -79,14 +80,25 @@ function place(shards: TestFile[][]): Split {
   return { files, ends, duration: Math.max(...ends) };
 }
 
-/** What `--shard` does on its own: as many tests each, in file order. */
+/**
+ * What `--shard` does on its own: as many tests each, in file order. A file
+ * goes to the shard its first test falls in, and the first shards take the
+ * tests that are left over (Playwright's `filterForShard`).
+ */
 function splitByCount(shardCount: number): Split {
-  const size = TEST_FILES.length / shardCount;
-  return place(
-    Array.from({ length: shardCount }, (_, shard) =>
-      TEST_FILES.slice(shard * size, (shard + 1) * size),
-    ),
-  );
+  const size = Math.floor(TEST_COUNT / shardCount);
+  const largerCount = TEST_COUNT % shardCount;
+  const largerTests = largerCount * (size + 1);
+  const shards = Array.from({ length: shardCount }, (): TestFile[] => []);
+  TEST_FILES.forEach((file, index) => {
+    const test = index * TESTS_PER_FILE;
+    const shard =
+      test < largerTests
+        ? Math.floor(test / (size + 1))
+        : largerCount + Math.floor((test - largerTests) / size);
+    shards[shard]!.push(file);
+  });
+  return place(shards);
 }
 
 /** What Argos does: longest first, each to the shard with the least work. */
@@ -114,6 +126,20 @@ export const SPLITS = {
 /** What balancing saves on each run, in seconds. */
 export const SAVED_DURATION = SPLITS.count.duration - SPLITS.time.duration;
 
+/** The fewest shards, split by count, that are done as early as Argos's. */
+function addShardsUntilAsFast(): Split {
+  for (let count = SHARD_COUNT; count <= TEST_FILES.length; count++) {
+    const split = splitByCount(count);
+    if (split.duration <= SPLITS.time.duration) {
+      return split;
+    }
+  }
+  throw new Error("No number of shards is as fast as balancing them");
+}
+
+/** The speed Argos gives, bought with machines. */
+export const MORE_SHARDS = addShardsUntilAsFast();
+
 /** The ways to a faster run, from the one the suite starts with. */
 export const SHARD_OPTIONS: {
   split: Split;
@@ -121,7 +147,7 @@ export const SHARD_OPTIONS: {
   isArgos?: boolean;
 }[] = [
   { split: SPLITS.count, note: "Split by count" },
-  { split: splitByCount(SHARD_COUNT * 2), note: "Split by count" },
+  { split: MORE_SHARDS, note: "Split by count" },
   { split: SPLITS.time, note: "Balanced", isArgos: true },
 ];
 
@@ -129,6 +155,10 @@ export const SHARD_OPTIONS: {
 export function getMachineTime(split: Split): number {
   return split.ends.reduce((total, end) => total + end, 0);
 }
+
+/** The share of the CI time that balancing saves, at the same speed. */
+export const SAVED_MACHINE_TIME =
+  1 - getMachineTime(SPLITS.time) / getMachineTime(MORE_SHARDS);
 
 /** As the app writes it: "9m 10s". */
 export function formatDuration(seconds: number): string {

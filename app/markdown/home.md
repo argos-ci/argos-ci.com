@@ -97,10 +97,11 @@ Machine-readable map: https://argos-ci.com/llms.txt
   and the argos-automation skill.
 - Learn more: https://argos-ci.com/automations
 
-## Test balancing: CI shards that finish together
+## Test balancing: run your tests faster, pay less for CI
 
 - Argos splits Playwright and Vitest shards by how long each test takes, not by
-  how many there are, so CI stops waiting for the slowest one. Add
+  how many there are, so CI stops waiting for the slowest one. A few balanced
+  machines are as fast as many split by count, and cost less. Add
   `balancing: true` to the Argos reporter and keep `--shard` as it is.
 - Works with any test of these frameworks, with or without screenshots.
 - Learn more: https://argos-ci.com/test-balancing

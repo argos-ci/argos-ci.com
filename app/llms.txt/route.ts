@@ -70,7 +70,7 @@ Pages on argos-ci.com are also available as markdown: send \`Accept: text/markdo
 ${pillarBullets}
 - [For AI agents](https://argos-ci.com/ai-agents): MCP server, CLI, agent skills, REST API, and how agents use each pillar
 - [Automations](https://argos-ci.com/automations): workflows on a project. On a build, a review, a regressed test or a schedule, post in Slack, Microsoft Teams or Discord, email, request a review, call a webhook, and follow up when nobody reviews in time
-- [Test balancing](https://argos-ci.com/test-balancing): splits Playwright and Vitest shards by how long each test takes, so they finish together, with one option in the Argos reporter
+- [Test balancing](https://argos-ci.com/test-balancing): splits Playwright and Vitest shards by how long each test takes, so they finish together: faster CI on fewer machines, with one option in the Argos reporter. Compares the cost on GitHub Actions, GitLab CI, CircleCI, Depot and Blacksmith
 - [Media sharing](https://argos-ci.com/media-sharing): standalone image and video upload with share links, ready-to-paste Markdown, and automatic pull request comments
 - [Pricing](https://argos-ci.com/pricing): Hobby (free) and Pro plans
 

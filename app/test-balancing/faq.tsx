@@ -15,6 +15,10 @@ import {
 } from "@/lib/constants";
 
 import { MIN_PLAYWRIGHT, MIN_VITEST } from "./configs";
+import { MORE_SHARDS, SAVED_MACHINE_TIME, SHARD_COUNT } from "./suite";
+
+/** On the example suite, to the percent. */
+const SAVED_SHARE = Math.round(SAVED_MACHINE_TIME * 100) / 100;
 
 export const TEST_BALANCING_QUESTIONS: FAQQuestion[] = [
   {
@@ -47,6 +51,36 @@ export const TEST_BALANCING_QUESTIONS: FAQQuestion[] = [
     ),
     textAnswer:
       "No. Playwright gives each shard the same number of tests, and Vitest the same number of files, however long they take. The shard that gets the slow ones finishes last, and your CI waits for it. You keep --shard with Argos: it only changes which tests each shard gets.",
+  },
+  {
+    name: "Will it lower my CI bill?",
+    answer: (
+      <p>
+        Yes, by running fewer machines. Balancing the shards you have makes CI
+        finish sooner for the same CI bill: your tests take as long in total,
+        and that is what your CI provider counts. The saving comes from the
+        machines you no longer need to go fast, each of which installs your
+        project before its first test. On the example of this page,{" "}
+        {SHARD_COUNT} balanced shards are as fast as {MORE_SHARDS.ends.length}{" "}
+        split by count, for <LocalPercentage value={SAVED_SHARE} /> less CI
+        time. The <Link href="#ci-cost">cost per CI provider</Link> includes the
+        test minutes Argos bills.
+      </p>
+    ),
+    textAnswer: `Yes, by running fewer machines. Balancing the shards you have makes CI finish sooner for the same CI bill: your tests take as long in total, and that is what your CI provider counts. The saving comes from the machines you no longer need to go fast, each of which installs your project before its first test. On the example of this page, ${SHARD_COUNT} balanced shards are as fast as ${MORE_SHARDS.ends.length} split by count, for ${SAVED_SHARE * 100}% less CI time. The <a href="/test-balancing#ci-cost">cost per CI provider</a> includes the test minutes Argos bills.`,
+  },
+  {
+    name: "I already use faster runners. Is it still useful?",
+    answer: (
+      <p>
+        Yes. Faster machines, such as those of Blacksmith or Depot, shorten
+        every test. They don&apos;t change which machine gets the slow ones, so
+        the others still wait for it. Argos works on any CI and any runner, and
+        the two add up.
+      </p>
+    ),
+    textAnswer:
+      "Yes. Faster machines, such as those of Blacksmith or Depot, shorten every test. They don't change which machine gets the slow ones, so the others still wait for it. Argos works on any CI and any runner, and the two add up.",
   },
   {
     name: "Which test frameworks does it support?",

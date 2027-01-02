@@ -26,6 +26,7 @@ import { getPillar } from "@/lib/pillars";
 import { BALANCING_AGENT_COMMANDS } from "./configs";
 import { TEST_BALANCING_QUESTIONS } from "./faq";
 import { AddShards } from "./features/AddShards";
+import { CiCost } from "./features/CiCost";
 import { FallbackLogs } from "./features/FallbackLogs";
 import { FileDurations } from "./features/FileDurations";
 import { OnePlan } from "./features/OnePlan";
@@ -35,6 +36,7 @@ import { ShardRace } from "./features/ShardRace";
 import { TimeSaved } from "./features/TimeSaved";
 import {
   formatDuration,
+  MORE_SHARDS,
   SETUP_DURATION,
   SHARD_COUNT,
   TEST_COUNT,
@@ -43,16 +45,16 @@ import {
 } from "./suite";
 
 /** The hero heading, also the headline of the page's social image. */
-const heroTitle = "Stop waiting for your slowest shard";
+const heroTitle = "Run your tests faster, pay less for CI";
 
 export const metadata: Metadata = getMetadata({
   title: "Test balancing",
   absoluteTitle: "Test balancing for Playwright and Vitest shards · Argos",
   ogTitle: heroTitle,
   subtitle:
-    "Playwright and Vitest shards split by time, not by count, so they finish together.",
+    "Playwright and Vitest shards split by time, not by count: the same speed on fewer machines.",
   description:
-    "Argos splits your Playwright and Vitest shards by how long each test takes, so they finish together and CI stops waiting for the slowest one. One option to add.",
+    "Argos splits your Playwright and Vitest shards by how long each test takes, so they finish together. Your tests run faster, on fewer CI machines to pay for. One option to add.",
   pathname: "/test-balancing",
 });
 
@@ -67,8 +69,10 @@ export default function Page() {
         description={
           <>
             Argos splits your Playwright and Vitest shards by how long each test
-            takes, not by how many there are. They finish together, and your CI
-            is done sooner on the machines you already pay for.
+            takes, so they finish together. In the example below, {SHARD_COUNT}{" "}
+            machines are as fast as {MORE_SHARDS.ends.length}, and you
+            don&apos;t pay for the other {MORE_SHARDS.ends.length - SHARD_COUNT}
+            .
           </>
         }
       />
@@ -90,6 +94,10 @@ export default function Page() {
       </section>
 
       <TrustedBy />
+
+      <AddShards />
+
+      <CiCost />
 
       <Setup />
 
@@ -146,8 +154,6 @@ export default function Page() {
         </FeatureGrid>
         <Container className="h-12 border-x" />
       </section>
-
-      <AddShards />
 
       <Pricing />
 

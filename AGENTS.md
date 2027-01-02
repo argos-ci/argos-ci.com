@@ -36,7 +36,7 @@ in the same commit.** The twins:
 | Blog & changelog                                                                              | derived automatically from their MDX, nothing to do                                                                                                                  |
 | `/compare/*` (`app/compare/*/page.tsx`)                                                       | derived from `app/compare/*/comparison.ts` + `faq.tsx` by `getCompareMarkdown()` in `lib/markdown.ts`, keep hero copy in the data module                             |
 | `/integrations/*` (`app/integrations/**`)                                                     | derived from `app/integrations/data/*.tsx` by `getIntegrationMarkdown()` in `lib/markdown.ts`: setup steps, the comparison table and the FAQ live in the data module |
-| `/test-balancing` (`app/test-balancing/**`)                                                   | `getTestBalancingMarkdown()` in `lib/markdown.ts`: prose hand-written, configs, example suite and FAQ from the page's `configs.ts`, `suite.ts` and `faq.tsx`         |
+| `/test-balancing` (`app/test-balancing/**`)                                                   | `getTestBalancingMarkdown()` in `lib/markdown.ts`: prose hand-written, configs, example suite, CI costs and FAQ from the page's `configs.ts`, `suite.ts`, `cost.ts` and `faq.tsx` |
 | `/security` (`app/security/page.tsx`)                                                         | `getSecurityMarkdown()` in `lib/markdown.ts`: prose hand-written, lists from the page's data modules                                                                 |
 | `/roadmap` (`app/roadmap/**`)                                                                 | `getRoadmapMarkdown()` in `lib/markdown.ts`, from the same data as the page (Linear projects + changelog)                                                            |
 | Site overview for agents                                                                      | `app/llms.txt/route.ts` (curated link map)                                                                                                                           |
@@ -212,7 +212,7 @@ here:
   those before writing a new article.
 - **Source every competitor fact** with its URL and the date checked
   (`sources`/`checkedAt` in compare and integration data, `lib/pricing.ts` for
-  prices). A price only our own site states is a price an assistant can't
+  prices, `lib/ci-pricing.ts` for CI machines). A price only our own site states is a price an assistant can't
   trust. If a vendor stops publishing a number, remove it.
 - **Say when the other tool wins.** Every comparison has a "Choose X if" list.
   No new self-ranked "best X" or "alternatives" posts; Google's spam policies

@@ -59,8 +59,8 @@ export function Pricing() {
             </strong>
             , which count toward your spend limit like screenshots.
           </Plan>
-          <Plan name="Enterprise" value="Yours" unit="set in your contract">
-            The number of test minutes your suites need, with everything in Pro.
+          <Plan name="Enterprise" value="Custom" unit="for your needs">
+            As many test minutes as your suites take, with everything in Pro.
           </Plan>
         </dl>
         <p className="border-t px-4 py-6 text-sm font-[450] text-low sm:px-10">

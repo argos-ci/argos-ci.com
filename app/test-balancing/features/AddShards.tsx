@@ -7,6 +7,7 @@ import { SectionDescription, SectionTitle } from "@/components/Typography";
 import {
   formatDuration,
   getMachineTime,
+  MORE_SHARDS,
   SETUP_DURATION,
   SHARD_COUNT,
   SHARD_OPTIONS,
@@ -14,8 +15,8 @@ import {
 import { MINUTE, MINUTE_LINES, toLength } from "./timeline";
 
 /**
- * The other way to a faster CI, twice the machines, against balancing the ones
- * you have. Each bar is a shard, on the scale of `ShardRace`.
+ * The other way to a faster CI, more machines, against balancing the ones you
+ * have. Each bar is a shard, on the scale of `ShardRace`.
  */
 export function AddShards() {
   return (
@@ -23,12 +24,15 @@ export function AddShards() {
       <Container noGutter className="border-x">
         <SectionHeader className="container-gutter">
           <SectionHeaderTexts>
-            <SectionTitle>Balance first, then add shards</SectionTitle>
+            <SectionTitle>
+              {SHARD_COUNT} machines, as fast as {MORE_SHARDS.ends.length}
+            </SectionTitle>
             <SectionDescription className="max-w-2xl">
-              Another shard is another machine that installs your project before
-              its first test, and the slow files still end up together. On this
-              suite, {SHARD_COUNT} balanced shards finish before{" "}
-              {SHARD_COUNT * 2} unbalanced ones.
+              The usual way to a faster CI is to add shards. Each one is another
+              machine that installs your project before its first test, and the
+              slow files still end up together. It takes{" "}
+              {MORE_SHARDS.ends.length} of them to do what {SHARD_COUNT} do once
+              balanced.
             </SectionDescription>
           </SectionHeaderTexts>
         </SectionHeader>
@@ -64,7 +68,7 @@ export function AddShards() {
               </dd>
               <dd
                 aria-hidden
-                className="flex h-16 flex-col justify-center gap-[3px] py-1 max-md:col-span-2 max-md:ml-4 md:order-2 md:h-full md:py-3"
+                className="flex h-22 flex-col justify-center gap-[3px] py-1 max-md:col-span-2 max-md:ml-4 md:order-2 md:h-full md:py-3"
                 style={MINUTE_LINES}
               >
                 {split.ends.map((end, shard) => (

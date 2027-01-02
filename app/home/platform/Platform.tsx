@@ -50,7 +50,7 @@ const ACROSS: Item[] = [
   },
   {
     name: "Test balancing",
-    short: "CI shards that finish together",
+    short: "Faster tests, smaller CI bill",
     href: "/test-balancing",
     icon: ScaleIcon,
     color: "cyan",

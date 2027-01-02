@@ -95,7 +95,7 @@ export const MAIN_SITEMAP_PAGES: readonly MainSitemapPage[] = [
   pillarPage("automations"),
   {
     path: "/test-balancing",
-    sources: ["app/test-balancing", "lib/constants.ts"],
+    sources: ["app/test-balancing", "lib/ci-pricing.ts", "lib/constants.ts"],
   },
   {
     path: "/integrations",
