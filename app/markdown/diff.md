@@ -189,16 +189,16 @@ argos build snapshots <build> --needs-review --json
 ```
 
 - **CLI.** `build get` and `build snapshots` are read-only and work with the
-  project token CI already has; `--needs-review --json` returns only the diffs
+  project API key CI already has; `--needs-review --json` returns only the diffs
   awaiting a decision. A `<build>` is a build number (with
   `--project owner/project`) or a full Argos build URL.
 - **MCP.** The Argos MCP server at https://mcp.argos-ci.com lets Claude Code,
   Grok Build (formerly Cursor), VS Code with Copilot, Codex CLI or Windsurf list builds and inspect
-  their screenshot diffs with the `projects:read` scope. Project tokens are not
-  accepted by MCP; authenticate with OAuth or a personal access token.
+  their screenshot diffs with the `projects:read` scope. Project API keys are not
+  accepted by MCP; authenticate with OAuth or a personal API key.
 - **Skills.** `npx skills add https://argos-ci.com` installs `argos-pr-review`,
   which finds the build, inspects snapshots as evidence and summarizes the
-  changes, and `argos-cli`, which teaches the commands, flags and token rules.
+  changes, and `argos-cli`, which teaches the commands, flags and API key rules.
 - **REST API.** The same data is available at https://api.argos-ci.com/v2
   (OpenAPI at https://api.argos-ci.com/v2/openapi.yaml). See
   https://argos-ci.com/docs/api-reference

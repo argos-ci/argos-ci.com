@@ -245,9 +245,9 @@ export default function Page() {
                 <SectionDescription>
                   The CLI runs wherever the agent has a terminal: your machine,
                   CI, a sandbox. The skills teach it the commands, the flags,
-                  the token rules, how to explain its visual changes, a complete
-                  pull-request review and how to build an automation, so you
-                  don&apos;t write the prompt.
+                  the API key rules, how to explain its visual changes, a
+                  complete pull-request review and how to build an automation,
+                  so you don&apos;t write the prompt.
                 </SectionDescription>
               </SectionHeaderTexts>
             </SectionHeader>
@@ -387,8 +387,8 @@ export default function Page() {
                   Everything the app does is at <Code>api.argos-ci.com/v2</Code>
                   : builds and their diffs, reviews, comments, tests and their
                   changes, deployments, projects, teams. One bearer token: a
-                  project token reads, a personal access token acts as a user.
-                  The OpenAPI 3.1 file is at <Code>/v2/openapi.yaml</Code>.
+                  project API key reads, a personal API key acts as a user. The
+                  OpenAPI 3.1 file is at <Code>/v2/openapi.yaml</Code>.
                 </>
               }
               href="/docs/api-reference"
