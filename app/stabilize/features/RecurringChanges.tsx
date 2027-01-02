@@ -1,9 +1,9 @@
 import clsx from "clsx";
 import { EyeOffIcon, RepeatIcon, SparkleIcon } from "lucide-react";
 
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
+import { ProductShot } from "@/components/ProductShot";
 
 /**
  * The changes list of a test page. A change is one exact visual difference,
@@ -89,8 +89,9 @@ function ChangeRow(props: (typeof CHANGES)[number] & { index: number }) {
         { 0: "", 1: "animate-delay-100", 2: "animate-delay-200" }[index],
       )}
     >
-      <ApplicationSVG
-        withChanges
+      <ProductShot
+        state="regression"
+        mask
         noise={noise}
         noiseSeed={seed}
         className={clsx(

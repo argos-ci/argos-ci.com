@@ -3,6 +3,7 @@ import {
   ARGOS_PRO_FLAT_SCREENSHOT_COUNT,
   ARGOS_STORYBOOK_SCREENSHOT_PRICE,
 } from "@/lib/constants";
+import { COMPETITORS, formatCheckedAt, TURBO_SNAP_SHARE } from "@/lib/pricing";
 
 import type { Comparison } from "../features";
 
@@ -19,7 +20,7 @@ export const comparison: Comparison = {
     snapshotTesting: { argos: "✔️", competitor: "❌" },
     deployments: { argos: "✔️", competitor: "Storybook only" },
     collaborativeReviews: { argos: "✔️", competitor: "✔️" },
-    agentReady: { argos: "✔️", competitor: "Docs-only MCP" },
+    agentReady: { argos: "✔️", competitor: "MCP (beta)" },
     playwrightDebugging: { argos: "✔️", competitor: "❌" },
     playwrightTestRetries: { argos: "✔️", competitor: "❌" },
     githubSso: { argos: "✔️", competitor: "✔️" },
@@ -28,7 +29,7 @@ export const comparison: Comparison = {
     githubLight: { argos: "✔️", competitor: "❌" },
     monitoringMode: { argos: "✔️", competitor: "✔️" },
     diffSensitivityPerScreenshot: { argos: "✔️", competitor: "✔️" },
-    spendManagement: { argos: "✔️", competitor: "❌" },
+    spendManagement: { argos: "✔️", competitor: "Alerts only" },
   },
   additionalFeatures: [
     {
@@ -45,8 +46,7 @@ export const comparison: Comparison = {
       competitor: "❌",
     },
   ],
-  pricingNote:
-    "Chromatic prices from chromatic.com/pricing (checked October 2026). The estimate assumes 80% of Storybook snapshots are TurboSnap copies, billed at a fifth.",
+  pricingNote: `Chromatic prices from chromatic.com/pricing (checked ${formatCheckedAt(COMPETITORS.chromatic.checkedAt)}). The estimate assumes ${TURBO_SNAP_SHARE * 100}% of Storybook snapshots are TurboSnap copies, billed at a fifth.`,
   chooseArgos: [
     "Your visual tests run in Playwright, Cypress or Vitest, not only Storybook.",
     "You want screenshots taken in your own CI browser, the one your tests already run in.",
@@ -79,5 +79,5 @@ export const comparison: Comparison = {
     },
     { label: "Chromatic MCP", href: "https://www.chromatic.com/docs/mcp" },
   ],
-  checkedAt: "2026-10-04",
+  checkedAt: "2027-01-02",
 };

@@ -2,7 +2,6 @@ import clsx from "clsx";
 import { ArrowUpRightIcon, GitPullRequestIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
-import { AgentTerminal } from "@/components/AgentTerminal";
 import { ArgosEmblem } from "@/components/ArgosEmblem";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
@@ -10,6 +9,7 @@ import { Chip } from "@/components/Chip";
 import { SmallTitle } from "@/components/Typography";
 
 import { LIVE_EXAMPLE_PR_URL, LIVE_EXAMPLE_SHARE_URL } from "../live-example";
+import { AgentTerminal } from "./AgentTerminal";
 import { Storefront } from "./Storefront";
 
 /**
@@ -69,8 +69,7 @@ export function MediaFlow() {
  *
  * The share link is the live example's real URL and actually opens it — the
  * one place in the session where the reader can step out of the illustration
- * and into the product. It is underlined for that reason; the plain accent
- * `Ref` used elsewhere marks a reference, and this is an exit.
+ * and into the product. It is underlined for that reason.
  *
  * It stops before the payoff on purpose. That the media reaches the pull
  * request is drawn twice already — the badge on the line and the card it points
@@ -81,36 +80,30 @@ function AgentSession(props: { className?: string }) {
   return (
     <AgentTerminal
       prompt="Add quick add-to-cart to the product grid"
-      activeKey="upload"
-      conversations={[
+      lines={[
         {
-          key: "upload",
-          lines: [
-            {
-              kind: "assistant",
-              text: "Done. Uploading a screenshot of the new grid.",
-            },
-            {
-              kind: "tool",
-              text: "argos media upload sneakers-listing.png --branch feat/quick-add-to-cart",
-            },
-            {
-              kind: "assistant",
-              text: (
-                <>
-                  No pull request yet, so it&apos;s staged on the branch:{" "}
-                  <a
-                    href={LIVE_EXAMPLE_SHARE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-(--violet-11) underline decoration-(--violet-8) underline-offset-2 hover:decoration-(--violet-11)"
-                  >
-                    app.argos-ci.com/m/mp21qmkhpe…
-                  </a>
-                </>
-              ),
-            },
-          ],
+          kind: "assistant",
+          text: "Done. Uploading a screenshot of the new grid.",
+        },
+        {
+          kind: "tool",
+          text: "argos media upload sneakers-listing.png --branch feat/quick-add-to-cart",
+        },
+        {
+          kind: "assistant",
+          text: (
+            <>
+              No pull request yet, so it&apos;s staged on the branch:{" "}
+              <a
+                href={LIVE_EXAMPLE_SHARE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-(--violet-11) underline decoration-(--violet-8) underline-offset-2 hover:decoration-(--violet-11)"
+              >
+                app.argos-ci.com/m/mp21qmkhpe…
+              </a>
+            </>
+          ),
         },
       ]}
       className={clsx(

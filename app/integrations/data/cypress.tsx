@@ -147,7 +147,7 @@ module.exports = defineConfig({
       description:
         "Before each capture, the SDK waits for fonts, images and `aria-busy` to settle, hides carets and scrollbars and pins sticky elements, so the same page gives the same pixels on every run.",
       href: "/docs/reference/cypress",
-      illustration: <Stabilization compact />,
+      illustration: <Stabilization />,
     },
     {
       title: "The verdict lands on the pull request",

@@ -2,8 +2,11 @@ import {
   ARGOS_PRO_FLAT_PRICE,
   ARGOS_PRO_FLAT_SCREENSHOT_COUNT,
 } from "@/lib/constants";
+import { formatCheckedAt } from "@/lib/pricing";
 
 import type { Comparison } from "../features";
+
+const CHECKED_AT = "2027-01-02";
 
 export const comparison: Comparison = {
   slug: "applitools",
@@ -13,17 +16,16 @@ export const comparison: Comparison = {
   description:
     "Choose Argos if you want deterministic pixel diffs you can inspect, a published monthly price and open-source code. Choose Applitools if you run very large cross-browser suites, want Visual AI to judge the noise, and an annual contract fits your budget.",
   migrationHref: "/docs/learn/how-to-guides/migrate-to-argos/from-applitools",
-  pricingNote:
-    "Applitools Starter is $667/month, paid annually, for 100,000 component or 1,000 page checkpoints (applitools.com/pricing, checked October 2026).",
+  pricingNote: `Applitools Starter is $667/month, paid annually, for 100,000 component or 1,000 page checkpoints (applitools.com/pricing, checked ${formatCheckedAt(CHECKED_AT)}).`,
   features: {
     pricing: {
       argos: `$${ARGOS_PRO_FLAT_PRICE}/mo`,
-      competitor: "From $667/mo",
+      competitor: "$667/mo, billed yearly",
     },
     snapshotTesting: { argos: "✔️", competitor: "❌" },
     deployments: { argos: "✔️", competitor: "❌" },
     collaborativeReviews: { argos: "✔️", competitor: "✔️" },
-    agentReady: { argos: "✔️", competitor: "MCP (Playwright)" },
+    agentReady: { argos: "✔️", competitor: "Via MCP" },
     playwrightDebugging: { argos: "✔️", competitor: "❌" },
     playwrightTestRetries: { argos: "✔️", competitor: "❌" },
     githubSso: { argos: "✔️", competitor: "❌" },
@@ -63,5 +65,5 @@ export const comparison: Comparison = {
       href: "https://applitools.com/docs/eyes/integrations/mcp-servers/applitools-mcp",
     },
   ],
-  checkedAt: "2026-10-04",
+  checkedAt: CHECKED_AT,
 };

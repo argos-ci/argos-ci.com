@@ -28,7 +28,7 @@ export const APPLITOOLS_QUESTIONS: FAQQuestion[] = [
   ),
   faq(
     "Can AI agents use Applitools and Argos?",
-    "Both have an MCP server. The Applitools Eyes MCP server sets up Eyes, adds checkpoints and fetches results, for Playwright in JavaScript and TypeScript. Argos has an [MCP server, a CLI and a REST API](/ai-agents) with JSON output, for any SDK, so an agent can inspect a build and submit a review.",
+    "Both have an MCP server. The Applitools Eyes MCP server reads results, reviews them and updates baselines; its tools that set up Eyes and add checkpoints support only Playwright. Argos has an [MCP server, a CLI and a REST API](/ai-agents) with JSON output, for any SDK, so an agent can inspect a build and submit a review.",
   ),
   faq(
     "How do I migrate from Applitools to Argos?",

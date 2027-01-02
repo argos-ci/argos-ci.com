@@ -2,11 +2,11 @@ import { GitBranchIcon, LockKeyholeIcon, RocketIcon } from "lucide-react";
 import Link from "next/link";
 
 import { muiDeploymentsQuote } from "@/app/assets/customers/library/mui";
-import { DeployUrlCard } from "@/app/deploy/features/DeployUrlCard";
 import { EnvironmentPromotion } from "@/app/deploy/features/EnvironmentPromotion";
 import { Button } from "@/components/Button";
 import { FeatureSection } from "@/components/feature-section/FeatureSection";
 
+import { DeployCommand } from "./features/DeployCommand";
 import { DeployPreview } from "./features/DeployPreview";
 
 export function Deploy() {
@@ -18,7 +18,7 @@ export function Deploy() {
           icon: <RocketIcon />,
           title: "One command, one URL",
           text: "argos deploy ./storybook-static uploads the build and prints an immutable URL. Share it with a reviewer or an agent: it always shows that exact build.",
-          main: <DeployUrlCard />,
+          main: <DeployCommand />,
           href: "/deploy",
         },
         {

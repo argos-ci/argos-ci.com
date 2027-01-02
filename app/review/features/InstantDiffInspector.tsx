@@ -1,10 +1,10 @@
 import clsx from "clsx";
 import { Columns2Icon, FocusIcon, ScanSearchIcon } from "lucide-react";
 
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { DotIndicator } from "@/components/DotIndicator";
+import { ProductShot } from "@/components/ProductShot";
 
 type PreviewVariant = "baseline" | "changes";
 
@@ -46,14 +46,19 @@ function DiffPreview(props: { variant: PreviewVariant }) {
         </span>
       </div>
 
-      <div className="relative overflow-hidden bg-app">
+      <div className="relative overflow-hidden rounded-md border-[0.5px] bg-app">
         <div>
-          <ApplicationSVG
-            className="size-full"
-            withChanges={variant === "changes"}
-            noise={variant === "changes" ? 0.5 : 0}
-            noiseSeed={variant === "changes" ? 3 : 2}
-          />
+          {variant === "changes" ? (
+            <ProductShot
+              className="size-full"
+              state="regression"
+              mask
+              noise={0.5}
+              noiseSeed={3}
+            />
+          ) : (
+            <ProductShot className="size-full" state="baseline" />
+          )}
           <ZoomLens tone={tone} />
           {variant === "changes" ? <HighlightRibbon /> : null}
         </div>

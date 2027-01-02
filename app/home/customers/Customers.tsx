@@ -28,12 +28,10 @@ export function Customers() {
             className="container-gutter text-center text-balance"
           >
             <SectionHeaderTexts>
-              <SectionTitle>
-                Chosen by fast-moving startups and enterprise teams
-              </SectionTitle>
+              <SectionTitle>Trusted by startups and enterprises</SectionTitle>
               <SectionDescription>
-                Hundreds of companies rely on Argos to catch visual bugs early,
-                speed up reviews and ship UI changes with confidence.
+                Hundreds of companies catch visual bugs early and ship UI
+                changes with confidence.
               </SectionDescription>
             </SectionHeaderTexts>
             <Button variant="outline" asChild>

@@ -13,14 +13,14 @@ export function CallToActionSection(props: {
     children = <ArgosEmblem className="mx-auto aspect-square size-24" />,
     description = (
       <>
-        See every change your team and your agents make. Review with confidence,
-        and merge faster.
+        Every change your team and your agents make, reviewed before it reaches
+        your users.
       </>
     ),
   } = props;
   return (
     <section className="[--glow-color:var(--primary-11)]">
-      <div className="relative h-28 bg-linear-to-b from-black from-72% to-(--glow-color)">
+      <div className="relative h-28 bg-linear-to-b from-night from-72% to-(--glow-color)">
         <Grid
           size={5}
           className="absolute inset-y-0 -left-[10vw] w-[120vw] mask-[linear-gradient(black,transparent)] text-(--primary-1) opacity-4 dark:opacity-5"
@@ -76,20 +76,20 @@ export function CallToActionSection(props: {
             {children ? <div className="mb-4">{children}</div> : null}
             <h2 className="mx-auto mb-4 max-w-2xl font-accent text-4xl font-bold text-balance md:text-5xl">
               <span className="bg-linear-to-r from-(--pink-10) to-(--violet-10) bg-clip-text text-balance text-transparent">
-                Supercharge
+                See it
               </span>{" "}
-              your product quality
+              before you merge it
             </h2>
             <p className="mx-auto max-w-sm text-lg font-medium text-balance text-low">
               {description}
             </p>
             <div className="mt-8 flex justify-center gap-4">
               <Button asChild>
-                <a href="https://app.argos-ci.com/signup">Sign up</a>
+                <a href="https://app.argos-ci.com/signup">Start for free</a>
               </Button>
               <Button variant="outline" asChild>
                 <a href="https://cal.com/gregberge" target="_blank">
-                  Request demo
+                  Get a demo
                 </a>
               </Button>
             </div>

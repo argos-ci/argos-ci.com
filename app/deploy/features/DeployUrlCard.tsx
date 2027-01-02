@@ -35,7 +35,7 @@ export function DeployUrlCard() {
           </span>
           <div className="min-w-0 flex-1">
             <div className="mb-0.5 text-xxs text-low uppercase">
-              Preview · pull/482
+              Preview · pull/4
             </div>
             <div className="flex items-center gap-1.5 font-mono text-xs">
               <span className="break-words text-(--teal-11)">
@@ -50,7 +50,7 @@ export function DeployUrlCard() {
           <span>Immutable URL, always this build</span>
           <span className="flex items-center gap-1 font-mono text-xxs">
             <GitBranchIcon className="size-3" />
-            feat/checkout
+            product-image
           </span>
         </div>
       </div>

@@ -309,6 +309,218 @@
   }
 
   /*
+    The night of the blog artwork: the homepage's agents section, the closing
+    call to action. Fixed in both themes: the night is always night.
+  */
+  --color-night: #070927;
+  --color-night-raised: #0f1240;
+  --color-night-line: #2b2f74;
+  --color-night-violet: #7b63ee;
+  --color-night-lilac: #c9bcff;
+  --color-night-text: #efeffb;
+  --color-night-low: #b3b7da;
+
+  /* The eye of app/home/diff/features/IrisEye.tsx: its ring turns, its blades
+     open and close. */
+  --animate-orbit: spin 60s linear infinite;
+  --animate-aperture: aperture 9s ease-in-out infinite;
+
+  @keyframes aperture {
+    0%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+    50% {
+      transform: rotate(38deg) scale(0.94);
+    }
+  }
+
+  /*
+    What iris finds, in the Diff cells of the homepage (app/home/diff), 9s
+    each. Layout shift: the whole page reads as changed, then the baseline
+    opens a gap where the banner was added and only the banner is left in red.
+    Changed words: plain text, then the marks sweep over the words that differ.
+  */
+  --animate-shift-gap: shiftGap 9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --animate-shift-noise: shiftNoise 9s ease infinite;
+  --animate-shift-label: shiftLabel 9s ease infinite;
+  --animate-word-mark: wordMark 9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+
+  @keyframes shiftGap {
+    0%,
+    16%,
+    100% {
+      transform: translateY(calc(var(--shift) * -1));
+    }
+    30%,
+    94% {
+      transform: none;
+    }
+  }
+
+  @keyframes shiftNoise {
+    0%,
+    18%,
+    100% {
+      opacity: 0.24;
+    }
+    32%,
+    94% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes shiftLabel {
+    0%,
+    30%,
+    96%,
+    100% {
+      opacity: 0;
+    }
+    36%,
+    92% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes wordMark {
+    0%,
+    14%,
+    100% {
+      background-size: 0% 100%;
+    }
+    26%,
+    96% {
+      background-size: 100% 100%;
+    }
+  }
+
+  /* The robot of app/home/agents/Robot.tsx: its eyes, its head. */
+  --animate-blink: blink 5s ease infinite;
+  --animate-bob: bob 5s ease-in-out infinite;
+
+  @keyframes bob {
+    50% {
+      transform: translateY(3px) rotate(-1.5deg);
+    }
+  }
+
+  @keyframes blink {
+    0%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+    97% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  /* A screenshot or a result going along a line of the grid, then a pause: a
+     fifth of a straight line in the hero (app/home/hero/HeroSignals.tsx), a
+     dash of "0.2 2" on a path of length 1 where lines turn
+     (app/home/integrations/Integrations.tsx). */
+  --animate-signal: signal 4s cubic-bezier(0.5, 0, 0.5, 1) infinite backwards;
+  --animate-signal-path: signalPath 4s cubic-bezier(0.5, 0, 0.5, 1) infinite
+    backwards;
+
+  @keyframes signal {
+    0% {
+      transform: translateY(-100%);
+    }
+    40%,
+    100% {
+      transform: translateY(500%);
+    }
+  }
+
+  @keyframes signalPath {
+    0% {
+      stroke-dashoffset: 0.21;
+    }
+    40%,
+    100% {
+      stroke-dashoffset: -1.01;
+    }
+  }
+
+  /* The time left on a tab (components/Countdown.tsx, which sets how long). */
+  --animate-countdown: countdown linear both;
+
+  @keyframes countdown {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  /* A viewfinder locking on what it frames (components/Viewfinder.tsx). */
+  --animate-focus: focus 900ms var(--ease-outer) both;
+
+  @keyframes focus {
+    from {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  /* Dashes moving along a path, one "2 5" period at a time. */
+  --animate-dashes: dashes 700ms linear infinite;
+
+  @keyframes dashes {
+    to {
+      stroke-dashoffset: -7;
+    }
+  }
+
+  /* Rendering noise, never the same twice (components/ProductShot.tsx). */
+  --animate-noise: noise 2.4s ease-in-out infinite;
+
+  @keyframes noise {
+    50% {
+      opacity: 0.15;
+    }
+  }
+
+  /* The film strip of app/home/stabilize/features/PlaywrightTrace.tsx, played
+     up to the failure. */
+  --animate-playhead: playhead 1.8s cubic-bezier(0.5, 0, 0.2, 1) both;
+
+  @keyframes playhead {
+    from {
+      left: 2%;
+    }
+  }
+
+  /* The merge of app/deploy/features/EnvironmentPromotion.tsx: the arrow
+     pushes, and production goes from the old page to the preview's. */
+  --animate-promote: promote 8s ease infinite;
+  --animate-promote-push: promotePush 8s ease infinite;
+
+  @keyframes promotePush {
+    0%,
+    16%,
+    30%,
+    100% {
+      transform: none;
+    }
+    23% {
+      transform: translateX(6px);
+    }
+  }
+
+  @keyframes promote {
+    0%,
+    24%,
+    100% {
+      opacity: 1;
+    }
+    30%,
+    95% {
+      opacity: 0;
+    }
+  }
+
+  /*
     The phone review loop on /review (app/review/features/PhoneReview.tsx), 10s:
     snapshot A is accepted (press, fill, stamp, ring), slides out for B, then B
     is accepted and slides out for A, which lands where the loop starts.

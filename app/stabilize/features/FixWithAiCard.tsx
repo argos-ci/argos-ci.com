@@ -2,11 +2,11 @@
 
 import clsx from "clsx";
 import { CheckIcon, ClipboardIcon, SparklesIcon } from "lucide-react";
-import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { SmallTitle } from "@/components/Typography";
+import { useCopy } from "@/components/useCopy";
 
 /**
  * What the test page's "Fix with AI" card hands to a coding agent: the test,
@@ -26,22 +26,7 @@ If a change cannot be made deterministic, ignore it instead.`;
 const AGENTS = ["Claude Code", "Codex", "Grok Build", "any agent"];
 
 export function FixWithAiCard() {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) {
-      return;
-    }
-    const id = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(id);
-  }, [copied]);
-
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(PROMPT).then(
-      () => setCopied(true),
-      () => {},
-    );
-  };
+  const { copied, copy } = useCopy();
 
   return (
     <Card
@@ -53,7 +38,7 @@ export function FixWithAiCard() {
         <SmallTitle>Fix with AI</SmallTitle>
         <button
           type="button"
-          onClick={handleCopy}
+          onClick={() => copy(PROMPT)}
           className={clsx(
             "text-xxs ml-auto inline-flex cursor-pointer items-center gap-1 rounded-lg border-[0.5px] px-2 py-1 font-medium transition",
             copied

@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { CallToActionSection } from "@/components/CallToActionSection";
 import { FeaturedSDKsSection } from "@/components/featured-sdk/FeaturedSDKs";
 import { JsonLd } from "@/components/JsonLd";
+import { PauseOffscreenLoops } from "@/components/PauseOffscreenLoops";
 import { RedirectIfCookie } from "@/components/RedirectIfCookie";
 import {
   defaultDescription,
@@ -24,6 +25,7 @@ import { Deploy } from "./home/deploy/Deploy";
 import { Diff } from "./home/diff/Diff";
 import { Hero } from "./home/hero/Hero";
 import { Integrations } from "./home/integrations/Integrations";
+import { Platform } from "./home/platform/Platform";
 import { Review } from "./home/review/Review";
 import { Stabilize } from "./home/stabilize/Stabilize";
 
@@ -39,14 +41,16 @@ export default function Page() {
   return (
     <>
       <RedirectIfCookie />
+      <PauseOffscreenLoops />
       <Hero />
       <TrustedBy />
+      <Platform />
       <Diff />
       <Review />
+      <Agents />
       <Automations />
       <Stabilize />
       <Deploy />
-      <Agents />
       <Integrations />
       <FeaturedSDKsSection />
       <Cost />

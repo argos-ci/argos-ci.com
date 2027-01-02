@@ -1,14 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronRightIcon } from "lucide-react";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Countdown } from "@/components/Countdown";
 import { useInViewport } from "@/components/useInViewport";
 import { usePrefersReducedMotion } from "@/components/usePrefersReducedMotion";
 
-import { BORDER_BG_COLORS, type FeatureColor, TEXT_COLORS } from "./colors";
+import { BORDER_BG_COLORS, type FeatureColor } from "./colors";
+import { LearnMoreLink } from "./LearnMoreLink";
 
 export type Feature = {
   key: string;
@@ -39,7 +39,6 @@ export function FeaturesCarousel(props: {
   const [isUserStopped, setIsUserStopped] = useState(false);
   // Reduced motion is the reader taking control before the first advance.
   const isStopped = usePrefersReducedMotion() || isUserStopped;
-  const [start, setStart] = useState(() => Date.now());
   const [state, setState] = useState(getInitialState);
   const move = useCallback((to: number) => {
     setState((state) => {
@@ -64,7 +63,6 @@ export function FeaturesCarousel(props: {
     if (isStopped || !inViewport) {
       return;
     }
-    setStart(Date.now());
     const timeout = window.setTimeout(() => {
       const next = state.index === total - 1 ? 0 : state.index + 1;
       move(next);
@@ -113,7 +111,7 @@ export function FeaturesCarousel(props: {
                 setIsUserStopped(true);
                 move(index);
               }}
-              className="relative flex cursor-pointer flex-col px-6 text-sm transition-opacity duration-300 data-[current=false]:opacity-50 data-[current=false]:hover:opacity-90 md:max-w-56 md:pr-0"
+              className="relative flex cursor-pointer flex-col px-6 text-sm transition-opacity duration-300 data-[current=false]:opacity-65 data-[current=false]:hover:opacity-100 md:max-w-56 md:pr-0"
             >
               <div
                 className={clsx(
@@ -123,8 +121,11 @@ export function FeaturesCarousel(props: {
                     : "bg-(--border-color-base)",
                 )}
               />
-              {isCurrent && !isStopped && (
-                <Progress color={color} start={start} />
+              {isCurrent && !isStopped && inViewport && (
+                <Countdown
+                  duration={DURATION}
+                  className={clsx("w-px", BORDER_BG_COLORS[color])}
+                />
               )}
               {/* Rendered as a child, not cloned: the icon element is created
                   by a server component, and React Flight may hand it to this
@@ -135,16 +136,11 @@ export function FeaturesCarousel(props: {
               </span>
               <div className="mt-2 mb-3 font-medium">{feature.title}</div>
               <p className="text-low">{feature.text}</p>
-              <Link
+              <LearnMoreLink
                 href={feature.href}
-                className={clsx(
-                  "group mt-2 inline-block text-sm font-medium",
-                  TEXT_COLORS[color],
-                )}
-              >
-                Learn more
-                <ChevronRightIcon className="-mt-px ml-0.5 inline size-4 transition group-hover:translate-x-1 group-focus:translate-x-1" />
-              </Link>
+                color={color}
+                className="mt-2"
+              />
             </div>
           );
         })}
@@ -195,40 +191,12 @@ function FeaturePanel(props: {
         role="presentation"
         className={clsx(
           "flex min-w-0 cursor-default items-center justify-center select-none max-sm:w-full sm:absolute sm:inset-0",
-          mountKey >= 1 ? null : "opacity-0",
+          // Waits for the reader, to play its entrance in front of them.
+          mountKey >= 1 ? null : "opacity-0 motion-reduce:opacity-100",
         )}
       >
         {children}
       </div>
     </div>
-  );
-}
-
-function Progress(props: { start: number; color: FeatureColor }) {
-  const { start, color } = props;
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    let raf: number;
-    const loop = () => {
-      raf = requestAnimationFrame(() => {
-        const now = Date.now();
-        const elapsed = now - start;
-        setValue(Math.min(100, Math.round((elapsed / DURATION) * 100) + 1));
-        loop();
-      });
-    };
-    loop();
-    return () => cancelAnimationFrame(raf);
-  }, [start]);
-  return (
-    <div
-      className={clsx(
-        "absolute inset-y-0 left-0 w-px origin-top",
-        BORDER_BG_COLORS[color],
-      )}
-      style={{
-        transform: `scaleY(${value}%)`,
-      }}
-    />
   );
 }

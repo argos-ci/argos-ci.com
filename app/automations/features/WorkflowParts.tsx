@@ -13,8 +13,7 @@ import {
   ZapIcon,
 } from "lucide-react";
 
-import { slack } from "@/app/assets/brands/library";
-import msteams from "@/app/home/integrations/assets/msteams.svg";
+import { microsoftTeams, slack } from "@/app/assets/brands/library";
 import { Chip } from "@/components/Chip";
 import { DiscordIcon } from "@/components/icons/DiscordIcon";
 import { ThemeImage } from "@/components/ThemeImage";
@@ -27,7 +26,7 @@ import { SmallTitle } from "@/components/Typography";
 export const STEP_ICONS = {
   trigger: <ZapIcon className="text-(--primary-11)" />,
   slack: <ThemeImage src={slack.logo} alt="" />,
-  teams: <ThemeImage src={msteams} alt="" />,
+  teams: <ThemeImage src={microsoftTeams.logo} alt="" />,
   discord: <DiscordIcon className="text-[#5865F2]" />,
   webhook: <WebhookIcon />,
   requestReview: <UserPlusIcon />,

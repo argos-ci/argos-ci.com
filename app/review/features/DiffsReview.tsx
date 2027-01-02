@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 
 import { github } from "@/app/assets/brands/library";
 import { andrewAvatar, ninaAvatar } from "@/app/assets/people/library";
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
 import { DotIndicator } from "@/components/DotIndicator";
+import { ProductShot } from "@/components/ProductShot";
 import { ThemeImage } from "@/components/ThemeImage";
 import { SmallTitle } from "@/components/Typography";
 
@@ -231,7 +231,10 @@ function DiffPanel(props: { label: string; variant: SneakerVariant }) {
       <div className="relative">
         <div className="relative overflow-hidden rounded-xl border">
           <div className="relative aspect-4/3 p-4">
-            <ApplicationSVG withChanges={variant === "diff"} />
+            <ProductShot
+              state={variant === "diff" ? "regression" : "baseline"}
+              mask={variant === "diff"}
+            />
           </div>
         </div>
       </div>
@@ -251,7 +254,7 @@ function MiniPreview(props: { variant: SneakerVariant }) {
       )}
     >
       <div className="w-full p-1">
-        <ApplicationSVG />
+        <ProductShot state="baseline" />
       </div>
     </div>
   );

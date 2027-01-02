@@ -131,7 +131,7 @@ export default function Page() {
                 </>
               }
               href="/docs/reference/playwright#api-overview"
-              illustration={<Stabilization compact />}
+              illustration={<Stabilization />}
             />
             <FeatureGridFeature
               title="A mask and a score, not a guess"

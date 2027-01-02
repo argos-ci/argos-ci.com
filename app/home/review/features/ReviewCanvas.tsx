@@ -7,10 +7,10 @@ import {
 } from "lucide-react";
 
 import { andrewAvatar, ninaAvatar } from "@/app/assets/people/library";
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { DotIndicator } from "@/components/DotIndicator";
+import { ProductShot } from "@/components/ProductShot";
 import { ThemeImage, type ThemeImageProps } from "@/components/ThemeImage";
 import { SmallTitle } from "@/components/Typography";
 
@@ -36,8 +36,8 @@ function Toolbar() {
     <div className="flex items-center justify-between gap-3 border-b-[0.5px] px-3 py-2">
       <SmallTitle className="min-w-0">
         <GitPullRequestArrowIcon className="size-3.5 shrink-0 text-(--pink-11)" />
-        <span className="truncate">checkout-summary</span>
-        <span className="shrink-0 text-low">#482</span>
+        <span className="truncate">enlarge the product image</span>
+        <span className="shrink-0 text-low">#4</span>
       </SmallTitle>
       <div className="flex shrink-0 items-center gap-2">
         <Badge className="gap-1.5 border-(--success-7) text-xxs text-(--success-11) max-sm:hidden">
@@ -55,7 +55,7 @@ function Toolbar() {
 
 function Panes() {
   return (
-    <div className="grid grid-cols-2 gap-3 bg-subtle p-4 max-md:border-b-[0.5px] max-sm:hidden md:gap-4 md:border-r-[0.5px] md:p-6">
+    <div className="grid grid-cols-2 content-center gap-3 bg-subtle p-4 max-md:border-b-[0.5px] max-sm:hidden md:gap-4 md:border-r-[0.5px] md:p-6">
       <Pane tone="baseline" />
       <Pane tone="changes" />
     </div>
@@ -77,7 +77,11 @@ function Pane(props: { tone: "baseline" | "changes" }) {
         {isChanges ? "Changes" : "Baseline"}
       </div>
       <div className="relative">
-        <ApplicationSVG withChanges={isChanges} className="w-full" />
+        <ProductShot
+          state={isChanges ? "regression" : "baseline"}
+          mask={isChanges}
+          className="w-full rounded-lg border-[0.5px] shadow-xs"
+        />
         {isChanges ? <Pin /> : null}
       </div>
     </div>
@@ -88,7 +92,8 @@ function Pin() {
   return (
     <span
       className="absolute -translate-x-1/2 -translate-y-1/2"
-      style={{ left: "50%", top: "73%" }}
+      // Right of the price the change lost.
+      style={{ left: "84%", top: "36%" }}
       aria-hidden
     >
       <span className="absolute inset-0 animate-ping rounded-full bg-(--pink-9) opacity-40" />
@@ -157,8 +162,8 @@ const ACTIVITY: ActivityEvent[] = [
     time: "8m ago",
     comment: (
       <>
-        <span className="text-(--violet-11)">@Andrew</span> Price tag is hidden
-        on mobile
+        <span className="text-(--violet-11)">@Andrew</span> The larger picture
+        looks good, but the price is gone
       </>
     ),
     pin: 1,
@@ -193,6 +198,7 @@ function Activity() {
           <ActivityRow
             key={`${event.name}-${event.time}`}
             event={event}
+            index={index}
             last={index === ACTIVITY.length - 1}
           />
         ))}
@@ -209,11 +215,18 @@ function Activity() {
   );
 }
 
-function ActivityRow(props: { event: ActivityEvent; last: boolean }) {
-  const { event, last } = props;
+function ActivityRow(props: {
+  event: ActivityEvent;
+  index: number;
+  last: boolean;
+}) {
+  const { event, index, last } = props;
   const kind = EVENT_KINDS[event.kind];
   return (
-    <li className="relative flex gap-2.5">
+    <li
+      style={{ animationDelay: `${300 + index * 350}ms` }}
+      className="relative flex animate-slide-up-fade gap-2.5 animate-duration-500 fill-mode-both motion-reduce:animate-none"
+    >
       {/* The rail runs from under this avatar into the gap below, so it stops
           at the last event rather than trailing off the end of the list. */}
       {last ? null : (

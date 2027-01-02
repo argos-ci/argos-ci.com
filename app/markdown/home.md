@@ -11,9 +11,14 @@ Machine-readable map: https://argos-ci.com/llms.txt
 
 - Deterministic pixel diffing with iris, Argos's open-source diff engine (not AI), with
   capture defaults that wait for fonts and images, hide carets and scrollbars
-  and pause GIFs, so a diff is a real change. Content that only moved, such as
-  a page pushed down by a banner, is lined up side by side and left out of the
-  changes.
+  and pause GIFs, so a diff is a real change.
+- Layout shifts, lined up: when a banner pushes the page down, iris finds what
+  only moved and lines the two screenshots up, so the banner is the one change
+  you see
+  ([how it works](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#layout-shifts)).
+- Changed words, highlighted: when a text changes, iris picks out the words,
+  red for the ones that are gone and green for the new ones
+  ([how it works](https://argos-ci.com/docs/learn/platform-fundamentals/how-argos-detects-visual-differences#changed-words)).
 - Diff sensitivity you choose: five presets from `strict` to `relaxed`
   (`standard` by default), or your own detectors, for the project or per
   screenshot with the SDK's `diff` option.
@@ -87,8 +92,16 @@ Machine-readable map: https://argos-ci.com/llms.txt
   and the argos-automation skill.
 - Learn more: https://argos-ci.com/automations
 
-## Built for AI agents
+## For AI agents: your agents check their own work
 
+They read what their change did, fix what they broke, show their work, and
+only bring you what's left.
+
+- Agents fix what they broke: when Argos surfaces a change nobody asked for,
+  the agent reads the build (`argos build snapshots <build> --needs-review`),
+  corrects it and pushes again.
+- You only review what's left: the regressions an agent catches never reach
+  you, and what lands in your queue is the change that needs a human.
 - Every pillar is reachable from the CLI (`@argos-ci/cli`), the
   [MCP server](https://argos-ci.com/docs/agents/mcp-server) at
   https://mcp.argos-ci.com (OAuth or personal access token) and the REST API
@@ -96,8 +109,8 @@ Machine-readable map: https://argos-ci.com/llms.txt
 - `npx skills add https://argos-ci.com` installs the argos-cli,
   argos-pr-review, argos-upload and argos-automation skills for Claude Code,
   Codex, Grok Build (formerly Cursor) and other skill-compatible agents.
-- Agents show their work: `argos media upload` puts a screenshot or a
-  recording on the pull request
+- Agents show their work: `argos deploy` puts a live preview on the pull
+  request, and `argos media upload` a screenshot or a recording
   ([media sharing](https://argos-ci.com/media-sharing)).
 - Learn more: https://argos-ci.com/ai-agents
 
@@ -109,11 +122,12 @@ Trusted by teams like Google, Meta, The Economist, Red Bull, Qonto,
 ClickHouse, GitBook, Pydantic, Attio and Doctolib
 ([customers](https://argos-ci.com/customers)).
 
-## Pricing
+## Pricing: costs less, does more
 
-Cut visual testing costs, not coverage: 5,000 free screenshots per month on
-Hobby (Storybook and static deployments included), transparent per-screenshot
-pricing on Pro (see [pricing](https://argos-ci.com/pricing)).
+<!-- pricing -->
+
+Every Argos plan includes Storybook and static deployments. All plans:
+[pricing](https://argos-ci.com/pricing).
 
 ## For agents
 

@@ -34,7 +34,7 @@ to the pull request. The Hobby plan includes Storybook and static deployments.
 - **Deployment URL** `https://<project>-<random>-<account>.argos-ci.live`:
   immutable, one per deployment.
 - **Branch URL** `https://<project>-<branch>-<account>.argos-ci.live`, for
-  example `https://storybook-feat-checkout-acme.argos-ci.live`: follows the
+  example `https://storybook-product-image-acme.argos-ci.live`: follows the
   latest deployment on that branch. Useful in pull request templates and
   review checklists.
 - **Production domain** `https://<slug>.argos-ci.live`: serves the latest

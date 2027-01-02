@@ -165,7 +165,7 @@ jobs:
       description:
         "Before each capture, the SDK waits for fonts, images and `aria-busy` to settle, hides carets and scrollbars, pauses GIFs on their first frame and pins sticky elements. The same page gives the same pixels on every run.",
       href: "/docs/reference/playwright#api-overview",
-      illustration: <Stabilization compact />,
+      illustration: <Stabilization />,
     },
     {
       title: "Failed tests come with their trace",

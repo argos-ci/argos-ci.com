@@ -63,7 +63,7 @@ export function DeployPrComment() {
               </Chip>
             </Td>
             <Td className="hidden text-low sm:table-cell">
-              Preview · feat/checkout
+              Preview · product-image
             </Td>
           </tr>
         </Table>

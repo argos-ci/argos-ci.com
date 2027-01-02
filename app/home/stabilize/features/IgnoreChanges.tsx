@@ -9,11 +9,11 @@ import {
 } from "lucide-react";
 import type { ComponentPropsWithRef, ComponentPropsWithoutRef } from "react";
 
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { ContainedIcon } from "@/components/ContainedIcon";
 import { DotIndicator } from "@/components/DotIndicator";
+import { ProductShot } from "@/components/ProductShot";
 import { SmallTitle } from "@/components/Typography";
 
 /**
@@ -52,7 +52,11 @@ export function IgnoreChanges() {
           </Badge>
         </Header>
 
-        <ApplicationSVG withChanges />
+        <ProductShot
+          state="regression"
+          mask
+          className="w-full rounded-md border-[0.5px]"
+        />
       </BuildCard>
 
       {/* Phones: the action alone, on the line between the two builds. */}
@@ -94,7 +98,11 @@ export function IgnoreChanges() {
         </Header>
 
         <div className="relative">
-          <ApplicationSVG withChanges="success" />
+          <ProductShot
+            state="regression"
+            mask="success"
+            className="w-full rounded-md border-[0.5px]"
+          />
 
           <div className="pointer-events-none absolute right-2 bottom-2">
             <Badge>

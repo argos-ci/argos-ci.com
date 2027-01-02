@@ -4,68 +4,58 @@ import clsx from "clsx";
 import { AlertTriangleIcon, CheckIcon, type LucideIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { ContainedIcon } from "@/components/ContainedIcon";
 import { DotIndicator } from "@/components/DotIndicator";
+import { ProductShot } from "@/components/ProductShot";
 import { SmallTitle } from "@/components/Typography";
 
 /**
  * What the SDK's capture defaults do to a screenshot: the same page captured
  * raw, full of rendering noise, and captured deterministically, with only the
- * real change left.
- *
- * `compact` fits the illustration in a feature-grid cell: tighter gaps, a
- * smaller engine that only appears from `lg`, and stacked card headers.
+ * real change left. The engine in the middle only appears where there is room
+ * for it.
  */
-export function Stabilization(props: { compact?: boolean }) {
-  const { compact = false } = props;
+export function Stabilization() {
   return (
-    <div
-      className={clsx(
-        "relative flex w-full max-w-4xl items-center justify-center",
-        compact ? "gap-2 p-4" : "gap-2 p-5 md:gap-10",
-      )}
-    >
-      <Funnel
-        className={clsx(
-          "absolute left-1/2 z-0 size-75 -translate-x-1/2 animate-fade-in animate-delay-200 animate-duration-500 fill-mode-both",
-          compact ? "hidden lg:flex" : "hidden md:flex",
-        )}
-      />
+    <div className="relative flex w-full max-w-4xl items-center justify-center gap-2 p-4">
+      <Funnel className="absolute left-1/2 z-0 hidden size-75 -translate-x-1/2 animate-fade-in animate-delay-200 animate-duration-500 fill-mode-both lg:flex" />
 
       <CaptureCard
-        compact={compact}
         icon={AlertTriangleIcon}
         variant="danger"
         title="Raw capture"
         count="34 diffs"
         pulse
       >
-        <ApplicationSVG noise={1} withChanges />
+        <ProductShot
+          noise={1}
+          state="regression"
+          mask
+          className="w-full rounded-md border-[0.5px]"
+        />
       </CaptureCard>
 
-      <Engine
-        compact={compact}
-        className={compact ? "hidden lg:block" : "hidden md:block"}
-      />
+      <Engine />
 
       <CaptureCard
-        compact={compact}
         icon={CheckIcon}
         variant="success"
         title="Deterministic capture"
         count="2 diffs"
       >
-        <ApplicationSVG withChanges="success" />
+        <ProductShot
+          state="regression"
+          mask="success"
+          className="w-full rounded-md border-[0.5px]"
+        />
       </CaptureCard>
     </div>
   );
 }
 
 function CaptureCard(props: {
-  compact: boolean;
   icon: LucideIcon;
   variant: "danger" | "success";
   title: string;
@@ -73,18 +63,11 @@ function CaptureCard(props: {
   pulse?: boolean;
   children: React.ReactNode;
 }) {
-  const { compact, icon, variant, title, count, pulse, children } = props;
+  const { icon, variant, title, count, pulse, children } = props;
   return (
     <Card className="relative flex flex-1 animate-slide-up-fade flex-col gap-3 p-3 animate-duration-500 fill-mode-both motion-reduce:animate-fade-in">
-      <div
-        className={clsx(
-          "flex gap-2",
-          compact
-            ? "flex-col items-start"
-            : "flex-col items-center justify-between md:flex-row",
-        )}
-      >
-        <SmallTitle className={clsx(compact && "lg:whitespace-nowrap")}>
+      <div className="flex flex-col items-start gap-2">
+        <SmallTitle className="lg:whitespace-nowrap">
           <ContainedIcon variant={variant} icon={icon} />
           {title}
         </SmallTitle>
@@ -109,49 +92,30 @@ function CaptureCard(props: {
   );
 }
 
-function Engine(props: { compact: boolean; className?: string }) {
-  const { compact, className } = props;
+function Engine() {
   return (
-    <Card
-      className={clsx(
-        "relative animate-zoom-in animate-delay-100 animate-duration-500 fill-mode-both motion-reduce:animate-fade-in",
-        compact ? "p-1.5" : "p-5",
-        className,
-      )}
-    >
+    <Card className="relative hidden animate-zoom-in p-1.5 animate-delay-100 animate-duration-500 fill-mode-both motion-reduce:animate-fade-in lg:block">
       <div
         className="pointer-events-none absolute inset-0 grid place-items-center"
         aria-hidden="true"
       >
-        <div
-          className={clsx(
-            "animate-pulse rounded-full bg-(--primary-9)/15 blur-xl",
-            compact ? "size-16" : "size-24",
-          )}
-        />
+        <div className="size-16 animate-pulse rounded-full bg-(--primary-9)/15 blur-xl" />
       </div>
       <div
-        className={clsx(
-          "relative flex items-center justify-center rounded-full border border-(--primary-6) bg-[radial-gradient(circle_at_30%_30%,rgba(124,92,255,0.25),rgba(124,92,255,0.02)_60%)] shadow-[0_0_0_10px_rgba(124,92,255,0.08)]",
-          compact ? "size-16" : "size-24",
-        )}
+        className="relative flex size-16 items-center justify-center rounded-full border border-(--primary-6) bg-[radial-gradient(circle_at_30%_30%,rgba(124,92,255,0.25),rgba(124,92,255,0.02)_60%)] shadow-[0_0_0_10px_rgba(124,92,255,0.08)]"
         aria-hidden="true"
       >
-        <StabilizationChipIcon size={compact ? "small" : "default"} />
+        <StabilizationChipIcon />
       </div>
-      <div
-        className={clsx(
-          "pointer-events-none absolute left-1/2 -translate-1/2 rounded border-[0.5px] bg-app px-2 py-1 font-mono text-xxxs whitespace-nowrap text-(--primary-9) uppercase",
-          compact ? "-bottom-9" : "-bottom-12",
-        )}
-      >
+      <div className="pointer-events-none absolute -bottom-9 left-1/2 -translate-1/2 rounded border-[0.5px] bg-app px-2 py-1 font-mono text-xxxs whitespace-nowrap text-(--primary-9) uppercase">
         Argos SDK
       </div>
     </Card>
   );
 }
 
-const DEFAULT_MATRIX = [
+/** The opacity of each cell of the chip, row by row. */
+const MATRIX = [
   0.25, 0.55, 0.4, 0.7, 0.6, 0.35, 0.5, 0.3, 0.45, 0.65, 0.28, 0.52, 0.38, 0.6,
   0.33, 0.48,
 ];
@@ -172,18 +136,7 @@ function getLinePositions(params: {
   return range(params.count).map((index) => start + index * params.step);
 }
 
-function StabilizationChipIcon(
-  props: ComponentPropsWithoutRef<"div"> & {
-    /**
-     * A stable opacity map, row major.
-     * If omitted, uses a nice default.
-     */
-    matrix?: number[];
-    size?: "default" | "small";
-  },
-) {
-  const matrix = props.matrix ?? DEFAULT_MATRIX;
-
+function StabilizationChipIcon() {
   const svgSize = 56;
   const center = svgSize / 2;
 
@@ -232,23 +185,12 @@ function StabilizationChipIcon(
     itemSize: matrixConfig.size,
   });
 
-  const { matrix: _matrix, size = "default", className, ...divProps } = props;
-
   return (
     <div
-      {...divProps}
-      className={clsx(
-        "bg-(--neutral-9)/05 relative grid place-items-center rounded-2xl border border-(--neutral-9)/10",
-        size === "small" ? "size-11 rounded-xl" : "size-16",
-        className,
-      )}
+      className="bg-(--neutral-9)/05 relative grid size-11 place-items-center rounded-xl border border-(--neutral-9)/10"
       aria-hidden="true"
     >
-      <svg
-        viewBox="0 0 56 56"
-        className={size === "small" ? "size-10" : "size-14"}
-        fill="none"
-      >
+      <svg viewBox="0 0 56 56" className="size-10" fill="none">
         {/* Pins top */}
         {pinPositions.map((x) => (
           <rect
@@ -324,7 +266,7 @@ function StabilizationChipIcon(
         {matrixPositions.map((y, row) =>
           matrixPositions.map((x, col) => {
             const index = row * matrixConfig.grid + col;
-            const base = matrix[index] ?? 0.45;
+            const base = MATRIX[index] ?? 0.45;
 
             // deterministic variation per cell
             const min = Math.max(0.15, base - 0.15);

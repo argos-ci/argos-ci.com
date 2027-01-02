@@ -1,10 +1,10 @@
-"use client";
-
+import clsx from "clsx";
 import { ArrowRightIcon, GitMergeIcon, GlobeIcon } from "lucide-react";
 
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { DotIndicator } from "@/components/DotIndicator";
+import { ProductShot } from "@/components/ProductShot";
 
 /**
  * Preview on the pull request, production on the domain you own. The preview
@@ -14,42 +14,74 @@ import { DotIndicator } from "@/components/DotIndicator";
  */
 export function EnvironmentPromotion() {
   return (
-    <div className="flex w-full max-w-lg items-center justify-center gap-3 max-sm:flex-col md:gap-4">
-      <Card className="w-full min-w-0 flex-1 animate-slide-up-fade p-3 animate-duration-500 fill-mode-both motion-reduce:animate-fade-in sm:p-4">
-        <div className="mb-2 flex items-center gap-2 sm:mb-3">
+    <div className="flex w-full max-w-2xl items-center justify-center gap-3 max-sm:flex-col md:gap-4">
+      <Environment
+        badge={
           <Badge className="gap-1 border-(--teal-7) text-xxs text-(--teal-11)">
             <DotIndicator variant="success" />
             Preview
           </Badge>
-          <span className="truncate text-xs text-low">feat/checkout</span>
-        </div>
-        <div className="font-mono text-xs break-words">
-          storybook-feat-checkout-acme.argos-ci.live
-        </div>
-        <div className="mt-2 text-xxs text-low sm:mt-3">
-          Branch URL, follows the pull request
-        </div>
-      </Card>
+        }
+        branch="product-image"
+        url="storybook-product-image-acme.argos-ci.live"
+        text="Branch URL, follows the pull request"
+      >
+        <ProductShot state="fixed" />
+      </Environment>
       <div className="flex items-center gap-1 text-(--primary-11) sm:flex-col">
         <GitMergeIcon className="size-4" />
-        <ArrowRightIcon className="size-4 max-sm:rotate-90" />
+        <ArrowRightIcon className="size-4 animate-promote-push motion-reduce:animate-none max-sm:rotate-90" />
       </div>
-      <Card
-        shadow="high"
-        className="w-full min-w-0 flex-1 animate-slide-up-fade border-(--primary-6) p-3 animate-delay-150 animate-duration-500 fill-mode-both motion-reduce:animate-fade-in sm:p-4"
-      >
-        <div className="mb-2 flex items-center gap-2 sm:mb-3">
+      <Environment
+        badge={
           <Badge className="gap-1 border-(--primary-7) text-xxs text-(--primary-11)">
             <GlobeIcon className="size-3" />
             Production
           </Badge>
-          <span className="truncate text-xs text-low">main</span>
-        </div>
-        <div className="font-mono text-xs break-words">storybook.acme.com</div>
-        <div className="mt-2 text-xxs text-low sm:mt-3">
-          Your domain, promoted on every merge
-        </div>
-      </Card>
+        }
+        branch="main"
+        url="storybook.acme.com"
+        text="Your domain, promoted on every merge"
+        className="border-(--primary-6) animate-delay-150"
+      >
+        <ProductShot state="fixed" />
+        {/* What production served until the merge. */}
+        <ProductShot
+          state="baseline"
+          className="absolute inset-0 animate-promote opacity-0 motion-reduce:animate-none"
+        />
+      </Environment>
     </div>
+  );
+}
+
+function Environment(props: {
+  badge: React.ReactNode;
+  branch: string;
+  url: string;
+  text: string;
+  className?: string;
+  /** The page it serves, on screens wide enough for both. */
+  children: React.ReactNode;
+}) {
+  const { badge, branch, url, text, className, children } = props;
+  return (
+    <Card
+      shadow="high"
+      className={clsx(
+        "w-full min-w-0 flex-1 animate-slide-up-fade overflow-hidden animate-duration-500 fill-mode-both motion-reduce:animate-fade-in",
+        className,
+      )}
+    >
+      <div className="relative border-b-[0.5px] max-sm:hidden">{children}</div>
+      <div className="p-3 sm:p-4">
+        <div className="mb-2 flex items-center gap-2">
+          {badge}
+          <span className="truncate text-xs text-low">{branch}</span>
+        </div>
+        <div className="truncate font-mono text-xxs tracking-tight">{url}</div>
+        <div className="mt-1 text-xxs text-low">{text}</div>
+      </div>
+    </Card>
   );
 }

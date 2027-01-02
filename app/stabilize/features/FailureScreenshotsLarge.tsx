@@ -3,10 +3,10 @@
 import clsx from "clsx";
 import { AlertTriangleIcon, CameraIcon, XIcon } from "lucide-react";
 
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { DotIndicator } from "@/components/DotIndicator";
+import { ProductShot } from "@/components/ProductShot";
 import { SmallTitle } from "@/components/Typography";
 
 /** One Playwright test run with `retries: 2`: three attempts, three screenshots. */
@@ -25,7 +25,7 @@ export function FailureScreenshotsLarge() {
       <div className="flex items-center justify-between border-b-[0.5px] px-4 py-2.5">
         <SmallTitle className="text-sm">
           <DotIndicator variant="danger" />
-          <span className="font-mono">checkout.spec.ts</span>
+          <span className="font-mono">product.spec.ts</span>
         </SmallTitle>
         <Badge className="gap-1 border-(--danger-7) text-xs text-(--danger-11)">
           <XIcon className="size-3" />
@@ -35,7 +35,11 @@ export function FailureScreenshotsLarge() {
 
       <div className="grid gap-3 p-3 sm:grid-cols-[1.4fr_1fr] sm:gap-4 sm:p-4">
         <div className="relative flex items-center justify-center overflow-hidden rounded-lg border-[0.5px] bg-(--neutral-2) py-2 sm:py-3">
-          <ApplicationSVG withChanges className="h-20 w-auto sm:h-28" />
+          <ProductShot
+            state="regression"
+            mask
+            className="h-20 w-auto rounded border-[0.5px] sm:h-28"
+          />
           <div className="absolute inset-x-0 top-2 flex justify-center">
             <span className="flex items-center gap-1.5 rounded-md bg-(--danger-9) px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
               <AlertTriangleIcon className="size-3" />
@@ -50,7 +54,7 @@ export function FailureScreenshotsLarge() {
 
         <div className="flex flex-col gap-3">
           <div className="hidden rounded-md bg-(--danger-2) px-3 py-2 font-mono text-xxxs leading-relaxed text-(--danger-11) sm:block">
-            {"Error: expect(getByText('Order total')).toBeVisible()"}
+            {"Error: expect(getByText('$120')).toBeVisible()"}
           </div>
           <div className="flex flex-col gap-1.5">
             {ATTEMPTS.map((attempt, index) => (

@@ -8,7 +8,7 @@ import { Button } from "@/components/Button";
 import { FeatureSection } from "@/components/feature-section/FeatureSection";
 
 /**
- * Right after Review, which it extends: Review is where a build gets
+ * Extends Review, which it extends: Review is where a build gets
  * approved, Automations make sure someone gets to it.
  */
 export function Automations() {

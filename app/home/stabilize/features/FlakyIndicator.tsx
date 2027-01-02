@@ -1,11 +1,11 @@
 import clsx from "clsx";
 import { CheckIcon, MousePointer2Icon, WavesIcon } from "lucide-react";
 
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
 import { DotIndicator } from "@/components/DotIndicator";
+import { ProductShot } from "@/components/ProductShot";
 import { SmallTitle } from "@/components/Typography";
 
 const TOTAL_BUILDS = 28;
@@ -18,8 +18,8 @@ const TOTAL_BUILDS = 28;
  */
 const CHANGES = [
   {
-    file: "pricing.spec.ts",
-    title: "plan toggle",
+    file: "cart.spec.ts",
+    title: "empty cart",
     device: "Desktop",
     width: "1280px",
     occurrences: 12,
@@ -27,8 +27,8 @@ const CHANGES = [
     seed: 3,
   },
   {
-    file: "checkout.spec.ts",
-    title: "cart total",
+    file: "sneakers.spec.ts",
+    title: "product list",
     device: "Desktop",
     width: "1440px",
     occurrences: 4,
@@ -36,8 +36,8 @@ const CHANGES = [
     seed: 7,
   },
   {
-    file: "navigation.spec.ts",
-    title: "mobile menu",
+    file: "sneakers.spec.ts",
+    title: "product page",
     device: "Mobile",
     width: "480px",
     occurrences: 0,
@@ -45,8 +45,8 @@ const CHANGES = [
     seed: 1,
   },
   {
-    file: "settings.spec.ts",
-    title: "billing form",
+    file: "sneakers.spec.ts",
+    title: "size picker",
     device: "Tablet",
     width: "1024px",
     occurrences: 0,
@@ -136,8 +136,9 @@ function ChangeRow(
         }[index],
       )}
     >
-      <ApplicationSVG
-        withChanges
+      <ProductShot
+        state="regression"
+        mask
         noise={noise}
         noiseSeed={seed}
         className="h-12 w-auto shrink-0 rounded border-[0.5px]"

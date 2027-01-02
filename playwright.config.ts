@@ -54,10 +54,10 @@ export default defineConfig({
     // Capture screenshot after each test failure.
     screenshot: "only-on-failure",
 
-    // The carousels advance on a JavaScript timer and draw its countdown frame
-    // by frame, which the screenshot cannot freeze the way it freezes CSS
-    // animations. They hold still under reduced motion (see
-    // `usePrefersReducedMotion`), so every capture gets the same frame.
+    // The carousels advance on a JavaScript timer, which the screenshot cannot
+    // freeze the way it freezes CSS animations. They hold still under reduced
+    // motion (see `usePrefersReducedMotion`), so every capture gets the same
+    // frame.
     reducedMotion: "reduce",
 
     // Stabilize text rendering so screenshots match across macOS and CI.

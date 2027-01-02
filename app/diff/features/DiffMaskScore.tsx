@@ -1,10 +1,14 @@
 import { ImageIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
-import { ApplicationSVG } from "@/components/ApplicationSVG";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { DotIndicator } from "@/components/DotIndicator";
+import {
+  PRODUCT_SHOT_CHANGES,
+  PRODUCT_SHOT_SIZE,
+  ProductShot,
+} from "@/components/ProductShot";
 import { SmallTitle } from "@/components/Typography";
 
 /**
@@ -28,7 +32,7 @@ export function DiffMaskScore() {
       <div className="flex items-center justify-between gap-2">
         <SmallTitle>
           <ImageIcon className="size-3" aria-hidden />
-          checkout-payment.png
+          product-page.png
         </SmallTitle>
         <Badge className="border-(--danger-6) text-(--danger-11)">
           <DotIndicator variant="danger" />
@@ -37,18 +41,22 @@ export function DiffMaskScore() {
       </div>
       <div className="grid grid-cols-3 gap-2">
         <Pane label="Baseline" tone="neutral">
-          <ApplicationSVG className="w-full" />
+          <ProductShot
+            state="baseline"
+            className="w-full rounded border-[0.5px]"
+          />
         </Pane>
         <Pane label="Changes" tone="danger">
-          <ApplicationSVG
-            className="w-full"
-            withChanges
+          <ProductShot
+            className="w-full rounded border-[0.5px]"
+            state="regression"
+            mask
             noise={0.3}
             noiseSeed={7}
           />
         </Pane>
         <Pane label="Diff mask" tone="primary">
-          <DiffMaskSVG className="w-full" />
+          <DiffMaskSVG className="w-full rounded border-[0.5px]" />
         </Pane>
       </div>
       <Rail />
@@ -75,50 +83,41 @@ function Pane(props: {
 
 /** Speckles the clustering pass drops: rendering noise, not a change. */
 const NOISE: Array<[number, number]> = [
-  [30, 42],
-  [96, 47],
-  [150, 44],
-  [58, 73],
-  [170, 76],
-  [24, 110],
-  [52, 138],
-  [160, 118],
-  [190, 140],
-  [120, 160],
-  [80, 90],
-  [200, 60],
+  [44, 18],
+  [140, 44],
+  [218, 58],
+  [286, 84],
+  [246, 118],
+  [300, 142],
+  [208, 168],
+  [262, 196],
+  [226, 218],
+  [292, 222],
+  [10, 120],
+  [110, 228],
 ];
 
 /**
- * The mask Argos outputs for the `ApplicationSVG` change: same geometry, the
+ * The mask Argos outputs for the `ProductShot` regression: same geometry, the
  * two real changes kept, the noise fading out as the clustering pass runs,
  * then the clusters outlined.
  */
 function DiffMaskSVG(props: ComponentPropsWithoutRef<"svg">) {
+  const { width, height } = PRODUCT_SHOT_SIZE;
   return (
-    <svg viewBox="0 0 220 170" aria-hidden {...props}>
-      <rect
-        x="0.25"
-        y="0.25"
-        width="219.5"
-        height="169.5"
-        rx="5"
-        fill="var(--neutral-3)"
-        stroke="var(--neutral-9)"
-        strokeOpacity="0.25"
-        strokeWidth="0.5"
-      />
+    <svg viewBox={`0 0 ${width} ${height}`} aria-hidden {...props}>
+      <rect width={width} height={height} fill="var(--neutral-3)" />
       {/* Ghost of the layout, so the mask reads as the same screen */}
       <g fill="var(--neutral-6)" fillOpacity="0.5">
-        <rect x="13" y="40" width="158" height="8" rx="4" />
-        <rect x="13" y="70" width="145" height="8" rx="4" />
-        <rect x="13" y="100" width="61.3" height="48" rx="10" />
-        <rect x="145.6" y="100" width="61.3" height="48" rx="10" />
+        <rect x="20" y="16" width="56" height="8" rx="4" />
+        <rect x="200" y="57" width="80" height="8" rx="4" />
+        <rect x="200" y="110" width="100" height="18" rx="4" />
+        <rect x="200" y="138" width="100" height="24" rx="6" />
       </g>
       {/* Noise */}
       <g fill="var(--danger-9)">
         {NOISE.map(([cx, cy], index) => (
-          <circle key={index} cx={cx} cy={cy} r="1.2" fillOpacity="0.9">
+          <circle key={index} cx={cx} cy={cy} r="1.8" fillOpacity="0.9">
             <animate
               attributeName="fill-opacity"
               values="0.9;0.9;0;0"
@@ -131,19 +130,28 @@ function DiffMaskSVG(props: ComponentPropsWithoutRef<"svg">) {
       </g>
       {/* The two real changes */}
       <g fill="var(--danger-9)">
-        <rect x="13" y="55" width="128" height="8" rx="4" />
-        <rect x="79.3" y="100" width="61.3" height="48" rx="10" />
+        {PRODUCT_SHOT_CHANGES.map((change) => (
+          <rect key={change.x} {...change} />
+        ))}
       </g>
       {/* Cluster outlines, drawn once the noise is gone */}
       <g
         fill="none"
         stroke="var(--danger-9)"
-        strokeWidth="1"
-        strokeDasharray="3 2"
+        strokeWidth="1.5"
+        strokeDasharray="4 3"
         opacity="0"
       >
-        <rect x="9" y="51" width="136" height="16" rx="6" />
-        <rect x="75.3" y="96" width="69.3" height="56" rx="12" />
+        {PRODUCT_SHOT_CHANGES.map((change) => (
+          <rect
+            key={change.x}
+            x={change.x - 5}
+            y={change.y - 5}
+            width={change.width + 10}
+            height={change.height + 10}
+            rx={change.rx + 4}
+          />
+        ))}
         <animate
           attributeName="opacity"
           values="0;0;1;1;0"
