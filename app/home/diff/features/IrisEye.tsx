@@ -1,5 +1,7 @@
 import clsx from "clsx";
 
+import { FollowPointer } from "@/components/FollowPointer";
+
 /** The blades of the iris, one every 30 degrees. */
 const BLADES = Array.from({ length: 12 }, (_, index) => index * 30);
 const BLADE_COLORS = ["#5b46d6", "#7b63ee", "#a594ff", "#6a53e2"];
@@ -8,7 +10,7 @@ const TICKS = Array.from({ length: 60 }, (_, index) => index * 6);
 
 /**
  * iris, the diff engine, drawn as what its name says: an eye whose iris is a
- * camera aperture.
+ * camera aperture. It looks at the reader's pointer.
  */
 export function IrisEye(props: { className?: string }) {
   return (
@@ -58,10 +60,13 @@ export function IrisEye(props: { className?: string }) {
           />
         ))}
       </Layer>
-      <Layer>
-        <circle r="31" fill="#070927" stroke="#8b76f5" strokeWidth="2.5" />
-        <circle cx="-11" cy="-13" r="5" fill="#fffdf9" />
-      </Layer>
+      {/* The one part that moves with the pointer. */}
+      <FollowPointer className="absolute inset-0">
+        <Layer className="translate-x-[calc(var(--look-x,0)*7%)] translate-y-[calc(var(--look-y,0)*7%)] transition-transform duration-200 ease-out">
+          <circle r="31" fill="#070927" stroke="#8b76f5" strokeWidth="2.5" />
+          <circle cx="-11" cy="-13" r="5" fill="#fffdf9" />
+        </Layer>
+      </FollowPointer>
     </div>
   );
 }

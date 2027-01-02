@@ -36,6 +36,7 @@ in the same commit.** The twins:
 | Blog & changelog                                                                              | derived automatically from their MDX, nothing to do                                                                                                                  |
 | `/compare/*` (`app/compare/*/page.tsx`)                                                       | derived from `app/compare/*/comparison.ts` + `faq.tsx` by `getCompareMarkdown()` in `lib/markdown.ts`, keep hero copy in the data module                             |
 | `/integrations/*` (`app/integrations/**`)                                                     | derived from `app/integrations/data/*.tsx` by `getIntegrationMarkdown()` in `lib/markdown.ts`: setup steps, the comparison table and the FAQ live in the data module |
+| `/test-balancing` (`app/test-balancing/**`)                                                   | `getTestBalancingMarkdown()` in `lib/markdown.ts`: prose hand-written, configs, example suite and FAQ from the page's `configs.ts`, `suite.ts` and `faq.tsx`         |
 | `/security` (`app/security/page.tsx`)                                                         | `getSecurityMarkdown()` in `lib/markdown.ts`: prose hand-written, lists from the page's data modules                                                                 |
 | `/roadmap` (`app/roadmap/**`)                                                                 | `getRoadmapMarkdown()` in `lib/markdown.ts`, from the same data as the page (Linear projects + changelog)                                                            |
 | Site overview for agents                                                                      | `app/llms.txt/route.ts` (curated link map)                                                                                                                           |
@@ -111,7 +112,7 @@ the registry (slug, href, name, one-liners, color) read by the navbar, the
 footer, the homepage, `PillarLinks` and `llms.txt`; icons are in
 `components/pillar-icons.ts`. Claimed colors: deploy=teal, diff=blue,
 review=pink, stabilize=amber, `/ai-agents`=violet (agents everywhere),
-`/media-sharing`=plum, `/automations`=orange, `/integrations/*`=green.
+`/media-sharing`=plum, `/automations`=orange, `/test-balancing`=cyan, `/integrations/*`=green.
 
 Every pillar page follows the same skeleton, built from shared blocks:
 `PillarHero` → `TrustedBy` → feature sections → `AgentSection` (the
@@ -244,11 +245,19 @@ here:
 - One story runs through the illustrations: pull request #4 of SNKR.shop
   enlarges the product picture and loses the price. Draw it with `ProductShot`
   (`state`, `mask`) rather than a new mock page.
+- The homepage's illustrations can be played with. Each one runs a short script
+  once in view (`useScript`), and the reader's first choice ends it: real
+  `<button>`s (`aria-pressed` only when the label stays the same), a `hint` on
+  the carousel's feature, and nothing that only works with a mouse. Carousel
+  illustrations share one frame, `SceneCard` (14 cells by 6) split with
+  `ScenePane`, so none looks small beside the next. `FollowPointer` is for
+  eyes only.
 - Dark mode is automatic when you use semantic/Radix tokens — avoid `dark:`
   branches except for raster images (`ThemeImage`).
 - Entry animation: `animate-slide-up-fade animate-duration-500 fill-mode-both
-  motion-reduce:animate-fade-in`, staggered with `animate-delay-*`. Keep looping
-  motion light and add `motion-reduce:animate-none`; the base style is the
+  motion-reduce:animate-fade-in`, staggered with `animate-delay-*`. Don't
+  swap content with a fade: type it, move it, or let something carry it. Keep
+  looping motion light and add `motion-reduce:animate-none`; the base style is the
   finished state, which is what the visual tests capture.
 - Check every change at mobile (375px) and desktop widths, in light and dark.
 

@@ -10,7 +10,7 @@ icon: scale
 
 ![Four test shards drawn as bars: uneven in the window behind, all the same length in the card in front](/assets/changelogs/test-balancing/test-balancing.jpg)
 
-Split a suite with `--shard`, and Playwright and Vitest give each shard the same number of tests or files, however long they take. One shard gets the slow ones, and your CI waits for it. **Test balancing** gives every shard the same amount of work instead, so they finish together.
+Split a suite with `--shard`, and Playwright and Vitest give each shard the same number of tests or files, however long they take. One shard gets the slow ones, and your CI waits for it. **Test balancing** gives every shard the same amount of work instead, so they finish together. [See it on an example suite](/test-balancing).
 
 - **One option to add**: set `balancing: true` in the Argos reporter. Your CI jobs and their `--shard` flags stay as they are.
 - **Balanced from your next commit**: the first run tells Argos how long each test takes. Argos splits the next ones from it, and follows your tests as they change.

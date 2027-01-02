@@ -70,7 +70,7 @@ const STEPS: Step[] = [
       <ScreenshotCard title="Build 11, 2 changes" variant="danger">
         <div className="relative">
           <ProductShot state="regression" mask />
-          <PriceViewfinder className="animate-delay-500" />
+          <PriceViewfinder className="animate-delay-1300" />
         </div>
       </ScreenshotCard>
     ),
@@ -145,12 +145,16 @@ const STEPS: Step[] = [
   },
 ];
 
+/** No animation while hidden: they start when the step shows. */
+const HIDDEN = "invisible **:animate-none";
+
 /** How long each step holds before the showcase advances on its own. */
-const DURATION = 6000;
+const DURATION = 7500;
 
 /**
- * The steps drive the scene beside them: selecting one changes what the robot
- * holds up and what the agent says.
+ * The steps drive the scene beside them: selecting one gives the agent its next
+ * turn in the same terminal, and the robot lowers what it holds to bring up
+ * the next window.
  *
  * It advances on its own, like the feature carousels: a reader who only
  * scrolls still gets the whole story. The rail on the active step is the
@@ -159,7 +163,11 @@ const DURATION = 6000;
  * there.
  */
 export function AgentShowcase() {
-  const [index, setIndex] = useState(0);
+  const [{ index, previous, turn }, setScene] = useState<Scene>({
+    index: 0,
+    previous: -1,
+    turn: 0,
+  });
   const [isUserStopped, setIsUserStopped] = useState(false);
   const isStopped = usePrefersReducedMotion() || isUserStopped;
   const { ref, inViewport, hasEntered } = useInViewport();
@@ -176,14 +184,14 @@ export function AgentShowcase() {
       return;
     }
     const timeout = window.setTimeout(() => {
-      setIndex((value) => (value + 1) % STEPS.length);
+      setScene((scene) => goTo(scene, (scene.index + 1) % STEPS.length));
     }, DURATION);
     return () => window.clearTimeout(timeout);
   }, [isStopped, inViewport, index]);
 
   const select = (to: number) => {
     setIsUserStopped(true);
-    setIndex((to + STEPS.length) % STEPS.length);
+    setScene((scene) => goTo(scene, to));
   };
 
   const move = (to: number) => {
@@ -272,67 +280,73 @@ export function AgentShowcase() {
         role="tabpanel"
         id={`${baseId}-panel`}
         aria-labelledby={`${baseId}-tab-${current.key}`}
-        className="relative flex cursor-default flex-col justify-between gap-8 overflow-hidden bg-radial-[at_65%_60%] from-night-raised to-transparent px-4 pt-6 select-none md:min-h-132 md:pt-10 lg:px-10"
+        className={clsx(
+          "relative flex cursor-default flex-col justify-between gap-8 overflow-hidden bg-radial-[at_65%_60%] from-night-raised to-transparent px-4 pt-6 select-none md:min-h-132 md:pt-10 lg:px-10",
+          // The scene waits for the reader, on its first frame.
+          hasEntered ? null : "**:[animation-play-state:paused]",
+        )}
       >
         {/* The page's grid, under the robot's feet. */}
         <Grid className="absolute inset-0 mask-[linear-gradient(transparent,black)] text-night-line/50" />
-        <Layers activeKey={current.key} isPlaying={hasEntered}>
-          {(step) => (
-            <AgentCard prompt={PROMPT} commands={step.commands}>
-              {step.answer}
-            </AgentCard>
-          )}
-        </Layers>
-        {/* The window starts at the robot's hand. */}
+        {/* All the turns share a cell: the terminal is as tall as the longest
+            at any width, and nothing of it moves from one to the next. */}
+        <div className="relative grid">
+          {STEPS.map((step, stepIndex) => (
+            <div
+              key={step.key}
+              aria-hidden={stepIndex !== index}
+              className={clsx(
+                "col-start-1 row-start-1 min-w-0",
+                stepIndex === index ? null : HIDDEN,
+              )}
+            >
+              <AgentCard
+                prompt={PROMPT}
+                commands={step.commands}
+                className="h-full shadow-xl/10"
+              >
+                {step.answer}
+              </AgentCard>
+            </div>
+          ))}
+        </div>
+        {/* The window starts at the robot's hand, and leaves with it. */}
         <div className="relative">
-          <Robot className="absolute bottom-0 -left-3 w-[55%] max-w-72 lg:-left-6 lg:w-[62%]" />
-          <Layers
-            activeKey={current.key}
-            isPlaying={hasEntered}
-            className="mb-5 ml-[46%] md:mb-8 lg:mb-10 lg:ml-[49.5%]"
-          >
-            {(step) => step.window}
-          </Layers>
+          <Robot
+            turn={turn}
+            className="absolute bottom-0 -left-3 w-[55%] max-w-72 lg:-left-6 lg:w-[62%]"
+          />
+          <div className="relative mb-5 ml-[46%] grid items-end md:mb-8 lg:mb-10 lg:ml-[49.5%]">
+            {STEPS.map((step, stepIndex) => {
+              const isCurrent = stepIndex === index;
+              const isLeaving = stepIndex === previous;
+              return (
+                <div
+                  key={step.key}
+                  aria-hidden={!isCurrent}
+                  className={clsx(
+                    "col-start-1 row-start-1 min-w-0 motion-reduce:animate-none",
+                    isCurrent && "animate-window-in",
+                    isCurrent && turn === 0 && "[animation-delay:330ms]",
+                    isLeaving && "animate-window-out motion-reduce:invisible",
+                    !isCurrent && !isLeaving && HIDDEN,
+                  )}
+                >
+                  {step.window}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-/**
- * The same part of every step, stacked in one cell with the inactive ones
- * hidden: the cell is as tall as the tallest at any width, so nothing moves
- * between steps. `visibility: hidden` keeps them from screen readers.
- *
- * A step mounts again when its turn comes, which plays its animations from the
- * start; the first one, when the reader gets to the scene.
- */
-function Layers(props: {
-  activeKey: string;
-  isPlaying: boolean;
-  className?: string;
-  children: (step: Step) => React.ReactNode;
-}) {
-  const { activeKey, isPlaying, className, children } = props;
-  return (
-    <div className={clsx("relative grid items-end", className)}>
-      {STEPS.map((step) => {
-        const isActive = step.key === activeKey;
-        return (
-          <div
-            key={`${step.key}-${isActive && isPlaying}`}
-            aria-hidden={!isActive}
-            className={clsx(
-              "col-start-1 row-start-1 min-w-0",
-              isActive
-                ? "animate-fade-in animate-duration-300 fill-mode-both"
-                : "invisible",
-            )}
-          >
-            {children(step)}
-          </div>
-        );
-      })}
-    </div>
-  );
+type Scene = { index: number; previous: number; turn: number };
+
+function goTo(scene: Scene, index: number): Scene {
+  return index === scene.index
+    ? scene
+    : { index, previous: scene.index, turn: scene.turn + 1 };
 }

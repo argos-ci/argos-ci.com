@@ -1,10 +1,10 @@
 ---
-title: "Percy alternatives in 2026: 5 tools compared + migration guide"
+title: "Percy alternatives in 2027: 5 tools and a migration guide"
 description: "Looking for Percy alternatives? Compare Argos, Chromatic, Applitools, and more on pricing and capture model, plus a step-by-step migration guide."
 category: guides
 author: greg
 date: 2026-07-28
-updatedAt: 2026-12-01
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of screenshots fanning out from a central node to five alternative destinations"
 related:
@@ -13,70 +13,69 @@ related:
   - best-visual-regression-testing-tools
 ---
 
-The best Percy alternatives in 2026 are **Argos** ($100/mo flat, open source, captures in your real test browser), **Chromatic** (deepest Storybook integration), **Applitools** (enterprise Visual AI), **BackstopJS** (free, self-hosted), and **Playwright's built-in `toHaveScreenshot`**. For most teams, Argos is the closest workflow match to Percy: PR-based review, CI-driven captures, and a one-file migration, at $100/month flat for 35,000 screenshots against $199/month, billed annually, for 10,000 on Percy's Desktop plan.
+The main Percy alternatives in 2027 are **Argos** ($100/month, open source, keeps your test browser's own screenshots), **Chromatic** ($179/month, deepest Storybook integration), **Applitools** ($667/month, enterprise Visual AI), **BackstopJS** (free, self-hosted), and **Playwright's built-in `toHaveScreenshot`**. Argos is the closest match to Percy's workflow: you take snapshots from your tests in CI and approve changes on the pull request. It costs $100/month for 35,000 screenshots, against $199/month, billed annually, for 10,000 on Percy's Desktop plan.
 
 <MainImage />
 
 ## Why are teams looking for Percy alternatives?
 
-Percy was the tool that made visual testing mainstream. Then [BrowserStack acquired it](https://www.browserstack.com/press/browserstack-acquires-percy-visual-testing) in 2020, and the search volume for "percy alternatives" tells the rest of the story. The recurring complaints:
+Percy is one of the oldest visual testing services, and [part of BrowserStack](https://www.browserstack.com/press/browserstack-acquires-percy-visual-testing) since 2020. Two things usually make a team look elsewhere:
 
-- **A bill that multiplies.** As of October 2026, Percy's [Desktop plan](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually ($249 month to month) for 10,000 screenshots, then $0.036 per extra screenshot, and Desktop & Mobile is $599/month billed annually for 25,000. The [billing docs](https://www.browserstack.com/docs/percy/overview/plans-and-billing) count each browser and width a snapshot renders in as one screenshot, so 300 snapshots at 3 widths in 2 browsers are 1,800 screenshots per build.
-- **Cloud DOM re-rendering flakiness.** Percy doesn't diff the pixels your test rendered. It uploads your page's DOM, CSS, and assets, then **re-renders the snapshot in Percy's cloud** at the widths set in `.percy.yml` and in the browsers enabled in the project's settings. That architecture has a real upside (true cross-browser rendering without running those browsers yourself), but it also means what you review is not exactly what your test saw. Complex JavaScript, lazy-loaded content, and third-party embeds can render differently in Percy's environment, producing diffs that are hard to reproduce and debug locally.
+- **A bill that multiplies.** As of January 2027, Percy's [Desktop plan](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually ($249 month to month) for 10,000 screenshots, then $0.036 per extra screenshot, and Desktop & Mobile is $599/month billed annually for 25,000. The [billing docs](https://www.browserstack.com/docs/percy/overview/plans-and-billing) count each browser and width a snapshot renders in as one screenshot, so 300 snapshots at 3 widths in 2 browsers are 1,800 screenshots per build. Before you leave over price, look at the project's settings: [four browsers are enabled by default](https://www.browserstack.com/docs/percy/project-settings/cross-browser), and turning two off halves the count.
+- **Diffs of a page your test never rendered.** Percy uploads your page's DOM, CSS, and assets, then **re-renders the snapshot in its cloud** at the widths you set and in the browsers enabled in the project's settings. You get real cross-browser rendering without running those browsers, but what you review is not exactly what your test saw. Percy [disables JavaScript during that render by default](https://www.browserstack.com/docs/percy/integrate/percy-sdk-workflow), and WebGL canvases, cross-origin iframes, or fonts loaded from JavaScript may not survive the trip: we tested Percy's open-source serializer in [DOM snapshots vs screenshots](/blog/dom-snapshots-vs-screenshots). You also can't reproduce the result by running your test.
 
-Percy is still shipping: it announced an AI "Visual Review Agent" in June 2025 and launched it broadly in October 2025, and the BrowserStack MCP server exposes Percy tools to agents. But if the pricing or the re-render model no longer fits, here are the alternatives worth evaluating.
+Percy is still shipping: paid plans include an AI "Visual Review Agent" since October 2025, and the BrowserStack MCP server has [Percy tools](https://www.browserstack.com/docs/browserstack-mcp-server/tools/percy) for coding agents. If the pricing or the re-render model no longer fits, here are the alternatives.
 
-## Percy alternatives compared (October 2026)
+## Percy alternatives compared (January 2027)
 
 | Tool                                     | Entry paid price                   | Free tier            | Capture model                    | Review workflow                    |
 | ---------------------------------------- | ---------------------------------- | -------------------- | -------------------------------- | ---------------------------------- |
 | [Argos](/compare/percy)                  | $100/mo flat (35k screenshots)     | 5,000 screenshots/mo | Local, in your real test browser | PR-based, CI-driven, collaborative |
 | [Chromatic](/compare/chromatic)          | $179/mo                            | 5,000 snapshots/mo   | Chromatic's cloud infrastructure | PR-based, Storybook-centric        |
-| [Applitools](/compare/applitools)        | $667/mo (Starter, billed annually) | None listed          | Ultrafast Grid or local capture  | Enterprise dashboard               |
+| [Applitools](/compare/applitools)        | $667/mo (Starter, billed annually) | None (free trial)    | Ultrafast Grid or local capture  | Enterprise dashboard               |
 | [BackstopJS](/compare/backstopjs)        | Free (self-hosted)                 | N/A                  | Local Puppeteer/Playwright       | HTML reports, no team UI           |
 | [Playwright native](/compare/playwright) | Free (built-in)                    | N/A                  | Local, baselines in git          | None (git diffs)                   |
 
-Pricing checked in October 2026. For reference, Percy's free plan includes 5,000 screenshots a month, and its [Desktop plan](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually for 10,000.
+Pricing checked in January 2027 on [Chromatic's](https://www.chromatic.com/pricing), [Applitools'](https://applitools.com/platform-pricing/), and Percy's own pages. For reference, Percy's free plan includes 5,000 screenshots a month.
 
 ## 1. Argos: the closest workflow match to Percy
 
-[Argos](/diff) is an open source visual testing platform built by frontend developers, and it maps almost one-to-one onto the Percy workflow you already have: capture screenshots in CI, get a status check on your PR, review and approve diffs in a web UI. Used by MUI (Material UI) and other well-known open source projects.
+[Argos](/diff) is an open source visual testing platform, used by MUI (Material UI) and other open source projects. It maps almost one-to-one onto the Percy workflow you already have: capture in CI, get a status check and a comment on your pull request, review and approve diffs in a web UI.
 
-The differences from Percy are the point:
+What changes:
 
-- **Local capture, no cloud re-render.** `argosScreenshot(page, "name")` captures in the same Playwright or Cypress browser your tests already run. What you see in your test is exactly what gets diffed. No second rendering environment to keep in sync, no cloud-render flakiness class of bugs. Argos SDKs also [stabilize screenshots](/blog/screenshot-stabilization) before capture: waiting for fonts, images, and `aria-busy` loaders, hiding carets and scrollbars.
-- **$100/month flat.** The Pro plan includes 35,000 screenshots, then $0.003 per extra screenshot ($0.0015 for Storybook screenshots). The free Hobby plan covers 5,000 screenshots/month for individual developers, the same volume as Percy's free tier; teams need Pro. See [pricing](/pricing). You can also set a budget limit to cap spending.
-- **Unlimited parallelization included.** No extra fee for parallel CI workers.
-- **Snapshot testing for any file.** Argos diffs Markdown, JSON, HTML, and more, not just images. Useful for testing generated output beyond the UI.
-- **[Deployments and PR previews](/deploy)** for Storybook or any static build, and [collaborative reviews](/review) with threads, reactions, and real-time presence.
-- **[Agent-ready CLI and API](/ai-agents).** Coding agents can inspect and approve builds via structured JSON output (`argos build get <ref> --json`, `argos review create <ref> --event approve`).
-- **Automatic baselines from Git history.** No manual baseline management per branch in a dashboard.
+- **Local capture, no cloud re-render.** `argosScreenshot(page, "name")` captures in the Playwright or Cypress browser your tests already run, so what your test rendered is what gets diffed. Argos SDKs also [stabilize screenshots](/blog/screenshot-stabilization) before capture: waiting for fonts, images, and `aria-busy` loaders, hiding carets and scrollbars.
+- **$100/month flat.** The Pro plan includes 35,000 screenshots, then $0.003 per extra screenshot ($0.0015 for Storybook screenshots). The free Hobby plan covers 5,000 screenshots/month for individual developers, the same volume as Percy's free tier; teams need Pro. See [pricing](/pricing). You can [set a spend limit](/docs/learn/billing-and-subscription/spend-management), and parallel CI jobs cost nothing extra.
+- **Snapshot testing for any file.** Argos diffs Markdown, JSON, HTML, and more, not just images.
+- **[Deployments and PR previews](/deploy)** for Storybook or any static build, and [collaborative reviews](/review) with threads, reactions, and presence.
+- **[CLI, MCP server, and API for agents](/ai-agents).** A coding agent can read a build (`argos build get <ref> --json`) and review it (`argos review create <ref> --event approve`).
+- **Baselines from Git history.** Argos compares a pull request with the approved build of the commit it started from, or the closest approved one before it ([how baselines work](/docs/learn/platform-fundamentals/baseline-build)).
 
-What you give up versus Percy: Percy's cloud re-render gives you multiple browser engines and widths from a single test run. With Argos, cross-viewport coverage comes from your own Playwright projects (shown in the migration section below), which is more explicit but runs in your CI. If you want the full head-to-head, see [Percy vs Chromatic vs Argos](/blog/percy-vs-chromatic-vs-argos).
+What you give up: Percy's cloud renders several browser engines from a single test run, branded Safari included. With Argos, every browser you cover is one you run in your CI. For the full head-to-head, see [Percy vs Chromatic vs Argos](/blog/percy-vs-chromatic-vs-argos).
 
 ## 2. Chromatic: best for Storybook-centric teams
 
-[Chromatic](/compare/chromatic) is made by the Storybook maintainers, and if your visual testing strategy is "every story is a visual test," it's excellent: the deepest Storybook integration on the market, a polished review UI, and steady shipping (accessibility testing in 2025, "SteadySnap" anti-flake rendering in September 2025, Storybook MCP servers in March 2026).
+[Chromatic](/compare/chromatic) is made by the Storybook maintainers, and if your visual testing strategy is "every story is a visual test," it's excellent: the deepest Storybook integration on the market, a polished review UI, and steady shipping ([Vitest support](https://www.chromatic.com/blog/introducing-chromatic-for-vitest-browser-mode/) in September 2026, [React Native](https://www.chromatic.com/blog/chromatic-for-react-native/) in October, an [MCP server for coding agents](https://www.chromatic.com/blog/chromatic-for-agents-beta/) in beta in November).
 
-Trade-offs relative to Percy migrators: Chromatic captures in its own cloud infrastructure, so you're trading one remote rendering environment for another. Entry pricing is $179/mo, and snapshot-based billing grows as you add viewports and browsers. Deployments are limited to Storybook, whereas Argos hosts any static build. It supports Playwright and Cypress too, but its center of gravity is Storybook. If that's your setup and you'd rather not use Chromatic, see [Storybook visual testing without Chromatic](/blog/storybook-visual-testing-without-chromatic).
+If you come from Percy, know that Chromatic also captures in its own cloud, so you trade one remote rendering environment for another. Entry pricing is $179/month for 35,000 snapshots, and the count grows with viewports and browsers, although [TurboSnap](https://www.chromatic.com/docs/turbosnap/) bills the stories your change can't affect at a fifth of a snapshot. It only hosts Storybooks, whereas Argos hosts any static build. It supports Playwright and Cypress too, but its center of gravity is Storybook. If that's your setup and you'd rather not use Chromatic, see [Storybook visual testing without Chromatic](/blog/storybook-visual-testing-without-chromatic).
 
 ## 3. Applitools: enterprise Visual AI
 
-[Applitools](/compare/applitools) pioneered "Visual AI": diffing that ignores anti-aliasing and pixel noise to surface only meaningful changes. For large enterprises with big cross-browser matrices, compliance requirements, and budget to match, it's a serious platform.
+[Applitools](/compare/applitools) pioneered "Visual AI": diffing that ignores anti-aliasing and pixel noise to surface only meaningful changes. For large enterprises with big cross-browser matrices, compliance requirements, and budget to match, it's a serious platform. Its Ultrafast Grid also re-renders one capture in many browsers, like Percy does.
 
-The catch is that budget. Starter is $667/month, paid annually, and the larger plans are quoted by sales. If you left Percy over price, Applitools is a move in the wrong direction. For most product teams, per-screenshot diff sensitivity (which Argos supports) and stabilized captures solve the flaky-diff problem at a fraction of the cost.
+The catch is the budget. Starter is $667/month, paid annually, and the larger plans are quoted by sales. If you're leaving Percy over price, Applitools is a move in the wrong direction. Before paying for AI to filter noise, try stabilizing your captures and adjusting the diff sensitivity of the few screenshots that need it.
 
 ## 4. BackstopJS: free and self-hosted
 
 [BackstopJS](/compare/backstopjs) is the open source DIY option: scenario-based config in `backstop.json`, Puppeteer or Playwright engines, HTML diff reports, baselines committed to git. It costs nothing and everything runs on your infrastructure.
 
-The trade-off is that you rebuild the platform yourself: no cloud review workflow, no PR status checks out of the box, no team UI for approving diffs, and flakiness handled manually. Its last release dates from September 2024. It works for solo developers and small internal tools; it strains once multiple people need to review visual changes. More on this in our [BackstopJS alternative guide](/blog/backstopjs-alternative).
+The trade-off is that you rebuild the platform yourself: no cloud review workflow, no PR status checks out of the box, no team UI for approving diffs, and flakiness handled manually. Its last release dates from September 2024, and its README says it needs a new maintainer. It works for solo developers and small internal tools; it strains once several people need to review visual changes. More on this in our [BackstopJS alternative guide](/blog/backstopjs-alternative).
 
 ## 5. Playwright's built-in toHaveScreenshot
 
 If you're already on Playwright, `expect(page).toHaveScreenshot()` is [free and built in](/compare/playwright). Baselines live in your repo, diffs show up in test failures.
 
-It breaks down at scale: rendering is platform-dependent (you need the same OS and browser to regenerate baselines), the repo gets heavy with PNGs, there's no review UI, and updating baselines means re-running locally or committing from CI. We've written up the details in [Playwright visual testing limits](/blog/playwright-visual-testing-limits). A common path is to keep Playwright as the capture layer and add Argos on top for diffing and review, which is exactly what the migration below sets up.
+It gets harder as the suite and the team grow: rendering is platform-dependent (you need the same OS and browser to regenerate baselines), the repo fills up with PNGs, there's no review UI, and updating baselines means re-running locally or committing from CI. The details are in [Playwright visual testing limits](/blog/playwright-visual-testing-limits). You can also keep Playwright as the capture layer and add Argos for diffing and review, which is what the migration below sets up.
 
 ## How to migrate from Percy to Argos
 
@@ -89,15 +88,18 @@ npm uninstall @percy/cli @percy/playwright
 npm install --save-dev @argos-ci/playwright
 ```
 
-**2. Replace `percySnapshot` with `argosScreenshot`.**
+**2. Replace `percySnapshot` with `argosScreenshot`.** Before, with Percy:
 
 ```ts
-// Before
-// After
-import { argosScreenshot } from "@argos-ci/playwright";
 import percySnapshot from "@percy/playwright";
 
 await percySnapshot(page, "Homepage");
+```
+
+After, with Argos:
+
+```ts
+import { argosScreenshot } from "@argos-ci/playwright";
 
 await argosScreenshot(page, "Homepage");
 ```
@@ -106,16 +108,27 @@ await argosScreenshot(page, "Homepage");
 
 ```ts
 // playwright.config.ts
+import { defineConfig } from "@playwright/test";
+
 export default defineConfig({
-  reporter: [["list"], ["@argos-ci/playwright/reporter"]],
+  reporter: [
+    ["list"],
+    ["@argos-ci/playwright/reporter", { uploadToArgos: !!process.env.CI }],
+  ],
+  use: {
+    // Reduces text rendering differences between machines (Chromium only)
+    launchOptions: {
+      args: ["--disable-lcd-text", "--font-render-hinting=none"],
+    },
+  },
 });
 ```
 
-Then run tests normally: `npx playwright test`. No wrapper process.
+Then run `npx playwright test` as usual.
 
-**4. Swap the token.** Replace `PERCY_TOKEN` with `ARGOS_TOKEN` in your CI secrets. On GitHub Actions, Argos also supports OIDC authentication, so you can skip the token entirely.
+**4. Swap the API key.** Replace the `PERCY_TOKEN` secret with `ARGOS_TOKEN`, set to a project API key from your Argos project's Settings → Authentication. On GitHub Actions you can go without a secret: enable [OIDC or tokenless authentication](/docs/learn/integrations/github-actions-authentication) on the project instead.
 
-**5. Convert `.percy.yml` widths to Playwright projects.** Percy re-rendered your snapshots at configured widths; with Argos, your own test run covers them:
+**5. Convert `.percy.yml` widths.** Percy re-rendered your snapshots at configured widths:
 
 ```yaml
 # .percy.yml (before)
@@ -123,34 +136,39 @@ snapshot:
   widths: [375, 1280]
 ```
 
+With Argos, the `viewports` option is the direct equivalent. It resizes the page and takes one screenshot per size:
+
 ```ts
-// playwright.config.ts (after)
-projects: [
-  { name: "mobile", use: { viewport: { width: 375, height: 812 } } },
-  { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
-],
+await argosScreenshot(page, "Homepage", {
+  viewports: [
+    { width: 375, height: 812 },
+    { width: 1280, height: 800 },
+  ],
+});
 ```
 
-Your first CI run on the main branch establishes baselines automatically from Git history. Subsequent PRs get a status check and a review link, the same loop you had with Percy.
+To run the whole test at each size, or in several browsers, define [Playwright projects](/docs/learn/how-to-guides/visual-coverage/responsive-viewports) instead.
+
+**6. Run it on your default branch first.** Percy baselines don't transfer. Your first build on the default branch becomes the baseline, and pull requests get a status check, a comment, and a review link from then on.
 
 ## FAQ
 
 ### Why is Percy so expensive?
 
-Because the count multiplies before the price does. As of October 2026, Percy's [Desktop plan](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually for 10,000 screenshots, or $449 for 25,000, then $0.036 per extra screenshot, and every browser and width a snapshot renders in is one screenshot. A suite of 300 snapshots at 3 widths in 2 browsers is 1,800 screenshots per build; 30 builds a month is 54,000, about $1,493 a month on Desktop ($449 plus 29,000 × $0.036). BrowserStack also sells larger custom volumes through sales. On Argos Pro, the same 54,000 screenshots cost $157 ($100 plus 19,000 × $0.003).
+Because the count multiplies before the price does. As of January 2027, Percy's [Desktop plan](https://www.browserstack.com/pricing?product=percy) is $199/month billed annually for 10,000 screenshots, or $449 for 25,000, then $0.036 per extra screenshot, and every browser and width a snapshot renders in is one screenshot. A suite of 300 snapshots at 3 widths in 2 browsers is 1,800 screenshots per build; 30 builds a month is 54,000, about $1,493 a month on Desktop ($449 plus 29,000 × $0.036). BrowserStack also sells larger custom volumes through sales. On Argos Pro, the same 54,000 screenshots cost $157 ($100 plus 19,000 × $0.003).
 
 ### What is the cheapest Percy alternative with a real review workflow?
 
-Argos: free for individual developers up to 5,000 screenshots/month; teams pay $100/month flat with 35,000 screenshots included and unlimited parallelization. BackstopJS and Playwright's `toHaveScreenshot` are free, but neither includes a team review UI or PR-based approval workflow, so you pay in engineering time instead.
+Of the five tools above, Argos: free for individual developers up to 5,000 screenshots/month, then $100/month with 35,000 screenshots included. A team under 5,000 snapshots a month can also use Chromatic's free plan, which is Chrome only. BackstopJS and Playwright's `toHaveScreenshot` are free, but neither includes a team review UI or an approval step on the pull request.
 
 ### Does migrating from Percy to Argos require rewriting my tests?
 
-No. For Playwright, it's a package swap (`@percy/playwright` to `@argos-ci/playwright`), a rename (`percySnapshot` to `argosScreenshot`), removing the `percy exec` wrapper in favor of a reporter, and switching `PERCY_TOKEN` to `ARGOS_TOKEN`. Most suites migrate in under an hour. See the [migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-percy).
+No. For Playwright, it's a package swap (`@percy/playwright` to `@argos-ci/playwright`), a rename (`percySnapshot` to `argosScreenshot`), removing the `percy exec` wrapper in favor of a reporter, and switching `PERCY_TOKEN` to `ARGOS_TOKEN`. Your navigation and selectors don't change. See the [migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-percy).
 
 ### What do I lose by leaving Percy's cloud rendering?
 
-Percy re-renders snapshots across browsers and widths in its cloud from one test run. With local-capture tools like Argos, cross-viewport coverage comes from your own test matrix (Playwright projects), and you capture in the browsers your tests actually run. You trade automatic multi-engine rendering for fidelity: the pixels you diff are the pixels your test produced.
+Percy re-renders snapshots across browsers and widths in its cloud from one test run, including Safari. With local-capture tools like Argos, you cover only the browsers your tests run in, and the pixels you diff are the pixels your test produced. If you want to keep cloud rendering and only the price is a problem, compare Chromatic, or [Happo](https://happo.io/pricing), which bills by use: 5,000 snapshots a month free, then $4 per 1,000 (checked January 2027).
 
 ## Verdict
 
-If Percy's per-browser, per-width billing or cloud re-render flakiness pushed you here: pick **Argos** if you want the same PR-based, CI-driven workflow with local capture, open source code, and a $100/month flat price. Pick **Chromatic** if your team lives in Storybook and the $179/mo entry fits. Pick **Applitools** if you're an enterprise with the budget for Visual AI. Pick **BackstopJS** or **Playwright native** if you're solo and free matters more than a review workflow. Compare the details on [Argos vs Percy](/compare/percy), or start with the [getting started guide](/docs/quickstart).
+Pick **Argos** if you want the same review on the pull request with your test's own screenshots, open source code, and a $100/month price. Pick **Chromatic** if your team lives in Storybook and the $179/month entry fits. Pick **Applitools** if you're an enterprise with the budget for Visual AI. Pick **BackstopJS** or **Playwright native** if you're solo and free matters more than a review workflow. **Stay on Percy** if you need Safari and Edge renders on every run and the bill is acceptable. Compare the details on [Argos vs Percy](/compare/percy), or start with the [getting started guide](/docs/quickstart).

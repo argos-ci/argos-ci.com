@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, BotIcon } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -11,12 +11,14 @@ import type { Brand } from "@/app/assets/brands/types";
 import { FIRST_SNAPSHOTS, OTHER_SDKS } from "@/app/integrations/sdks";
 import type { IntegrationSlug } from "@/app/integrations/types";
 import { CheckRow } from "@/app/review/features/GitHubChecks";
+import { AgentCard } from "@/components/AgentCard";
 import { Button } from "@/components/Button";
 import { CodeBlock } from "@/components/CodeBlock";
 import { Container } from "@/components/Container";
 import { CopyCommand } from "@/components/CopyCommand";
 import { FrameworkTabs } from "@/components/FrameworkTabs";
 import { NumberedStep } from "@/components/NumberedStep";
+import { PlayInView } from "@/components/PlayInView";
 import { SectionHeader, SectionHeaderTexts } from "@/components/SectionHeader";
 import { Terminal } from "@/components/Terminal";
 import { ThemeImage } from "@/components/ThemeImage";
@@ -29,6 +31,13 @@ const SDKS: { slug: IntegrationSlug; brand: Brand }[] = [
   { slug: "vitest", brand: vitest },
   { slug: "cypress", brand: cypress },
 ];
+
+/**
+ * What to ask the agent. The quickstart holds the full instructions ("Install
+ * with an AI agent"), so they are written once, where they are kept up to date.
+ */
+const SETUP_PROMPT =
+  "Set up Argos visual testing in this repository. Read https://argos-ci.com/docs/quickstart.md and follow “Install with an AI agent”.";
 
 /** The first snapshot, from the install to the check on the pull request. */
 export function GetStarted() {
@@ -44,8 +53,8 @@ export function GetStarted() {
             <SectionHeaderTexts>
               <SectionTitle>Add your first snapshot in seconds</SectionTitle>
               <SectionDescription>
-                Argos plugs into the tests you already have. Install the SDK,
-                take a screenshot, and review it on the pull request.
+                Argos plugs into the tests you already have. Let your agent set
+                it up, or install the SDK yourself.
               </SectionDescription>
             </SectionHeaderTexts>
             <Button variant="outline" asChild>
@@ -71,18 +80,38 @@ export function GetStarted() {
         </div>
         <div className="min-w-0 lg:border-l">
           <FrameworkTabs
-            tabs={SDKS.map(({ slug, brand }) => ({
-              key: slug,
-              label: (
-                <>
-                  <ThemeImage src={brand.logo} alt="" className="size-8" />
-                  <span className="text-xs font-semibold sm:text-sm">
-                    {brand.name}
-                  </span>
-                </>
-              ),
-              panel: <Steps slug={slug} name={brand.name} />,
-            }))}
+            label="How to install Argos"
+            isFirstWide
+            tabs={[
+              {
+                key: "agent",
+                label: (
+                  <>
+                    <BotIcon
+                      aria-hidden
+                      className="size-8 text-(--primary-10)"
+                      strokeWidth={1.25}
+                    />
+                    <span className="text-xs font-semibold sm:text-sm">
+                      Ask your agent
+                    </span>
+                  </>
+                ),
+                panel: <AgentSteps />,
+              },
+              ...SDKS.map(({ slug, brand }) => ({
+                key: slug,
+                label: (
+                  <>
+                    <ThemeImage src={brand.logo} alt="" className="size-8" />
+                    <span className="text-xs font-semibold sm:text-sm">
+                      {brand.name}
+                    </span>
+                  </>
+                ),
+                panel: <SdkSteps slug={slug} name={brand.name} />,
+              })),
+            ]}
           />
         </div>
       </Container>
@@ -90,7 +119,47 @@ export function GetStarted() {
   );
 }
 
-function Steps(props: { slug: IntegrationSlug; name: string }) {
+/** The same three steps, the first two done by the agent. */
+function AgentSteps() {
+  return (
+    <ol className="flex h-full flex-col divide-y">
+      <NumberedStep
+        index={1}
+        title="Paste this into Claude Code, Codex or Grok Build"
+      >
+        <CopyCommand command={SETUP_PROMPT} sign="›" />
+      </NumberedStep>
+      <NumberedStep
+        index={2}
+        title="It installs the SDK and takes the screenshots"
+        className="grow"
+      >
+        <PlayInView>
+          <AgentCard
+            prompt="Set up Argos visual testing in this repository."
+            commands={[
+              "npm i --save-dev @argos-ci/playwright",
+              "edit tests/homepage.spec.ts",
+              "edit .github/workflows/ci.yml",
+              "npx playwright test",
+            ]}
+            className="shadow-md/7"
+          >
+            <strong>Argos is set up</strong>, with a screenshot in your homepage
+            test. What’s left for you: create the project and add its API key to
+            your CI as ARGOS_TOKEN.
+          </AgentCard>
+        </PlayInView>
+      </NumberedStep>
+      <PullRequestStep
+        href="/docs/quickstart#install-with-an-ai-agent"
+        link="Read what the agent is asked to do"
+      />
+    </ol>
+  );
+}
+
+function SdkSteps(props: { slug: IntegrationSlug; name: string }) {
   const { slug, name } = props;
   const { install, filename, lang, code } = FIRST_SNAPSHOTS[slug];
   return (
@@ -107,25 +176,36 @@ function Steps(props: { slug: IntegrationSlug; name: string }) {
           />
         </Terminal>
       </NumberedStep>
-      <NumberedStep index={3} title="Open a pull request">
-        <CheckRow
-          title="argos"
-          description="2 changed — waiting for your decision"
-          status="fail"
-          provider="argos"
-        />
-        <Link
-          href={`/integrations/${slug}`}
-          className="group mt-5 inline-flex items-center gap-1 text-sm font-medium text-(--primary-11)"
-        >
-          Set up Argos with {name}
-          <ArrowRightIcon
-            aria-hidden
-            className="size-4 transition group-hover:translate-x-0.5"
-          />
-        </Link>
-      </NumberedStep>
+      <PullRequestStep
+        href={`/integrations/${slug}`}
+        link={`Set up Argos with ${name}`}
+      />
     </ol>
+  );
+}
+
+/** Where every way to install ends. */
+function PullRequestStep(props: { href: string; link: string }) {
+  const { href, link } = props;
+  return (
+    <NumberedStep index={3} title="Open a pull request">
+      <CheckRow
+        title="argos"
+        description="2 changed — waiting for your decision"
+        status="fail"
+        provider="argos"
+      />
+      <Link
+        href={href}
+        className="group mt-5 inline-flex items-center gap-1 text-sm font-medium text-(--primary-11)"
+      >
+        {link}
+        <ArrowRightIcon
+          aria-hidden
+          className="size-4 transition group-hover:translate-x-0.5"
+        />
+      </Link>
+    </NumberedStep>
   );
 }
 

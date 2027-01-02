@@ -21,7 +21,7 @@ gets a follow-up, and a scheduled summary tells the team how the week went.
 - Or a **Schedule**: every day, every weekday or every week, at a time on the
   hour or half hour, in a chosen time zone. A scheduled rule sends a summary of
   the project's activity since the previous one (builds, approved, rejected,
-  tests regressed), and sends nothing when the period had no activity.
+  snapshots regressed), and sends nothing when the period had no activity.
 
 ## Steps
 

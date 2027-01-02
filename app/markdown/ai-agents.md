@@ -92,6 +92,11 @@ The first command an agent reaches for on each:
 - `argos-pr-review`: a complete pull-request review: find the Argos build,
   inspect the snapshots that need review, summarize what changed, compare it
   with the pull request intent, then approve or request changes.
+- `argos-explain-changes`: after changing UI code, explain why the snapshots of
+  the build changed: one reason per cause, shown next to the diffs it covers,
+  and the expected changes can be approved together. It never approves its own
+  change.
+  https://argos-ci.com/docs/learn/review-workflow/explain-changes-with-ai-agents
 - `argos-upload`: when and how to share a screenshot or a screen recording by
   link, how to embed it so a pull request renders it, and how to read back the
   comments a human pinned on it.

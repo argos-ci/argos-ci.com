@@ -57,13 +57,17 @@ export const comparison: Comparison = {
   chooseCompetitor: [
     "Your UI work happens entirely in Storybook, and you want the tool made by its maintainers.",
     "You want stories rendered in several cloud browsers without running them in your CI.",
-    "You rely on TurboSnap to bill unchanged stories at a fraction of a snapshot.",
+    "You want TurboSnap, on by default for Storybook builds, to cut what you pay for the stories your change can't affect.",
   ],
   sources: [
     { label: "Chromatic pricing", href: "https://www.chromatic.com/pricing" },
     {
       label: "Chromatic billing",
       href: "https://www.chromatic.com/docs/billing/",
+    },
+    {
+      label: "TurboSnap",
+      href: "https://www.chromatic.com/docs/turbosnap/",
     },
     {
       label: "Diff threshold",
@@ -74,10 +78,14 @@ export const comparison: Comparison = {
       href: "https://www.chromatic.com/docs/interactions/",
     },
     {
-      label: "Collaborators",
-      href: "https://www.chromatic.com/docs/collaborators/",
+      label: "Snapshot time limits",
+      href: "https://www.chromatic.com/docs/delay/",
     },
-    { label: "Chromatic MCP", href: "https://www.chromatic.com/docs/mcp" },
+    {
+      label: "Collaborators",
+      href: "https://www.chromatic.com/docs/access/collaborators/",
+    },
+    { label: "Chromatic MCP", href: "https://www.chromatic.com/docs/mcp/" },
   ],
   checkedAt: "2027-01-02",
 };

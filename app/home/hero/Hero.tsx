@@ -79,7 +79,7 @@ export function Hero() {
           <AgentCard
             prompt="address the review on PR #4"
             commands={["argos comment list 11"]}
-            className="relative mx-auto -mt-6 max-w-80 md:absolute md:bottom-15 md:-left-4 md:w-75 xl:-left-15"
+            className="relative mx-auto -mt-6 max-w-80 shadow-xl/10 md:absolute md:bottom-15 md:-left-4 md:w-75 xl:-left-15"
           >
             The price is back. In build 12,{" "}
             <strong>the larger picture is the only change left</strong>. It’s

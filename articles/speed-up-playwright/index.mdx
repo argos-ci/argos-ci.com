@@ -1,203 +1,29 @@
 ---
-title: Speed up your Playwright tests
-description: "Speed up Playwright tests with Docker, caching, and parallel runs. Practical tips to cut CI time and boost throughput."
+title: "How to speed up Playwright tests in CI"
+description: "Find the slow part first, then run tests in parallel, split them into balanced shards and cut browser installs. Config and workflows for Playwright 1.66."
 slug: speed-up-playwright
 category: guides
 author: greg
 date: 2024-05-17
-updatedAt: 2026-12-02
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of one long serial test run replaced by six parallel runs finishing far earlier"
 ---
 
+Three changes make most Playwright suites faster in CI: run the tests of a file in parallel with `fullyParallel: true`, split the suite across several machines with `--shard`, and stop downloading browsers you don't use. Which one matters most depends on where your minutes go: shards help a suite that spends four minutes in tests and one in setup, and do little for the opposite.
+
 <MainImage />
 
-Playwright is an incredible tool for writing E2E tests on CI, but setup time can drag down your productivity. Imagine cutting that time in half! In this article, we’ll dive into game-changing techniques to double the speed of your Playwright tests, including Docker, caching, and parallel execution. Let's supercharge your CI pipeline!
+## Find out where the time goes
 
-## Use Playwright Docker image
+Look at two numbers before you change anything:
 
-The quickest way to run tests on CI is by using the [official Playwright Docker image](https://playwright.dev/docs/docker). This image comes with all browsers and their dependencies pre-installed, saving you precious time on setup.
-
-Here's how to run a step directly in a Docker container with GitHub Actions:
-
-```yaml
-# .github/workflows/playwright-tests.yml
-name: Playwright tests
-
-jobs:
-  playwright-test:
-    runs-on: ubuntu-latest
-
-    steps:
-      # Other steps...
-
-      - name: Run Playwright tests
-        uses: docker://mcr.microsoft.com/playwright:v1.65.2-noble
-        with:
-          args: npm exec -- playwright test
-```
-
-Pin the image to the same version as `@playwright/test` in your project: if the versions differ, Playwright can't find the browsers installed in the image.
-
-### Fix Firefox permissions issue
-
-For Firefox, you might encounter a permission error. To fix this, run tests with `HOME=/root`:
-
-```yaml
-- name: Run Playwright tests
-  uses: docker://mcr.microsoft.com/playwright:v1.65.2-noble
-  with:
-    # Fix for Firefox, HOME=/root is required to avoid permission issues
-    # https://github.com/microsoft/playwright/issues/6500
-    args: env HOME=/root npm exec -- playwright test
-```
-
-### Communicating with service containers
-
-When running jobs in a container, GitHub uses Docker's networks to connect service containers. This means you can't use `127.0.0.1` or `localhost` to access these services. Instead, use the service's name defined in your workflow. For example, replace `localhost` with the name of your service.
-
-Here's an example of how to connect to a PostgreSQL database:
-
-```yaml
-# .github/workflows/playwright-tests.yml
-name: Playwright tests
-
-jobs:
-  playwright-test:
-    runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgres:18-alpine
-        ports:
-          - 5432:5432
-        env:
-          POSTGRES_HOST_AUTH_METHOD: trust
-
-    steps:
-      # Other steps...
-
-      - name: Run Playwright tests
-        uses: docker://mcr.microsoft.com/playwright:v1.65.2-noble
-        with:
-          args: npm exec -- playwright test
-        env:
-          DATABASE_URL: postgresql://postgres@postgres/test
-```
-
-Containers are isolated from the GitHub Actions worker. If your server needs to access multiple services, achieving communication in a Docker container can be challenging. In such cases, run Playwright directly on the GitHub Action runner.
-
-Checkout [Argos Playwright setup](https://github.com/argos-ci/argos/blob/c13be4fae223b135c810dd89409ce2b0edfb2e70/.github/workflows/ci.yml#L178-L187) for a real example.
-
-## Optimize Playwright installation
-
-Running tests in Playwright requires installing browsers and their dependencies. Playwright provides two commands for this:
-
-- `playwright install [browsers...]`: Installs specified browsers (Chromium, Firefox, etc.).
-- `playwright install-deps [browsers...]` Installs necessary libraries.
-
-### Install only specific browsers
-
-To speed up installation, install only the browsers you need. For example, to install only Chromium:
-
-```yaml
-# .github/workflows/playwright-tests.yml
-name: Playwright tests
-
-jobs:
-  playwright-test:
-    runs-on: ubuntu-latest
-
-    steps:
-      # Other steps...
-
-      - name: Install Playwright dependencies
-        run: npm exec -- playwright install --with-deps chromium
-
-      - name: Run Playwright tests
-        run: npm exec -- playwright test
-```
-
-If your tests only run Chromium headless and don't set a `channel`, add `--only-shell` to install the Chromium headless shell without the full Chromium browser:
-
-```sh
-npm exec -- playwright install --with-deps --only-shell chromium
-```
-
-### Cache browsers installation
-
-Caching dependencies is tricky since they are system-installed, but browsers are installed in `~/.cache/ms-playwright`, making them cacheable.
-
-Playwright's [CI guide](https://playwright.dev/docs/ci#caching-browsers) doesn't recommend it: restoring the cache can take about as long as downloading the browsers, and the OS dependencies still have to be installed. Measure both on your runners before you keep the cache.
-
-Create a composite action to set up Playwright and cache browsers:
-
-```yaml
-# .github/actions/setup-playwright/action.yml
-name: Setup Playwright
-description: Install Playwright and dependencies
-runs:
-  using: "composite"
-  steps:
-    # Run npm ci and get Playwright version
-    - name: 🏗 Prepare Playwright env
-      shell: bash
-      run: |
-        PLAYWRIGHT_VERSION=$(npm ls --json @playwright/test | jq --raw-output '.dependencies["@playwright/test"].version')
-        echo "PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION" >> $GITHUB_ENV
-
-    # Cache browser binaries, cache key is based on Playwright version and OS
-    - name: 🧰 Cache Playwright browser binaries
-      uses: actions/cache@v6
-      id: playwright-cache
-      with:
-        path: "~/.cache/ms-playwright"
-        key: "${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}"
-        restore-keys: |
-          ${{ runner.os }}-playwright-
-
-    # Install browser binaries & OS dependencies if cache missed
-    - name: 🏗 Install Playwright browser binaries & OS dependencies
-      if: steps.playwright-cache.outputs.cache-hit != 'true'
-      shell: bash
-      run: |
-        npm exec -- playwright install --with-deps chromium
-
-    # Install only the OS dependencies if cache hit
-    - name: 🏗 Install Playwright OS dependencies
-      if: steps.playwright-cache.outputs.cache-hit == 'true'
-      shell: bash
-      run: |
-        npm exec -- playwright install-deps chromium
-```
-
-Update your workflow to use the composite action:
-
-```yaml
-# .github/workflows/playwright-tests.yml
-name: Playwright tests
-
-jobs:
-  playwright-test:
-    runs-on: ubuntu-latest
-
-    steps:
-      # Other steps...
-
-      - name: Setup Playwright
-        uses: ./.github/actions/setup-playwright
-
-      - name: Run Playwright tests
-        run: npm exec -- playwright test
-```
+- **Setup against tests.** Your CI shows the duration of each step: installing dependencies, installing browsers, building the app, running Playwright. Sharding only divides the last one. Each shard pays for the others again.
+- **The slowest tests.** The HTML report has a **Speedboard** tab (since Playwright 1.57) that sorts tests by duration. A few slow tests often hold back the whole run.
 
 ## Run tests in parallel
 
-By default, tests in a spec are not run in parallel, which can slow down the overall test execution time. To optimize, enable parallel test execution by setting `fullyParallel: true` in your Playwright configuration.
-
-### Enabling full parallelism
-
-Add the following to your Playwright configuration file:
+By default, Playwright runs test **files** in parallel, and the tests of one file in order. One long file then keeps one worker busy while the others are idle. Turn on `fullyParallel` to spread tests, not files:
 
 ```ts
 // playwright.config.ts
@@ -205,37 +31,176 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   fullyParallel: true,
-  // Other configurations...
 });
 ```
 
-### Controlling parallel mode by spec
+Tests that share state, such as the same user or the same database row, will start to fail. Give each test its own data, or keep a file in order with `test.describe.configure({ mode: "default" })`.
 
-You can control the parallel execution mode for individual test suites using `test.describe.configure`. This allows for more granular control over which tests should run in parallel:
+To go one file at a time instead, leave `fullyParallel` off and opt in from the file:
 
 ```ts
 // example.spec.ts
-import { expect, test } from "@playwright/test";
+import { test } from "@playwright/test";
 
 test.describe.configure({ mode: "parallel" });
 
-test.describe("My test suite", () => {
-  test("Test 1", async ({ page }) => {
-    // Test implementation...
-  });
+test("first test", async ({ page }) => {
+  // ...
+});
 
-  test("Test 2", async ({ page }) => {
-    // Test implementation...
-  });
+test("second test", async ({ page }) => {
+  // ...
 });
 ```
 
-For more details on parallel test execution, refer to the [Playwright documentation](https://playwright.dev/docs/test-parallel).
+**How many workers?** Playwright uses half of the logical CPU cores. Its [CI guide](https://playwright.dev/docs/ci#workers) recommends `workers: 1` in CI for stability, and sharding to go faster. More workers on a small runner compete for the CPU, and animations, timeouts and screenshots suffer first. Raise the number one at a time, and go back if tests start to need retries.
 
-If you want to know every trick about Playwright, I recommend the courses from [Bondar Academy](https://bondaracademy.com/), especially the [Playwright UI Testing Mastery](https://bondaracademy.com/programs/playwright-ui-testing-mastery) program.
+## Split the suite across machines
 
-## Conclusion
+When one machine isn't enough, run the same suite on several with `--shard`:
 
-Setting up Playwright can be time-consuming on CI, especially if you shard your tests. By using these techniques, you can save significant setup time, enhancing your team's productivity. Enabling parallel test execution can further speed up your tests, making your CI pipelines even more efficient.
+```yaml
+# .github/workflows/playwright.yml
+name: Playwright tests
 
-For an even more streamlined experience, consider integrating [Argos with Playwright](https://argos-ci.com/docs/quickstart/playwright-quickstart). Argos provides powerful visual testing capabilities that complement your E2E tests perfectly. Learn how to get started with Argos and Playwright by checking out our [quickstart guide](https://argos-ci.com/docs/quickstart/playwright-quickstart). Enhance your testing workflow and catch visual regressions effortlessly!
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+```
+
+With `fullyParallel: true`, Playwright gives each shard the same number of **tests**. Without it, it gives out whole **files**, and a few large files can leave one shard with most of the work. To get one report, use the `blob` reporter and [merge the shards' reports](https://playwright.dev/docs/test-sharding#merging-reports-from-multiple-shards).
+
+### Balance the shards by duration
+
+The same number of tests isn't the same amount of time. Your pipeline waits for the slowest shard, so one that got the long checkout tests cancels part of the gain. Without any tool, you can keep files small and split the slowest tests.
+
+If you already send screenshots to Argos, the reporter can do it for you. It splits the tests by how long each one took in your recent CI runs:
+
+```ts
+// playwright.config.ts
+import { createArgosReporterOptions } from "@argos-ci/playwright/reporter";
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  fullyParallel: true,
+  reporter: [
+    process.env.CI ? ["dot"] : ["list"],
+    [
+      "@argos-ci/playwright/reporter",
+      createArgosReporterOptions({
+        uploadToArgos: !!process.env.CI,
+        balancing: true,
+      }),
+    ],
+  ],
+});
+```
+
+Keep `--shard` as it is. [Test balancing](/docs/learn/test-balancing/balance-shards) is counted in test minutes, the time your tests take across shards and workers, and only for suites it makes at least 25% faster. The first 10 balanced runs of a suite are free, then Hobby includes 5,000 test minutes a month and Pro 10,000 ([pricing](/pricing)). It needs Playwright 1.65, `@argos-ci/playwright` 8.3, and a project API key or GitHub Actions OIDC. Two caveats: the first run has no durations yet, so it splits by count, and a shard fails if it can't reach Argos. The same data feeds [Test insights](/docs/learn/test-balancing/test-insights), which ranks your slowest and flakiest tests over the last 30 days and estimates what balancing saves.
+
+## Cut the setup time
+
+Every shard pays for setup, so a minute saved here counts once per shard on your CI bill.
+
+### Install only the browsers you run
+
+`npx playwright install` downloads Chromium, Firefox and WebKit. Name the ones your projects use:
+
+```sh
+npx playwright install --with-deps chromium
+```
+
+If your tests only run headless Chromium and don't set a `channel`, skip the full browser too:
+
+```sh
+npx playwright install --with-deps --only-shell chromium
+```
+
+### Or use the Playwright Docker image
+
+The [official image](https://playwright.dev/docs/docker) contains the three browsers and their system dependencies, so there is nothing to install. It is a large download, though: compare it with the command above on your own runners. Its other advantage is that [screenshots render the same everywhere](/blog/playwright-screenshots-differ-macos-linux).
+
+```yaml
+# .github/workflows/playwright.yml
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - run: npx playwright test
+        env:
+          DATABASE_URL: postgresql://postgres@postgres/postgres
+```
+
+- **Pin the image to your exact `@playwright/test` version.** Otherwise Playwright looks for browsers that aren't in the image, and fails.
+- **Keep `--user 1001`.** As root, Firefox refuses to start because GitHub's home folder belongs to another user. If you need root, set `HOME=/root` for the test step instead. We checked both on `v1.66.1-noble`.
+- **Reach services by name.** Inside a container, the database is at `postgres`, not at `localhost`.
+
+### Should you cache the browsers?
+
+Usually not. Playwright [advises against it](https://playwright.dev/docs/ci#caching-browsers): restoring the cache takes about as long as downloading the browsers, and the system dependencies have to be installed either way. If your measurements say otherwise, cache `~/.cache/ms-playwright` with the Playwright version in the key:
+
+```yaml
+- name: Get the Playwright version
+  id: playwright
+  run: echo "version=$(npx playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+- uses: actions/cache@v6
+  id: browsers
+  with:
+    path: ~/.cache/ms-playwright
+    key: ${{ runner.os }}-playwright-${{ steps.playwright.outputs.version }}
+
+- name: Install browsers and system dependencies
+  if: steps.browsers.outputs.cache-hit != 'true'
+  run: npx playwright install --with-deps --only-shell chromium
+
+- name: Install system dependencies only
+  if: steps.browsers.outputs.cache-hit == 'true'
+  run: npx playwright install-deps chromium
+```
+
+Don't add `restore-keys`. It restores the browsers of an older version, which Playwright can't use.
+
+## Spend less time in each test
+
+- **Sign in once.** Save the session in a setup project and [reuse it in every test](https://playwright.dev/docs/auth).
+- **Remove `waitForTimeout`.** It waits for the full delay even when the page is ready. Assert on what you are waiting for.
+- **Get an early answer on pull requests.** `npx playwright test --only-changed=origin/main` runs the test files that changed, and those that import a changed file. It doesn't know which tests cover your app's code, so run the full suite after it. It needs the Git history: set `fetch-depth: 0` on the checkout.
+- **Fix flaky tests.** Each retry runs the test again from the start. `npx playwright test --fail-on-flaky-tests` makes them visible, and our guide shows [how to fix them](/blog/fix-flaky-visual-tests).
+
+If you want a structured course, the [Playwright UI Testing Mastery](https://bondaracademy.com/programs/playwright-ui-testing-mastery) program from Bondar Academy covers Playwright in depth.
+
+## What to do first
+
+1. Turn on `fullyParallel`, and fix the tests that depend on each other.
+2. Install one browser instead of three.
+3. Add shards until setup takes as long as the tests. After that, another shard costs more than it saves.
+4. Balance the shards, by hand or from measured durations.

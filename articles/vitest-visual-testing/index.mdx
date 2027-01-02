@@ -1,10 +1,10 @@
 ---
-title: "Vitest visual testing: Browser Mode screenshots guide"
+title: "Vitest visual testing: browser mode screenshots guide"
 description: "Set up visual regression testing in Vitest browser mode with toMatchScreenshot, learn where local baselines break down, and scale with a review workflow."
 category: guides
 author: greg
 date: 2026-09-01
-updatedAt: 2026-10-21
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of cramped local baselines fanning out into a shared review panel"
 related:
@@ -13,25 +13,26 @@ related:
   - screenshot-testing-guide
 ---
 
-Vitest now supports visual testing natively: in [browser mode](https://vitest.dev/guide/browser/), the `toMatchScreenshot` assertion captures an element or the test page and compares it pixel by pixel against a baseline image committed to your repo. It works like Playwright's `toHaveScreenshot`, and it hits the same wall at team scale: committed baselines, OS rendering differences, and no review workflow. This guide covers the official setup, its limits, and how to scale it with Argos.
+Vitest supports visual testing natively: in [browser mode](https://vitest.dev/guide/browser/), the `toMatchScreenshot` assertion captures an element or the test page and compares it pixel by pixel against a baseline image committed to your repo. It works like Playwright's `toHaveScreenshot`, and it hits the same wall at team scale: committed baselines, OS rendering differences, and no review workflow. This guide covers the official setup on Vitest 5, its limits, and how to scale it with Argos. We ran the `toMatchScreenshot` code and the Argos captures on Vitest 5.1.2 in January 2027.
 
 <MainImage />
 
 ## What is Vitest visual testing?
 
-Vitest visual testing is visual regression testing built into Vitest browser mode. Your components render in a real browser (Chromium, Firefox, or WebKit via Playwright, or a WebdriverIO-driven browser), and `toMatchScreenshot` compares what rendered against a reference screenshot stored on disk. If pixels differ beyond a threshold, the test fails. The feature is documented in the official [Vitest visual regression testing guide](https://vitest.dev/guide/browser/visual-regression-testing).
+Vitest visual testing is visual regression testing built into Vitest browser mode. Your components render in a real browser (Chromium, Firefox, or WebKit via Playwright, or a WebdriverIO-driven browser), and `toMatchScreenshot` compares what rendered against a reference screenshot stored on disk. If more pixels differ than you allow, the test fails. The feature is documented in the official [Vitest visual regression testing guide](https://vitest.dev/guide/browser/visual-regression-testing).
 
-This is a meaningful shift. Until recently, "vitest visual testing" meant bolting on a third-party plugin or running a separate Playwright suite. Now the test runner you already use for unit and component tests can catch visual regressions too.
+The assertion arrived with [Vitest 4](https://vitest.dev/blog/vitest-4) in October 2025, and Vitest's API reference still marks it as [experimental](https://vitest.dev/api/browser/assertions#tomatchscreenshot). Before that, you needed a third-party plugin or a separate Playwright suite.
 
 ## How do you set up visual testing in Vitest browser mode?
 
-You need Vitest with browser mode enabled. The Playwright provider is the recommended option for CI and parallel execution:
+You need Vitest with browser mode enabled. Vitest recommends the Playwright provider, because it runs tests in parallel. Install it with Playwright and the renderer for your framework, here React:
 
 ```bash
-npm install -D vitest @vitest/browser-playwright
+npm install -D vitest @vitest/browser-playwright playwright vitest-browser-react
+npx playwright install chromium
 ```
 
-Then enable browser mode in your config and tune the screenshot comparator if needed:
+Vitest 5 needs Node.js 22.12 or later and Vite 6.4 or later. Its guide recommends a separate project for visual tests, with a `.vrt.test` file suffix, headless mode and a fixed viewport:
 
 ```ts
 // vitest.config.ts
@@ -40,31 +41,35 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    browser: {
-      enabled: true,
-      provider: playwright(),
-      instances: [{ browser: "chromium" }],
-      expect: {
-        toMatchScreenshot: {
-          comparatorName: "pixelmatch",
-          comparatorOptions: {
-            threshold: 0.2,
-            allowedMismatchedPixelRatio: 0.01,
+    projects: [
+      // ...your unit test project
+      {
+        extends: true,
+        test: {
+          name: "vrt",
+          include: ["src/**/*.vrt.test.tsx"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            viewport: { width: 1280, height: 720 },
+            instances: [{ browser: "chromium" }],
           },
         },
       },
-    },
+    ],
   },
 });
 ```
 
-The comparator defaults to [pixelmatch](https://github.com/mapbox/pixelmatch), the same pixel-diffing approach used by most local visual testing tools.
+Vitest compares the images with its `pixelmatch` comparator. By default, no pixel may differ by more than a color `threshold` of 0.1. You can allow some with `allowedMismatchedPixelRatio` or `allowedMismatchedPixels`, under `browser.expect.toMatchScreenshot.comparatorOptions`. Keep it close to zero for components: with a ratio of 0.01, [a changed border radius on a small button passed](/blog/component-screenshots-storybook-vitest-playwright) in our test.
 
 ## Writing your first visual test
 
 Render your component, then assert on a locator or the whole page:
 
-```ts
+```tsx
+// src/hero.vrt.test.tsx
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -76,11 +81,11 @@ test("hero section looks right", async () => {
 });
 ```
 
-On the first run, Vitest creates the reference screenshot (the baseline) and fails the test on purpose, asking you to review the image before trusting it. Baselines land in a `__screenshots__` folder next to your test file, with the browser and platform baked into the filename:
+Run it with `vitest run --project vrt`. On the first run, Vitest creates the reference screenshot (the baseline) and fails the test on purpose, asking you to review the image before trusting it. Baselines land in a `__screenshots__` folder next to your test file, with the browser and platform baked into the filename:
 
 ```
 __screenshots__/
-└── hero.test.tsx/
+└── hero.vrt.test.tsx/
     └── hero-section-chromium-darwin.png
 ```
 
@@ -89,18 +94,16 @@ That `darwin` suffix matters more than it looks. Keep it in mind for the next se
 When a change is intentional, regenerate baselines with:
 
 ```bash
-vitest --update
+vitest --project vrt --update
 ```
 
-Then commit the new PNGs to Git.
+Then commit the new PNGs to Git. When a comparison fails, Vitest 5 writes the actual image and the diff to `.vitest/attachments/`, so add `.vitest` to `.gitignore`. Vitest's UI mode shows the two images with a slider.
 
 ### Handling dynamic content
 
-Two useful knobs for flaky areas. Pin the viewport so layout is deterministic, and mask elements that change between runs:
+The fixed viewport keeps the layout stable. For elements that change between runs, add a mask:
 
 ```ts
-await page.viewport(1280, 720);
-
 await expect(page.getByTestId("profile")).toMatchScreenshot({
   screenshotOptions: {
     mask: [page.getByTestId("last-seen")],
@@ -108,13 +111,13 @@ await expect(page.getByTestId("profile")).toMatchScreenshot({
 });
 ```
 
-With the Playwright provider, Vitest also disables CSS animations automatically during the assertion and retakes screenshots until the page is visually stable. That is solid engineering, and it eliminates a real class of flakiness. See [our guide on stabilizing screenshots](/blog/screenshot-stabilization) for what else can move under your feet.
+With the Playwright provider, Vitest also disables CSS animations automatically during the assertion and retakes screenshots until the page is stable, which removes a common source of flakiness. Our [guide to stabilizing screenshots](/blog/screenshot-stabilization) covers what else can move.
 
 ## Where does local Vitest visual testing break down?
 
-Vitest's model is the same as Playwright's `toHaveScreenshot`: local baselines committed to Git. That model is great for a solo developer and gets painful in a team, for reasons that have nothing to do with Vitest itself. We wrote about this pattern in detail for Playwright in [Why Playwright visual testing doesn't scale](/blog/playwright-visual-testing-limits); everything there applies here.
+Vitest's model is the same as Playwright's `toHaveScreenshot`: local baselines committed to Git. That model is great for a solo developer and gets painful in a team, for reasons that have nothing to do with Vitest itself. We wrote about this pattern in detail for Playwright in [Why Playwright visual testing doesn't scale](/blog/playwright-visual-testing-limits); most of it applies here.
 
-**Baselines are OS-specific.** Remember `hero-section-chromium-darwin.png`? Fonts render differently on macOS, Linux, and Windows, so a baseline generated on your MacBook fails in your Linux CI. The Vitest docs say so plainly, calling font rendering "the big one" and recommending you run tests in "the same environment everywhere," suggesting Docker containers or cloud services. In practice that means either every developer regenerates baselines inside Docker, or only CI is allowed to update them, and both workflows add friction.
+**Baselines are OS-specific.** Remember `hero-section-chromium-darwin.png`? Fonts render differently on macOS, Linux, and Windows, so a baseline generated on your MacBook fails in your Linux CI. The Vitest guide says "references generated on one machine will often fail on another", and strongly recommends Docker containers, visual tests that only run in CI, or a cloud service. In practice, either every developer regenerates baselines inside Docker, or only CI updates them. Both add work.
 
 **Baselines live in your repo.** Every intentional UI change means regenerating PNGs, committing them, and polluting your diffs with binary files. Two branches touching the same component means merge conflicts on images.
 
@@ -124,17 +127,18 @@ None of this is a knock on Vitest. `toMatchScreenshot` is well designed for its 
 
 ## Scaling Vitest visual testing with Argos
 
-[Argos](/diff) flips the model: screenshots are still captured locally, in the real browser your Vitest tests already run, but they are uploaded to Argos instead of committed to Git. Argos picks the baseline automatically from your Git history, computes stabilized diffs, and posts the result on your pull request where [your team reviews and approves changes](/review) with a click. No PNGs in the repo, no `--update` round-trips, no OS mismatch between your laptop and CI because baselines always come from CI builds.
+[Argos](/diff) flips the model: screenshots are still captured locally, in the real browser your Vitest tests already run, but they are uploaded to Argos instead of committed to Git. Argos picks the baseline from your Git history, compares the images, and posts the result on your pull request, where [your team reviews and approves the changes](/review). There are no PNGs in the repository and no `--update` round trips, and your laptop's rendering doesn't matter because only CI uploads screenshots.
 
 There are two ways to plug Argos into a Vitest setup, depending on whether you use Storybook.
 
 ### Any Vitest setup: the Argos Vitest SDK
 
-Argos ships a [dedicated Vitest SDK](/blog/argos-vitest-sdk), [`@argos-ci/vitest`](/docs/reference/vitest). Add the plugin to your Vitest config:
+Argos ships a [dedicated Vitest SDK](/blog/argos-vitest-sdk), [`@argos-ci/vitest`](/docs/reference/vitest). Install it with `npm install -D @argos-ci/vitest`, then add the plugin to your Vitest config and keep your browser mode settings:
 
 ```ts
 // vitest.config.ts
 import { argosVitestPlugin } from "@argos-ci/vitest/plugin";
+import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -143,12 +147,25 @@ export default defineConfig({
       uploadToArgos: !!process.env.CI,
     }),
   ],
+  test: {
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright({
+        // Reduces text rendering differences between machines.
+        launchOptions: {
+          args: ["--disable-lcd-text", "--font-render-hinting=none"],
+        },
+      }),
+      instances: [{ browser: "chromium" }],
+    },
+  },
 });
 ```
 
-Then capture screenshots in your browser tests with `argosScreenshot` — it stabilizes the UI (fonts, images, animations, hover states) before capturing, and supports multiple viewports, ARIA snapshots, and tags:
+Then capture screenshots in your browser tests with `argosScreenshot`. It waits for fonts and images, stops animations and removes hover styles before capturing, and supports several viewports, ARIA snapshots and tags:
 
-```ts
+```tsx
 import { argosScreenshot } from "@argos-ci/vitest";
 import { test } from "vitest";
 import { render } from "vitest-browser-react";
@@ -161,27 +178,24 @@ test("hero section", async () => {
 });
 ```
 
-The SDK also provides `argosSnapshot` to diff **any value** — API responses, JSON, generated HTML, Markdown — from browser or plain Node tests, no browser required. The plugin uploads everything at the end of the CI run; setup details are in the [Vitest Quickstart](/docs/quickstart/vitest-quickstart).
+The SDK also provides `argosSnapshot` to diff **any value**, such as an API response, JSON, generated HTML or Markdown, from browser or plain Node tests. The plugin uploads everything at the end of the CI run; setup details are in the [Vitest Quickstart](/docs/quickstart/vitest-quickstart).
 
 ### If you use Storybook: the Vitest addon
 
-Argos ships first-class support for Storybook's Vitest-powered testing through [`@argos-ci/storybook`](/docs/reference/storybook). Add the plugin to your Vitest config:
+If you use Storybook's Vitest addon, install [`@argos-ci/storybook`](/docs/reference/storybook) instead. Its plugin goes next to `storybookTest()`, in the Storybook project of your Vitest config:
 
 ```ts
-// vitest.config.ts
+// vitest.config.ts (excerpt: the Storybook project)
 import { argosVitestPlugin } from "@argos-ci/storybook/vitest-plugin";
-import { defineConfig } from "vitest/config";
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 
-export default defineConfig({
-  plugins: [
-    argosVitestPlugin({
-      uploadToArgos: !!process.env.CI,
-    }),
-  ],
-});
+plugins: [
+  storybookTest({ configDir: path.join(dirname, ".storybook") }),
+  argosVitestPlugin({ uploadToArgos: !!process.env.CI }),
+],
 ```
 
-Every story tested by the Storybook Vitest addon gets captured and uploaded automatically. You can also take extra screenshots mid-interaction inside `play` functions:
+Every story the addon tests is captured and uploaded automatically. The [Storybook and GitHub Actions guide](/blog/storybook-github-actions) has the full config and workflow. You can also take extra screenshots mid-interaction inside `play` functions:
 
 ```ts
 import { argosScreenshot } from "@argos-ci/storybook/vitest";
@@ -197,17 +211,17 @@ export const FilledForm: Story = {
 
 If you are weighing this against Chromatic's cloud rendering (Chromatic for Vitest launched in September 2026), see [Storybook visual testing without Chromatic](/blog/storybook-visual-testing-without-chromatic).
 
-Either way, set `ARGOS_TOKEN` as a CI secret and Argos handles the rest: baseline selection from Git history, diffing, and the PR status check.
+Either way, create a [project API key](/docs/learn/account-and-access/project-api-keys) in your Argos project's **Settings → Authentication** and save it as the `ARGOS_TOKEN` CI secret. On GitHub Actions, [OIDC or tokenless authentication](/docs/learn/integrations/github-actions-authentication) can replace it.
 
 ## Local Vitest VRT vs. a cloud review workflow
 
-Here is the comparison. Local `toMatchScreenshot` is free, has zero external dependencies, and is perfect for a solo project or a handful of stable snapshots. A cloud review workflow costs money and adds a service, but removes baselines from Git, makes diffs reviewable by the whole team, and keeps rendering consistent because comparisons always happen against CI-captured baselines.
+Local `toMatchScreenshot` is free, needs no external service, and is the better choice for a solo project or a handful of stable screenshots. A cloud review workflow adds a service, and a cost past the free tier, but it removes baselines from Git, lets the whole team review the diffs, and always compares screenshots that come from CI.
 
 |                      | Vitest `toMatchScreenshot` (local)  | Vitest + Argos                                                             |
 | -------------------- | ----------------------------------- | -------------------------------------------------------------------------- |
 | Baselines            | PNGs committed to Git               | Auto-selected from Git history, stored in Argos                            |
 | Cross-OS consistency | Manual (Docker or CI-only updates)  | Baselines always from CI                                                   |
-| Review workflow      | None (files on disk)                | PR checks, visual diff UI, one-click approval                              |
+| Review workflow      | None (files on disk, or UI mode)    | PR checks, visual diff UI, approval on the build                           |
 | Team collaboration   | Merge conflicts on images           | [Threads, comments, review states](/review)                                |
 | Approving a change   | Re-run with `--update`, commit PNGs | Click "Approve" in the PR                                                  |
 | Cost                 | Free                                | Free up to 5,000 screenshots/month, then [$100/mo flat Pro plan](/pricing) |
@@ -218,11 +232,11 @@ The switch point is usually the second developer, or the first time a Linux CI r
 
 ### Does Vitest support visual regression testing?
 
-Yes. As of Vitest browser mode's visual regression testing support, the `toMatchScreenshot` assertion captures elements or pages in a real browser and compares them against committed baseline images using pixelmatch. It is documented in the [official Vitest guide](https://vitest.dev/guide/browser/visual-regression-testing) and requires browser mode with the Playwright or WebdriverIO provider.
+Yes, since Vitest 4. The `toMatchScreenshot` assertion captures elements or pages in a real browser and compares them against committed baseline images using pixelmatch. It is marked as experimental, is documented in the [official Vitest guide](https://vitest.dev/guide/browser/visual-regression-testing), and requires browser mode with the Playwright or WebdriverIO provider. Since Vitest 5, the WebdriverIO provider is maintained by the vitest-community organization.
 
 ### Where does Vitest store screenshot baselines?
 
-In a `__screenshots__` directory next to each test file, organized per test file. Filenames include the test name, browser, and platform (for example `hero-section-chromium-darwin.png`), because rendering differs across operating systems. Baselines are meant to be committed to version control.
+In a `__screenshots__` directory next to each test file, organized per test file. Filenames include the screenshot name, browser, and platform (for example `hero-section-chromium-darwin.png`), because rendering differs across operating systems. Baselines are meant to be committed to version control.
 
 ### How do I update Vitest screenshot baselines?
 
@@ -238,4 +252,4 @@ No. The `@argos-ci/vitest` SDK works with any Vitest browser mode setup. If you 
 
 ## Conclusion
 
-Vitest browser mode's `toMatchScreenshot` is the real thing: an official, well-built visual regression assertion in the test runner you already use. Start there. When committed baselines, OS-specific rendering, and reviewless updates start costing your team time, keep your Vitest tests exactly as they are and move the comparison to Argos with the [`@argos-ci/vitest` SDK](/blog/argos-vitest-sdk). Local capture in the browser you already run, a real review workflow on top.
+Vitest browser mode's `toMatchScreenshot` is an official, well-built visual regression assertion in the test runner you already use. Start there. When committed baselines, OS-specific rendering and updates nobody reviews start costing your team time, keep your Vitest tests and move the comparison to Argos with the [`@argos-ci/vitest` SDK](/blog/argos-vitest-sdk). The browser you already run takes the screenshots, and your team reviews them on the pull request.

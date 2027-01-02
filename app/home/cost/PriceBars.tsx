@@ -6,7 +6,7 @@ import { useState } from "react";
 import { CellTab } from "@/components/CellTab";
 import { Grid } from "@/components/Grid";
 import { LocalDollar, LocalString } from "@/components/IntlFormat";
-import { useInViewport } from "@/components/useInViewport";
+import { useHasEntered } from "@/components/useHasEntered";
 
 import { getPrices, SCENARIOS } from "./prices";
 
@@ -17,7 +17,7 @@ import { getPrices, SCENARIOS } from "./prices";
 export function PriceBars() {
   const [index, setIndex] = useState(1);
   // The bars grow once, when the reader gets to them.
-  const { ref, hasEntered } = useInViewport<HTMLDivElement>();
+  const { ref, hasEntered } = useHasEntered();
 
   const scenario = SCENARIOS[index];
   if (!scenario) {

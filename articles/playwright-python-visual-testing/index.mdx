@@ -4,6 +4,7 @@ description: "Playwright for Python has no toHaveScreenshot. How to run visual r
 category: guides
 author: jeremy
 date: 2026-12-24
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a coiled cable feeding screenshot tiles into a comparison frame with a check mark"
 related:
@@ -12,13 +13,13 @@ related:
   - gitlab-ci-visual-testing
 ---
 
-Playwright for Python has no screenshot assertion: there is no `to_have_screenshot()`, and the request to add one was closed as not planned in April 2026. To do visual regression testing with Playwright in Python, you capture screenshots with `page.screenshot()` and compare them yourself, with a short pytest fixture built on Pillow and pixelmatch or a community plugin, or you upload them to a visual testing service such as Argos with its CLI. This guide shows a fixture we ran with Playwright 1.63.0 and pytest-playwright 0.9.0, including the threshold setting that let a button color change slip through.
+Playwright for Python has no screenshot assertion: there is no `to_have_screenshot()`, and the two requests to add one were closed as not planned in 2026. To do visual regression testing with Playwright in Python, you capture screenshots with `page.screenshot()` and compare them yourself, with a short pytest fixture built on Pillow and pixelmatch or a community plugin, or you upload them to a visual testing service such as Argos with its CLI. This guide shows a fixture we ran with Playwright 1.63.0, then again with 1.66.1 and pytest-playwright 0.10.0 in January 2027, including the threshold setting that let a button color change slip through.
 
 <MainImage />
 
 ## Does Playwright for Python support screenshot comparison?
 
-No. The Node.js test runner ships `toHaveScreenshot()`, but the Python [`PageAssertions`](https://playwright.dev/python/docs/api/class-pageassertions) and [`LocatorAssertions`](https://playwright.dev/python/docs/api/class-locatorassertions) classes have no screenshot method. The Python feature request, [playwright-python#837](https://github.com/microsoft/playwright-python/issues/837), was closed as not planned on April 30, 2026; a maintainer had answered in 2021 that visual comparisons belong in the test runner. The pytest side, [playwright-pytest#63](https://github.com/microsoft/playwright-pytest/issues/63), has been open since June 2021 with 25 upvotes (checked October 2026). Playwright for Java and .NET have no screenshot assertion either.
+No. The Node.js test runner ships `toHaveScreenshot()`, but the Python [`PageAssertions`](https://playwright.dev/python/docs/api/class-pageassertions) and [`LocatorAssertions`](https://playwright.dev/python/docs/api/class-locatorassertions) classes have no screenshot method. The Python feature request, [playwright-python#837](https://github.com/microsoft/playwright-python/issues/837), was closed as not planned on April 30, 2026; a maintainer had answered in 2021 that visual comparisons belong in the test runner. The pytest side, [playwright-pytest#63](https://github.com/microsoft/playwright-pytest/issues/63), opened in June 2021, was closed the same way on October 8, 2026. Playwright for Java and .NET have no screenshot assertion either (checked January 2027).
 
 Don't confuse it with pytest-playwright's `--screenshot only-on-failure` option: it saves a screenshot when a test fails and compares nothing.
 
@@ -41,17 +42,19 @@ One difference from Node.js trips people up: `toHaveScreenshot()` [disables anim
 
 ## How do you write a screenshot comparison fixture for pytest?
 
-Install the pieces (versions we tested in October 2026):
+Install the pieces (versions we tested in January 2027, Pillow 13 needs Python 3.11 or later):
 
 ```text
 # requirements.txt
-pytest-playwright==0.9.0
-playwright==1.63.0
-pillow==12.3.0
+pytest-playwright==0.10.0
+playwright==1.66.1
+pillow==13.1.0
 pixelmatch==0.4.0
 ```
 
-Then run `python -m playwright install chromium`. [pixelmatch](https://github.com/whtsky/pixelmatch-py) is a Python port of the same pixelmatch library that Playwright [bundles](https://github.com/microsoft/playwright/blob/1b025d7e20a026371cd5f98ba0cdce48892737c8/packages/utils/third_party/pixelmatch.js) for `toHaveScreenshot()`. The fixture captures a page or locator, writes the first capture as the baseline, and compares later captures against it:
+Then run `python -m playwright install chromium`. If it fails in a `python:*-slim` image, install `libatomic1` with apt first: since 1.65, Playwright for Python bundles Node.js 26, [which needs it](https://playwright.dev/python/docs/release-notes).
+
+[pixelmatch](https://github.com/whtsky/pixelmatch-py) is a Python port of the same pixelmatch library that Playwright [bundles](https://github.com/microsoft/playwright/blob/4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd/packages/utils/third_party/pixelmatch.js) for `toHaveScreenshot()`. The fixture captures a page or locator, writes the first capture as the baseline, and compares later captures against it:
 
 ```py
 # tests/conftest.py
@@ -164,7 +167,7 @@ Baselines land in `tests/__snapshots__/test_pricing/pro-plan-card-chromium-darwi
 
 ## What happens when the UI changes?
 
-We ran the suite on an Apple M1 Max with Python 3.13.4 and Chromium 153, the build Playwright 1.63.0 installs. The first run wrote both baselines and failed as designed, the next six runs passed, then we changed the page on purpose. Changing the call-to-action background from `#4f46e5` to `#4338ca`, then its padding from `10px 18px` to `12px 18px`, produced:
+We first ran the suite in October 2026, on an Apple M1 Max with Python 3.13.4 and Chromium 153, the build Playwright 1.63.0 installs. The first run wrote both baselines and failed as designed, the next six runs passed, then we changed the page on purpose. Changing the call-to-action background from `#4f46e5` to `#4338ca`, then its padding from `10px 18px` to `12px 18px`, produced:
 
 ```text
 E           Failed: pro-plan-card: 3440 pixels differ (max 0), see test-results/visual/test_pro_plan_card[chromium]
@@ -175,6 +178,8 @@ E           Failed: pricing-page: 7208 pixels differ (max 0), see test-results/v
 ```
 
 For the color change, the diff image marked only the button. The masked visitor count and the frozen "Prices updated" date stayed identical between runs.
+
+We ran the same fixture again in January 2027 with the versions above, on a similar page: same behavior at every step, and the color change still passes at `threshold=0.1`.
 
 ### Why the threshold is 0.05
 
@@ -197,7 +202,7 @@ The fixture already pins viewport, pixel density, reduced motion, locale and tim
 
 - **Freeze time** with [`page.clock.set_fixed_time()`](https://playwright.dev/python/docs/api/class-clock#clock-set-fixed-time) before `goto`, so dates and "3 minutes ago" labels stop moving.
 - **Wait for fonts** with `page.evaluate("document.fonts.ready")`.
-- **Mask what you can't freeze**, such as live counters or ads, with `mask=[...]`.
+- **Mask what you can't freeze**, such as live counters or ads, with `mask=[...]`, and give those elements a fixed width. The mask is as wide as the element: in one of our runs, a visitor count with narrower digits changed the width of the box, and the test failed by 18 pixels.
 - **Wait for the content itself** with web-first assertions like `expect(locator).to_be_visible()`. Playwright's docs mark [`wait_for_load_state("networkidle")`](https://playwright.dev/python/docs/api/class-page#page-wait-for-load-state) as discouraged for testing.
 - **Capture where CI runs.** We generated Linux baselines for the same tests in the official Docker image. The card measured 368×270 pixels on macOS and 368×291 on Linux, and the full page differed by 33,830 pixels (3.67% at `threshold=0.05`), because the system fonts differ.
 
@@ -205,7 +210,7 @@ To create Linux baselines from a Mac, run the suite in the Playwright Python ima
 
 ```bash
 docker run --rm --platform linux/amd64 -v "$(pwd)":/work -w /work \
-  mcr.microsoft.com/playwright/python:v1.63.0-noble \
+  mcr.microsoft.com/playwright/python:v1.66.1-noble \
   bash -c "pip install -r requirements.txt && (python -m http.server 8000 --directory site &) && sleep 1 && pytest --update-snapshots"
 ```
 
@@ -213,7 +218,7 @@ More causes and fixes are in [why Playwright screenshots differ between macOS, L
 
 ## Should you use a pytest plugin instead?
 
-A few plugins package the same idea (checked October 2026 on PyPI):
+A few plugins package the same idea (checked January 2027 on PyPI):
 
 | Package                                                                                          | Latest release      | What it does                                                                                                 |
 | ------------------------------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -240,7 +245,7 @@ jobs:
   visual:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright/python:v1.63.0-noble
+      image: mcr.microsoft.com/playwright/python:v1.66.1-noble
     steps:
       - uses: actions/checkout@v7
       - run: pip install -r requirements.txt
@@ -287,7 +292,7 @@ def capture(browser_name):
     return take
 ```
 
-The workflow adds Node.js for the upload step. The CLI requires Node.js 22 or later ([`engines` field](https://github.com/argos-ci/argos-javascript/blob/f75385541f6773071ff4be4d4cff9a7fcf67914f/packages/cli/package.json#L21-L23) of `@argos-ci/cli` 6.9.6):
+The workflow adds Node.js for the upload step. The CLI requires Node.js 22 or later, and `ARGOS_TOKEN` is your [project API key](/docs/learn/account-and-access/project-api-keys):
 
 ```yaml
 # .github/workflows/argos.yml
@@ -321,7 +326,9 @@ jobs:
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
 ```
 
-We ran the capture fixture and checked the CLI's `upload` options with `@argos-ci/cli` 6.9.6; the upload command itself follows the [Argos docs](/docs/reference/argos-command-line-interface-cli). On GitHub Actions you can replace the token with [tokenless or OIDC authentication](/docs/learn/integrations/github-actions-authentication).
+The upload command follows the [CLI reference](/docs/reference/argos-command-line-interface-cli). On GitHub Actions you can replace the key with [tokenless or OIDC authentication](/docs/learn/integrations/github-actions-authentication).
+
+You can also keep everything local and replace only the comparison code. `npx @argos-ci/cli diff ./baseline ./screenshots` (CLI 7.5) compares two folders with Argos's diff engine, without an account or an upload, and `--output` writes a mask for each changed screenshot. You still keep the baseline folder yourself.
 
 What changes: no PNGs in Git and no platform suffix, because Argos takes the [baseline](/docs/learn/platform-fundamentals/baseline-build) from builds on your base branch, reports a check on the pull request, and approvals happen in Argos instead of with `--update-snapshots`. What doesn't: Argos's JavaScript SDKs wait for fonts, images and loaders before capturing, but from Python you keep that stabilization yourself, as in the fixture above. You can still send ARIA snapshots by writing `locator.aria_snapshot()` output to `.aria.yml` files ([guide](/docs/learn/how-to-guides/visual-coverage/adding-aria-snapshots-manually)). The same CLI approach works for Playwright for Java and .NET.
 
@@ -333,7 +340,7 @@ For a handful of stable screenshots, one CI image and a small team, the fixture 
 
 ### Does Playwright for Python support screenshot comparison?
 
-No. Playwright for Python has no `to_have_screenshot()` assertion: the feature request was closed as not planned in April 2026, and the pytest-playwright issue for it has been open since 2021. Capture with `page.screenshot()` or `locator.screenshot()`, then compare with Pillow and pixelmatch, a pytest plugin, or a visual testing service.
+No. Playwright for Python has no `to_have_screenshot()` assertion: the feature request was closed as not planned in April 2026, and the pytest-playwright one in October 2026. Capture with `page.screenshot()` or `locator.screenshot()`, then compare with Pillow and pixelmatch, a pytest plugin, or a visual testing service.
 
 ### Is there a pytest plugin for visual regression testing with Playwright?
 

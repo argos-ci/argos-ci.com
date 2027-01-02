@@ -41,6 +41,7 @@ export function Setup() {
         </SectionHeader>
         <div className="min-w-0 lg:border-l">
           <FrameworkTabs
+            label="Test framework"
             tabs={BALANCING_CONFIGS.map((config) => ({
               key: config.key,
               label: (

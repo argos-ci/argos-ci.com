@@ -1,11 +1,11 @@
 ---
 title: A journey to image stabilization
-description: How Argos implemented automatic image stabilization to improve visual testing accuracy.
+description: "Responsive images with srcset can render a fraction of a pixel taller from one run to the next. Why it happens, and how Argos stabilizes them."
 slug: images-stabilization
 category: engineering
 author: greg
 date: 2025-03-25
-updatedAt: 2026-12-02
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of misaligned ghosted screenshots being measured and resolved into one crisp aligned frame"
 ---
@@ -52,7 +52,7 @@ For instance:
 />
 ```
 
-If the viewport is below 800px, the browser loads image-800.jpg. Above that, it loads image-1536.jpg. During resizing, the browser may reuse a cached high-resolution image instead of reloading the correct one, which can lead to visual differences between renders.
+The browser multiplies the displayed width by the pixel ratio of the screen, then picks a file that is large enough. With a ratio of 2, a 375px wide viewport needs 750 pixels and loads image-800.jpg. A desktop viewport shows the image at 800px, needs 1,600 pixels, and loads image-1536.jpg. During resizing, the browser may reuse a cached high-resolution image instead of reloading the correct one, which can lead to visual differences between renders.
 
 ## Our solution: forcing a re-evaluation of srcset
 
@@ -183,6 +183,6 @@ A second plugin, `roundImageSize`, sets the rendered size of each loaded image t
 
 ## Conclusion
 
-Visual testing should be rock-solid, not a guessing game. Argos brings determinism to the chaos by eliminating flakiness at the source: unstable images, layout shifts, flickering fonts, and even sneaky spellcheck artifacts. Our stabilization engine rewrites the rules with deep viewport awareness and precise control over srcset behavior, delivering unmatched reliability across browsers and test runners.
+Two images that differ by a fraction of a pixel were enough to shift a whole page. Always loading the same candidate, then rounding its size, removed that source of noise.
 
-Skip the false positives, ship with confidence, and let Argos handle the visual noise.
+If you use another tool, the same two ideas apply: load each page at its final viewport instead of resizing it, or reload the images after the resize and wait for them. For the other causes of unstable screenshots, such as fonts, loaders, dates and animations, see our [screenshot stabilization checklist](/blog/screenshot-stabilization).

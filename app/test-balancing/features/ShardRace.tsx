@@ -87,7 +87,7 @@ export function ShardRace() {
             </span>
             <span
               className={clsx(
-                "font-accent text-2xl font-medium tabular-nums md:text-4xl",
+                "font-accent text-2xl font-medium whitespace-nowrap tabular-nums md:text-3xl lg:text-4xl",
                 tab.mode === "time" && "text-(--primary-11)",
               )}
             >

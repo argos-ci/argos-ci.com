@@ -1,9 +1,10 @@
 ---
-title: "Why Playwright screenshots differ between macOS, Linux and Docker"
+title: "Why Playwright screenshots differ on macOS, Linux and Docker"
 description: "Playwright screenshots differ across macOS, Linux and Docker because fonts, hinting and anti-aliasing differ. Measured on 1.63: what Docker and flags fix."
 category: guides
 author: greg
 date: 2026-10-20
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of the same letterform rendered on two machines, its edges magnified to show different pixel grids"
 related:
@@ -78,7 +79,7 @@ That thread, [microsoft/playwright#13873](https://github.com/microsoft/playwrigh
 
 When Docker screenshots still drift, the cause is usually one of these:
 
-- Local and CI use different image tags or Playwright versions.
+- Local and CI use different image tags or Playwright versions, patch number included: 1.65.1 and 1.66.1 each moved Chromium to a new major version.
 - Baselines were written outside the container, or with different launch flags.
 - The browser runs on the host and only the app runs in Docker.
 - The Docker runtime changes something. One commenter [reported a Docker Desktop update changing font rendering](https://github.com/microsoft/playwright/issues/13873#issuecomment-4353246704) and switched to OrbStack. I only tested OrbStack.
@@ -123,21 +124,24 @@ Make one environment the only source of screenshots, then make that environment 
 
 **1. Generate and compare baselines in CI.** Never mix a baseline from your laptop with a capture from CI. The [Playwright CI guide](/blog/playwright-visual-regression-testing-ci) covers updating baselines from CI.
 
-**2. Pin the image and the package together.** Install `@playwright/test` with an exact version (`npm install -D -E @playwright/test@1.63.0`) and use the matching image tag, as in [Playwright's CI docs](https://playwright.dev/docs/ci):
+**2. Pin the image and the package together.** Install `@playwright/test` with an exact version (`npm install -D -E @playwright/test@1.66.1`) and use the matching image tag, as in [Playwright's CI docs](https://playwright.dev/docs/ci):
 
 ```yaml
 # .github/workflows/playwright.yml
 name: Playwright Tests
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
       - run: npm ci
@@ -147,12 +151,17 @@ jobs:
 **3. On a Mac, run the browser in the CI image.** Playwright's [remote connection](https://playwright.dev/docs/docker#remote-connection) keeps the test runner on your machine and the browser in Docker:
 
 ```bash
-docker run -p 3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser \
-  mcr.microsoft.com/playwright:v1.63.0-noble \
-  /bin/sh -c "npx -y playwright@1.63.0 run-server --port 3000 --host 0.0.0.0"
+# Terminal 1: the browser server
+docker run -p 127.0.0.1:3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser \
+  mcr.microsoft.com/playwright:v1.66.1-noble \
+  /bin/sh -c "npx -y playwright@1.66.1 run-server --port 3000 --host 0.0.0.0"
+
+# Terminal 2: your tests
 
 PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3000/ npx playwright test
 ```
+
+Keep `127.0.0.1` in `-p`. The server has no authentication, so with `-p 3000:3000` anyone on your network can drive the browser ([Docker docs](https://playwright.dev/docs/docker#remote-connection)).
 
 With this setup, the screenshots taken from my Mac were pixel-identical to the ones rendered inside the container. One catch: the snapshot suffix comes from the runner's `process.platform`, so the baselines were still named `-chromium-darwin.png`. Drop the platform from the path so macOS and CI read the same file:
 
@@ -182,17 +191,26 @@ If all screenshots are rendered in CI from one pinned image, `toHaveScreenshot` 
 
 ```ts
 // playwright.config.ts
+import { createArgosReporterOptions } from "@argos-ci/playwright/reporter";
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   reporter: [
     ["list"],
-    ["@argos-ci/playwright/reporter", { uploadToArgos: !!process.env.CI }],
+    [
+      "@argos-ci/playwright/reporter",
+      createArgosReporterOptions({ uploadToArgos: !!process.env.CI }),
+    ],
   ],
+  use: {
+    launchOptions: {
+      args: ["--disable-lcd-text", "--font-render-hinting=none"],
+    },
+  },
 });
 ```
 
-Tests call `argosScreenshot(page, "homepage")` from `@argos-ci/playwright` instead of `toHaveScreenshot` ([reference](/docs/reference/playwright)). When the CI environment itself changes, for example after a Playwright or image upgrade, the next build shows the rendering changes for review: see [why screenshots change after upgrading Playwright](/blog/playwright-upgrade-screenshots-changed).
+Tests call `argosScreenshot(page, "homepage")` from `@argos-ci/playwright` instead of `toHaveScreenshot` ([reference](/docs/reference/playwright)). The reporter warns you when a Chromium project runs without these two flags, which [make text rendering steadier](/docs/learn/reliability-and-flakiness/flaky-tests/stabilize-text-rendering). When the CI environment itself changes, for example after a Playwright or image upgrade, the next build shows the rendering changes for review: see [why screenshots change after upgrading Playwright](/blog/playwright-upgrade-screenshots-changed).
 
 ## FAQ
 

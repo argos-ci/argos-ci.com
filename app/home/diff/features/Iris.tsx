@@ -1,5 +1,3 @@
-import clsx from "clsx";
-
 import { Card } from "@/components/Card";
 import { ProductShot } from "@/components/ProductShot";
 import { ScreenshotCard } from "@/components/ScreenshotCard";
@@ -109,55 +107,5 @@ function PageBody() {
         </div>
       ))}
     </div>
-  );
-}
-
-/**
- * The same sentence twice, with the words Argos marks: red for the ones that
- * are gone from the baseline, green for the new ones.
- */
-export function ChangedWords() {
-  return (
-    <div className="flex w-full max-w-76 flex-col gap-4">
-      <ScreenshotCard title="Baseline">
-        <Sentence tone="gone" price="$50" delay="30 days" />
-      </ScreenshotCard>
-      <div className="relative">
-        <ScreenshotCard title="Changes" variant="danger">
-          <Sentence tone="new" price="$80" delay="14 days" />
-        </ScreenshotCard>
-        <Viewfinder className="-inset-1.5 text-xs" />
-      </div>
-    </div>
-  );
-}
-
-function Sentence(props: {
-  tone: "gone" | "new";
-  price: string;
-  delay: string;
-}) {
-  const { tone, price, delay } = props;
-  return (
-    <p className="px-4 py-3.5 font-accent text-[0.9375rem] leading-relaxed font-medium">
-      Free shipping over <Word tone={tone}>{price}</Word>, and{" "}
-      <Word tone={tone}>{delay}</Word> to change your mind.
-    </p>
-  );
-}
-
-function Word(props: { tone: "gone" | "new"; children: React.ReactNode }) {
-  return (
-    <span
-      className={clsx(
-        "-mx-[0.1em] animate-word-mark rounded-[0.25em] bg-linear-to-r bg-size-[100%_100%] bg-no-repeat px-[0.15em] py-[0.1em] whitespace-nowrap motion-reduce:animate-none",
-        {
-          gone: "from-(--danger-5) to-(--danger-5)",
-          new: "from-(--success-5) to-(--success-5)",
-        }[props.tone],
-      )}
-    >
-      {props.children}
-    </span>
   );
 }

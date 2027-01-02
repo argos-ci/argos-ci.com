@@ -115,8 +115,9 @@ only bring you what's left.
   https://mcp.argos-ci.com (OAuth or personal access token) and the REST API
   at https://api.argos-ci.com/v2.
 - `npx skills add https://argos-ci.com` installs the argos-cli,
-  argos-pr-review, argos-upload and argos-automation skills for Claude Code,
-  Codex, Grok Build (formerly Cursor) and other skill-compatible agents.
+  argos-pr-review, argos-explain-changes, argos-upload and argos-automation
+  skills for Claude Code, Codex, Grok Build (formerly Cursor) and other
+  skill-compatible agents.
 - Agents show their work: `argos deploy` puts a live preview on the pull
   request, and `argos media upload` a screenshot or a recording
   ([media sharing](https://argos-ci.com/media-sharing)).
@@ -147,6 +148,20 @@ Every Argos plan includes Storybook and static deployments. All plans:
 - Every page on this site as markdown: send `Accept: text/markdown`, or read `/md/<path>` (e.g. https://argos-ci.com/md/deploy)
 
 ## Get started
+
+Ask your coding agent (Claude Code, Codex, Grok Build) to do it, at the root of
+your repository:
+
+```
+Set up Argos visual testing in this repository. Read https://argos-ci.com/docs/quickstart.md and follow "Install with an AI agent".
+```
+
+It finds your test framework, installs the SDK, takes the first screenshots in
+your tests and passes `ARGOS_TOKEN` in your CI workflow. What's left for you is
+to create the project, add its API key to your CI secrets and open a pull
+request.
+
+Or do it yourself:
 
 1. Sign up at https://app.argos-ci.com/signup (GitHub, GitLab, or Google).
 2. Install the SDK of the test framework you already use: `npm i --save-dev @argos-ci/playwright` (or `@argos-ci/storybook`, `@argos-ci/vitest`, `@argos-ci/cypress`, `@argos-ci/puppeteer`, `@argos-ci/webdriverio`, or `@argos-ci/cli` for any screenshot folder).

@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { memo } from "react";
 
 import { Viewfinder } from "./Viewfinder";
 
@@ -35,8 +36,10 @@ export const PRODUCT_SHOT_CHANGES = [
  * The screenshot in our illustrations: the product page of SNKR.shop, the demo
  * shop behind the public build the homepage links to. A pull request enlarges
  * the product picture, and the price goes missing with it.
+ *
+ * Memoized: the scenes the reader plays with hold many of them, and change one.
  */
-export function ProductShot(props: {
+export const ProductShot = memo(function ProductShot(props: {
   state: ProductShotState;
   /**
    * Paints what differs from the baseline over a faded page, as the build page
@@ -47,9 +50,18 @@ export function ProductShot(props: {
   noise?: number;
   /** Each seed scatters the noise its own way, the same on every render. */
   noiseSeed?: number;
+  /** Shows that part of the page alone: "x y width height". */
+  crop?: string;
   className?: string;
 }) {
-  const { state, mask = false, noise = 0, noiseSeed = 1, className } = props;
+  const {
+    state,
+    mask = false,
+    noise = 0,
+    noiseSeed = 1,
+    crop = `0 0 ${PRODUCT_SHOT_SIZE.width} ${PRODUCT_SHOT_SIZE.height}`,
+    className,
+  } = props;
   const { picture, hasPrice } = LAYOUTS[state];
   // Radix scales, not the theme's: Tailwind only ships the theme variables it
   // finds in class names.
@@ -59,7 +71,7 @@ export function ProductShot(props: {
   const sizeWidth = (width - 3 * 5) / 4;
   return (
     <svg
-      viewBox={`0 0 ${PRODUCT_SHOT_SIZE.width} ${PRODUCT_SHOT_SIZE.height}`}
+      viewBox={crop}
       aria-hidden
       className={clsx("block font-accent", className ?? "w-full")}
     >
@@ -160,14 +172,14 @@ export function ProductShot(props: {
       {noise > 0 ? <Noise amount={noise} seed={noiseSeed} /> : null}
     </svg>
   );
-}
+});
 
 /**
  * A viewfinder locking on the price of a `ProductShot` with the picture
  * enlarged. Both share a `relative` parent of the size of the screenshot.
  */
 export function PriceViewfinder(props: { className?: string }) {
-  const padding = 5;
+  const padding = 3;
   const { width, height } = PRODUCT_SHOT_SIZE;
   return (
     <span

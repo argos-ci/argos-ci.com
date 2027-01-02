@@ -44,7 +44,7 @@ npm i --save-dev vitest @vitest/browser @vitest/browser-playwright playwright`,
     {
       title: "Add the Argos plugin next to storybookTest()",
       description:
-        "`storybookTest()` turns every story into a test, and the Argos plugin captures each one and uploads it from CI.",
+        "`storybookTest()` turns every story into a test, and the Argos plugin captures each one and uploads it from CI. On Storybook 9 to 10.2, also keep the `setupFiles` entry that the addon's installer generated.",
       filename: "vitest.config.ts",
       lang: "ts",
       code: `import path from "node:path";
@@ -80,7 +80,6 @@ export default defineConfig({
             }),
             instances: [{ browser: "chromium" }],
           },
-          setupFiles: [".storybook/vitest.setup.ts"],
         },
       },
     ],
@@ -162,8 +161,12 @@ export const Opened: Story = {
         label: "Chromatic interaction tests",
         href: "https://www.chromatic.com/docs/interactions/",
       },
+      {
+        label: "Chromatic snapshot time limits",
+        href: "https://www.chromatic.com/docs/delay/",
+      },
     ],
-    checkedAt: "2026-10-04",
+    checkedAt: "2027-01-02",
   },
   features: [
     {

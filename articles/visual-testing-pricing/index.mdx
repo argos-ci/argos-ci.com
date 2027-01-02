@@ -1,10 +1,10 @@
 ---
-title: "Visual testing pricing in 2026: Percy vs Chromatic vs Argos"
-description: "Visual testing pricing in 2026: what a snapshot costs on Argos, Chromatic, Percy, and Applitools, checked on each vendor's pricing page, with worked math."
+title: "Visual testing pricing in 2027: Percy vs Chromatic vs Argos"
+description: "Visual testing pricing in 2027: what a screenshot costs on Argos, Chromatic, Percy, Happo and Applitools, from each vendor's page, with worked math."
 category: guides
 author: greg
 date: 2026-08-11
-updatedAt: 2026-10-21
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of four stacks of snapshots with measurement brackets comparing their cost"
 related:
@@ -13,22 +13,23 @@ related:
   - applitools-alternatives
 ---
 
-Visual testing pricing in 2026 ranges from free to several hundred dollars a month for an entry plan, and the sticker price is the least interesting number. What actually determines your bill is how each vendor counts a "screenshot" or "snapshot", because viewports, browsers, and CI builds multiply that count fast. As of October 2026, Argos Pro costs $100/month flat with 35,000 screenshots included, Chromatic Starter is $179/month for 35,000 snapshots, Applitools Starter is $667/month billed annually, and Percy Desktop is $199/month billed annually for 10,000 screenshots.
+As of January 2027, Argos Pro costs $100/month for 35,000 screenshots, Chromatic Starter $179/month for 35,000 snapshots, Percy Desktop $199/month billed annually for 10,000 screenshots, and Applitools Starter $667/month billed annually. Happo has no monthly fee: 5,000 snapshots a month are free, then you pay $4 per 1,000. What decides your bill is how each vendor counts a "screenshot" or "snapshot", because viewports, browsers, and CI builds multiply that count fast.
 
 <MainImage />
 
-Every vendor's pricing page shows a monthly price next to a snapshot allowance. None of them walk you through the multiplication that turns your test suite into that number. This article does, with verified pricing and a worked example you can adapt to your own suite.
+A pricing page shows a monthly price next to an allowance. This article goes from a test suite to a monthly count, then to a bill, with prices read on each vendor's page and a worked example you can adapt to your own suite.
 
 ## What are you actually paying for?
 
-Every platform bills on the same unit: a captured image (or snapshot) that gets stored and diffed. But each vendor defines that unit differently, and the definition changes your bill more than the list price does.
+Every platform bills on a similar unit: a captured image that gets stored and compared. But each vendor defines that unit differently, and the definition can change your bill more than the list price does.
 
-- **Argos**: one screenshot = one file uploaded and stored for a build, so each viewport or browser you capture is its own file. That includes images from Playwright, Cypress, or Storybook, and also non-image files like Markdown, JSON, or HTML, since [Argos diffs any file](/diff), not just pixels. Capture happens locally in your own test browser, so you decide exactly how many screenshots exist. ([argos-ci.com/pricing](https://argos-ci.com/pricing), as of October 2026)
-- **Chromatic**: one snapshot = one test capture, per browser, per viewport. Chromatic's [billing docs](https://www.chromatic.com/docs/billing/) give the formula: tests × builds × browsers × modes, where a mode is a viewport, theme, or locale you test. So 2 tests × 10 builds × 2 browsers × 2 viewports = 80 snapshots. Accessibility tests add one snapshot per test and mode in each build.
-- **Percy**: your test uploads DOM, CSS, and assets, and Percy re-renders them in its cloud at every width set in `.percy.yml` and in every browser enabled in the project's settings. Each rendered combination is a screenshot, the unit Percy bills. The multiplication happens server-side, after your test finishes.
-- **Applitools**: bills in checkpoints. Its [Starter plan](https://applitools.com/pricing/) includes 100,000 component checkpoints or 1,000 page checkpoints; higher tiers are sized in active pages and quoted by sales.
+- **Argos**: one screenshot = one file uploaded and stored for a build, so each viewport or browser you capture is its own file. That includes images from Playwright, Cypress, or Storybook, and also non-image files like Markdown, JSON, or HTML, since [Argos diffs any file](/diff), not just pixels. Capture happens locally in your own test browser, so you decide exactly how many screenshots exist. Every screenshot you upload counts, changed or not ([pricing](/pricing)).
+- **Chromatic**: one snapshot = one test capture, per browser, per viewport. Chromatic's [billing docs](https://www.chromatic.com/docs/billing/) give the formula: tests × builds × browsers × modes, where a mode is a viewport, theme, or locale you test. So 2 tests × 10 builds × 2 browsers × 2 viewports = 80 snapshots. Accessibility tests add one snapshot per test and mode in each build. [TurboSnap](https://www.chromatic.com/docs/turbosnap/) brings the count down: a story that no change can affect is copied from the last build and billed as a fifth of a snapshot, or not at all in a build where no story's dependencies changed. It is on by default for Storybook builds since CLI 19.0.0 (December 2026).
+- **Percy**: your test uploads DOM, CSS, and assets, and Percy re-renders them in its cloud at every width you set and in every browser enabled in the project's settings. Each rendered combination is a screenshot, the unit Percy bills. Check the defaults: a new project has [Chrome, Firefox, Edge, and Safari enabled](https://www.browserstack.com/docs/percy/project-settings/cross-browser), at [two widths, 375 and 1280](https://www.browserstack.com/docs/percy/references/config-options), so one `percySnapshot` call is eight screenshots until you change them.
+- **Happo**: one snapshot = one component variant or page rendered in one target, where a target is a browser at a given size. An accessibility check counts as one more ([happo.io/pricing](https://happo.io/pricing)).
+- **Applitools**: bills in checkpoints. Its [Starter plan](https://applitools.com/platform-pricing/) includes 100,000 component checkpoints or 1,000 page checkpoints; higher plans are sized in active pages and components.
 
-The pattern to internalize: **cloud-rendering vendors multiply your count for you; local-capture tools like Argos only count what you explicitly capture.**
+The pattern to remember: **vendors that render in their cloud multiply your count for you; Argos only counts the files you upload.**
 
 ## What multiplies your screenshot volume?
 
@@ -38,32 +39,34 @@ Your monthly volume is roughly:
 tests (or stories/pages) × viewports × browsers × builds per month
 ```
 
-Each factor deserves a hard look:
+Each factor is worth a look:
 
-1. **Tests, stories, or pages.** A 200-story Storybook is 200 captures minimum. Component-level testing keeps this manageable; full-page E2E suites grow faster.
-2. **Viewports.** Testing mobile + desktop doubles everything. Three breakpoints triples it.
-3. **Browsers.** On Chromatic and Percy, each browser multiplies the count again. On Argos, you only pay for extra browsers if you actually run your tests in them (extra Playwright projects, for example).
-4. **Builds per month.** Every push to an open PR triggers a build. An active team easily runs 20–40 visual builds per month per project. Force-pushes and CI re-runs count too.
-5. **Retries.** Flaky tests that retry can re-capture screenshots. Argos shows [Playwright retries separately](/stabilize#debug) so they don't pollute your review, and [stabilizing your screenshots](/blog/fix-flaky-visual-tests) keeps retry volume down on any platform.
+1. **Tests, stories, or pages.** A 200-story Storybook is 200 captures minimum.
+2. **Viewports.** Testing mobile and desktop doubles everything. Three breakpoints triple it.
+3. **Browsers.** On Chromatic, Percy, and Happo, each browser you enable multiplies the count again. On Argos, you pay for an extra browser only if you run your tests in it (an extra Playwright project, for example).
+4. **Builds per month.** Every push to an open pull request triggers a build, and so does a CI re-run. Count the workflow runs of last month instead of guessing.
+5. **Retries.** Flaky tests that retry can re-capture screenshots. Argos shows [Playwright retries separately](/stabilize#debug) so they don't clutter your review, and [stabilizing your screenshots](/blog/fix-flaky-visual-tests) keeps retry volume down on any platform.
 
-Caps and overage matter just as much. When you exceed a paid plan's allowance, Chromatic charges $0.008 per extra snapshot, Percy $0.036 per extra screenshot on its Desktop plan ($0.048 on Desktop & Mobile), and Argos $0.003 per extra screenshot ($0.0015 for Storybook screenshots). All three let you keep shipping; on the Argos and Chromatic free plans, testing pauses at the limit. Argos additionally lets you set a budget limit so a runaway CI loop can't surprise you at the end of the month.
+What happens past the allowance matters just as much. On a paid plan, Chromatic charges $0.008 per extra snapshot, Percy $0.036 per extra screenshot on its Desktop plan ($0.048 on Desktop & Mobile), and Argos $0.003 per extra screenshot ($0.0015 for Storybook screenshots). On the Argos, Chromatic, and Happo free allowances, testing pauses at the limit. To cap a paid plan, [Argos](/docs/learn/billing-and-subscription/spend-management) and Happo let you set a monthly budget that pauses builds once reached; Chromatic sends usage alerts but has no cap.
 
-## Visual testing pricing compared (as of October 2026)
+## Visual testing pricing compared (as of January 2027)
 
-All numbers below were checked on each vendor's official pricing page or billing docs in October 2026.
+All numbers below were checked on each vendor's pricing page or billing docs on January 2, 2027.
 
-| Vendor                                                                     | Free tier                        | Cheapest paid plan        | Included volume               | Overage                               | Parallelization           |
-| -------------------------------------------------------------------------- | -------------------------------- | ------------------------- | ----------------------------- | ------------------------------------- | ------------------------- |
-| [Argos](/pricing)                                                          | 5,000 screenshots/mo             | $100/mo flat              | 35,000 screenshots            | $0.003/screenshot ($0.0015 Storybook) | Unlimited, included       |
-| [Chromatic](https://www.chromatic.com/pricing)                             | 5,000 snapshots/mo (Chrome only) | $179/mo (Starter)         | 35,000 snapshots              | $0.008/snapshot                       | Unlimited parallel runs   |
-| [Percy (BrowserStack)](https://www.browserstack.com/pricing?product=percy) | 5,000 screenshots/mo             | $199/mo (Desktop, annual) | 10,000 screenshots            | $0.036/screenshot                     | Parallel builds supported |
-| [Applitools](https://applitools.com/pricing/)                              | None listed                      | $667/mo (Starter)         | 100,000 component checkpoints | Not published                         | Not published             |
+| Vendor                                                                     | Free tier                        | Cheapest paid plan             | Included volume               | Overage                               | Parallelization           |
+| -------------------------------------------------------------------------- | -------------------------------- | ------------------------------ | ----------------------------- | ------------------------------------- | ------------------------- |
+| [Argos](/pricing)                                                          | 5,000 screenshots/mo             | $100/mo flat                   | 35,000 screenshots            | $0.003/screenshot ($0.0015 Storybook) | Unlimited, included       |
+| [Chromatic](https://www.chromatic.com/pricing)                             | 5,000 snapshots/mo (Chrome only) | $179/mo (Starter)              | 35,000 snapshots              | $0.008/snapshot                       | Unlimited parallel runs   |
+| [Percy (BrowserStack)](https://www.browserstack.com/pricing?product=percy) | 5,000 screenshots/mo             | $199/mo (Desktop, annual)      | 10,000 screenshots            | $0.036/screenshot                     | Parallel builds supported |
+| [Happo](https://happo.io/pricing)                                          | 5,000 snapshots/mo               | No monthly fee (pay as you go) | None beyond the free 5,000    | $0.004/snapshot, less past 66,000     | Unlimited, included       |
+| [Applitools](https://applitools.com/platform-pricing/)                     | None (free trial)                | $667/mo (Starter, annual)      | 100,000 component checkpoints | Not published                         | Not published             |
 
-Three notes on this table:
+Four notes on this table:
 
 - **Percy's prices are on BrowserStack's main pricing page.** The old `browserstack.com/percy/pricing` URL returns a 404, but [browserstack.com/pricing?product=percy](https://www.browserstack.com/pricing?product=percy) lists Desktop at $199/month billed annually ($249 month to month) for 10,000 screenshots, or $449 for 25,000, and Desktop & Mobile, which adds real mobile browsers, at $599/month billed annually ($729) for 25,000. Extra screenshots cost $0.036 on Desktop and $0.048 on Desktop & Mobile, and an Enterprise add-on (SSO, a dedicated success manager) is quoted by sales. The [Percy billing docs](https://www.browserstack.com/docs/percy/overview/plans-and-billing) count every browser and width combination: two pages rendered in two browsers at three widths are twelve screenshots.
-- **Applitools publishes one price.** Its [pricing page](https://applitools.com/pricing/) lists Starter at $667/month, paid annually ($8,004 a year), for 100,000 component or 1,000 page checkpoints; Professional and Enterprise are quoted by sales. The [Visual AI diffing](/compare/applitools) is good at ignoring anti-aliasing noise, but the pricing is built for annual procurement, not a dev team with a credit card.
-- **Chromatic's numbers are real and public**, which deserves credit. Free covers 5,000 snapshots (Chrome only), Starter is $179/month for 35,000, Pro is $399/month for 85,000, and TurboSnap bills unchanged stories at 1/5th the snapshot cost. It's an excellent product for Storybook-centric teams. Just do the browser × viewport multiplication before you pick a tier.
+- **Happo has no minimum.** You can pay as you go: $4 per 1,000 snapshots up to 66,000, then $3 up to 300,000, $2 up to a million, and $1.50 beyond. Or take a plan: Team at $199/month for 66,000, Pro at $599/month for 300,000, Enterprise from $1,499/month for a million. Every option includes all its browsers, unlimited users, and unlimited concurrency; SAML single sign-on starts at Pro.
+- **Applitools publishes one price.** Its [pricing page](https://applitools.com/platform-pricing/) lists Starter at $667/month, paid annually ($8,004 a year), for 100,000 component or 1,000 page checkpoints. Professional (from 150 active pages or 1,500 components) and Enterprise (from 350 active pages) are quoted by sales.
+- **Chromatic publishes everything**, including its [billing formula](https://www.chromatic.com/docs/billing/). Free covers 5,000 snapshots (Chrome only), Starter is $179/month for 35,000, and Pro is $399/month for 85,000. Its page also shows "effective snapshots", what you get once TurboSnap copies unchanged stories: about 69,000 on Starter at the 62% median reuse it reports. Use your own reuse rate, because a pull request that touches a shared component or your CSS re-captures far more.
 
 ## Worked example: what does a real team pay per month?
 
@@ -76,16 +79,17 @@ The volume math is the same everywhere:
 400 × 30 builds           = 12,000 captures per month
 ```
 
-Now the bill, using only the verified numbers above:
+Now the bill, before any TurboSnap reduction:
 
 | Vendor         | Plan needed for 12,000/mo                          | Monthly cost | The math                                                                          |
 | -------------- | -------------------------------------------------- | ------------ | --------------------------------------------------------------------------------- |
+| **Happo**      | Pay as you go (no monthly fee)                     | **$28**      | First 5,000 free, then 7,000 × $0.004                                             |
 | **Argos**      | Pro ($100/mo, 35,000 included)                     | **$100**     | 12,000 < 35,000 included, zero overage                                            |
 | **Chromatic**  | Starter ($179/mo, 35,000 included)                 | **$179**     | 12,000 < 35,000 included, zero overage                                            |
 | **Percy**      | Desktop ($199/mo billed annually, 10,000 included) | **$271**     | $199 + (2,000 × $0.036) overage                                                   |
 | **Applitools** | Starter ($667/mo, billed annually)                 | **$667**     | Fits if Starter's 100,000 component checkpoints are monthly; the page doesn't say |
 
-Argos is the cheapest at $100/month: 56% of Chromatic's price, 37% of Percy's and 15% of Applitools Starter, before the multipliers bite.
+At this size Happo costs the least, because you only pay for what you use. Argos is next at $100/month: 56% of Chromatic's price, 37% of Percy's, and 15% of Applitools Starter. TurboSnap doesn't change Chromatic's line: at 62% reuse the 12,000 captures bill as about 6,000, still over the free plan's 5,000.
 
 Now add a second browser (say Firefox) because a customer hit a rendering bug:
 
@@ -93,6 +97,7 @@ Now add a second browser (say Firefox) because a customer hit a rendering bug:
 12,000 × 2 browsers = 24,000/month  → still within the Argos and Chromatic 35k allowances
 
 Percy: $449 (24,000 fits Desktop's 25,000 tier, billed annually)
+Happo: 19,000 × $0.004 = $76
 ```
 
 Add a third browser or a third viewport and you cross 35,000:
@@ -100,49 +105,58 @@ Add a third browser or a third viewport and you cross 35,000:
 ```
 200 × 2 viewports × 3 browsers × 30 builds = 36,000/month
 
-Chromatic: $179 + (1,000 × $0.008)  = $187.00
-Percy:     $449 + (11,000 × $0.036) = $845.00  (Desktop's 25,000 tier, billed annually)
 Argos:     $100 + (1,000 × $0.0015) = $101.50  (Storybook screenshot rate)
+Happo:     31,000 × $0.004          = $124.00
+Chromatic: $179 + (1,000 × $0.008)  = $187.00  ($179 if TurboSnap copies a few stories)
+Percy:     $449 + (11,000 × $0.036) = $845.00  (Desktop's 25,000 tier, billed annually)
 ```
 
-The gap widens as volume grows, because Argos overage runs at three eighths of Chromatic's rate for regular screenshots, under a fifth for Storybook screenshots, and a twelfth of Percy's Desktop rate. And under 5,000 captures a month, a solo developer pays $0 on Argos, Chromatic, or Percy. Teams are where the free tiers differ: Chromatic's free plan allows unlimited collaborators but is Chrome-only, Percy's has unlimited users and keeps builds for one month, while Argos's free Hobby plan is for individual developers (commercial work and private organization repositories included), so a team that reviews builds together needs Pro.
+Argos becomes cheaper than Happo above 30,000 captures a month. Against Chromatic and Percy, the gap widens as volume grows: an extra screenshot on Argos costs three eighths of Chromatic's rate, and a twelfth of Percy's Desktop rate. For Storybook the comparison with Chromatic is closer than it looks, since a story TurboSnap copies costs $0.0016 and an extra Storybook screenshot on Argos $0.0015.
 
-One more line item that's easy to miss: **parallelization**. Sharding Playwright across 4 CI machines is the standard way to keep pipelines fast. Argos and Chromatic include unlimited parallel runs, and Percy supports parallel builds as well. If you shard your suite, check that your plan doesn't limit it.
+Very large suites are worth a second calculation. At 300,000 captures a month, Happo Pro is $599, while Argos is $497.50 for Storybook screenshots and $895 for regular ones.
+
+Under 5,000 captures a month, a solo developer pays $0 on Argos, Chromatic, Percy, or Happo. Teams are where the free tiers differ: Chromatic's allows unlimited collaborators but is Chrome-only, Percy's has unlimited users and keeps builds for one month, and Happo's has unlimited users and every browser. Argos's free Hobby plan is for individual developers (commercial work and private organization repositories included), so a team that reviews builds together needs Pro.
 
 ## How to keep visual testing costs down
 
 Whatever platform you choose:
 
-1. **Pick viewports deliberately.** Two well-chosen breakpoints catch most responsive regressions. Five viewports is usually paying 2.5× for marginal coverage.
-2. **Don't multiply browsers by default.** Rendering engines have converged for most CSS. Add Firefox or WebKit when you have a reason, not as a starting point.
-3. **Kill flaky retries.** Every retry can re-capture screenshots. [Stabilize your screenshots](/blog/screenshot-stabilization) and flake stops inflating both your bill and your review queue.
-4. **Set a budget cap.** Argos lets you configure a spend limit; a misconfigured CI loop pushing 50 builds a day becomes a capped incident, not an invoice.
-5. **Verify pricing yourself before you commit.** Pages change. If a vendor makes you talk to sales to learn the price, assume it's negotiable.
+1. **Pick viewports deliberately.** Five viewports cost 2.5 times what two do. Start with one mobile and one desktop width, then add a breakpoint when a layout needs it.
+2. **Don't multiply browsers by default.** Add Firefox or WebKit when you have a reason, and turn off the ones a vendor enables for you.
+3. **Cancel outdated runs.** When you push twice in a row, the first run is wasted. A GitHub Actions `concurrency` group with `cancel-in-progress` stops it before it uploads.
+4. **Capture only what changed on pull requests.** Chromatic does it with TurboSnap. On Argos, run the affected tests and upload a [subset build](/docs/learn/how-to-guides/ci-pipelines/subset-builds): the screenshots you leave out aren't billed or reported as removed.
+5. **Fix flaky tests.** Every retry can re-capture screenshots. [Stabilize them](/blog/screenshot-stabilization) and your bill and review queue both shrink.
+6. **Set a budget cap** where the vendor offers one, so a CI loop that pushes 50 builds a day stops by itself.
 
 ## Verdict
 
-As of October 2026, Argos is the cheapest of the four for serious visual testing: free up to 5,000 screenshots per month for individual developers, then [$100/month flat with 35,000 included](/pricing), the lowest published overage rates of the four, and unlimited parallelization at no extra charge. Chromatic is a fair, transparently priced second choice at $179/month, especially if your workflow is deeply Storybook-centric, as long as you do the viewport × browser math first. Applitools starts at $667/month billed annually, and Percy's Desktop plan at $199/month billed annually for 10,000 screenshots, with extra screenshots at twelve times Argos's rate.
+On price alone, as of January 2027:
 
-If you're currently on Percy and the renewal quote stung, the [migration to Argos](/docs/learn/how-to-guides/migrate-to-argos/from-percy) is mostly a find-and-replace: `percySnapshot` becomes `argosScreenshot`, and your `.percy.yml` widths become Playwright viewports. For a broader feature comparison beyond price, see [Percy vs Chromatic vs Argos](/blog/percy-vs-chromatic-vs-argos).
+- **Under 30,000 captures a month**, Happo's pay as you go costs the least, and everyone but Applitools is free under 5,000.
+- **Above 30,000**, Argos is the cheapest of the five for most suites: [$100/month with 35,000 included](/pricing), then $0.003 per screenshot, or $0.0015 from Storybook. Past roughly 200,000 regular screenshots a month, compare it with Happo Pro.
+- **Chromatic** costs more than both at list price, but when TurboSnap copies three quarters of your stories or more, a large Storybook can cost less there than full builds on Argos.
+- **Percy** charges twelve times Argos's rate for an extra screenshot, and **Applitools** starts at $667/month billed annually. Pick them for what they do, not for the price.
+
+Price isn't the whole decision: what each tool captures, and how your team reviews it, differs more than the bills do. See [Percy vs Chromatic vs Argos](/blog/percy-vs-chromatic-vs-argos) for the features. If you're leaving Percy, the [migration guide](/docs/learn/how-to-guides/migrate-to-argos/from-percy) covers the swap: `percySnapshot` becomes `argosScreenshot`, and your `.percy.yml` widths become its `viewports` option.
 
 ## FAQ
 
 ### How much does visual testing cost per month?
 
-For a typical team (a few hundred components, two viewports, ~30 CI builds per month, roughly 12,000 captures), pricing checked in October 2026: Argos costs $100/month, Chromatic $179/month, Percy $271/month on Desktop (billed annually, 2,000 screenshots over its allowance), and Applitools $667/month on Starter (billed annually). A solo developer under 5,000 captures a month pays nothing on Argos or Chromatic.
+For 200 stories, two viewports, and 30 CI builds a month (12,000 captures), with prices checked in January 2027: Happo costs $28/month on pay as you go, Argos $100/month, Chromatic $179/month, Percy $271/month on Desktop (billed annually, 2,000 screenshots over its allowance), and Applitools $667/month on Starter (billed annually). A solo developer under 5,000 captures a month pays nothing on Argos, Chromatic, Percy, or Happo.
 
 ### What counts as a snapshot in visual testing pricing?
 
-It depends on the vendor, and it's the most important fine print. On every tool, viewports and browsers multiply the count; what differs is who does the multiplying. Argos counts each file you upload (a video shared with media sharing counts as 25, and an ARIA snapshot taken with its screenshot is free), so every viewport you capture is a file you can see. Chromatic and Percy multiply server-side: 200 tests at 2 viewports in 2 browsers is 800 billed captures per build (Chromatic calls them snapshots, Percy screenshots), not 200. Always compute `tests × viewports × browsers × builds per month` before comparing plans.
+It depends on the vendor. On every tool, viewports and browsers multiply the count; what differs is who does the multiplying. Argos counts each file you upload (a video shared with media sharing counts as 25, and an ARIA snapshot taken with its screenshot is free). Chromatic, Percy, and Happo multiply on their side: 200 tests at 2 viewports in 2 browsers is 800 captures per build, not 200. TurboSnap then bills the stories it copies at a fifth. Compute `tests × viewports × browsers × builds per month` before comparing plans.
 
 ### How much does Percy cost?
 
-As of October 2026, Percy's plans are on [BrowserStack's pricing page](https://www.browserstack.com/pricing?product=percy); the old `browserstack.com/percy/pricing` URL is a 404. Free includes 5,000 screenshots a month and unlimited users. Desktop is $199/month billed annually ($249 month to month) for 10,000 screenshots, then $0.036 per extra screenshot. Desktop & Mobile is $599/month billed annually ($729) for 25,000, then $0.048. Every browser and width a snapshot renders in is a separate screenshot, so one page in two browsers at two widths uses four.
+As of January 2027, Percy's plans are on [BrowserStack's pricing page](https://www.browserstack.com/pricing?product=percy); the old `browserstack.com/percy/pricing` URL is a 404. Free includes 5,000 screenshots a month and unlimited users. Desktop is $199/month billed annually ($249 month to month) for 10,000 screenshots, then $0.036 per extra screenshot. Desktop & Mobile is $599/month billed annually ($729) for 25,000, then $0.048. Every browser and width a snapshot renders in is a separate screenshot, so one page in two browsers at two widths uses four.
 
 ### Is free visual testing good enough?
 
-Often, yes, to start. Argos's free Hobby plan gives an individual developer 5,000 screenshots per month, commercial use included, which covers a small project comfortably; teams that review builds together need Pro. Fully free options like Playwright's built-in `toHaveScreenshot` cost nothing but push the expense elsewhere: git-committed baselines, platform-dependent rendering, and no team review UI (see [Playwright visual testing limits](/blog/playwright-visual-testing-limits)).
+Often, yes, to start. Argos's free Hobby plan gives an individual developer 5,000 screenshots per month, commercial use included, which covers a small project comfortably; teams that review builds together need Pro. Happo, Chromatic, and Percy have free allowances that a team can share. Playwright's built-in `toHaveScreenshot` costs nothing but moves the work elsewhere: git-committed baselines, platform-dependent rendering, and no team review UI (see [Playwright visual testing limits](/blog/playwright-visual-testing-limits)).
 
 ### Do retries and re-runs count against my screenshot quota?
 
-They can. A flaky test that retries may capture and upload screenshots again, and a full CI re-run always does. Argos supports GitHub Actions partial re-runs and displays Playwright retries separately; on any platform, [fixing flaky visual tests](/blog/fix-flaky-visual-tests) is the cheapest cost optimization available.
+They can. A flaky test that retries may capture and upload screenshots again. On Argos, running the same commit again creates a new build, which [counts again](/docs/learn/billing-and-subscription/spend-management) even when the files are identical, while a run canceled before its upload ends isn't billed. On any platform, [fixing flaky visual tests](/blog/fix-flaky-visual-tests) is the cheapest way to lower the count.

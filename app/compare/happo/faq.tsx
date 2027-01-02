@@ -21,7 +21,7 @@ export const HAPPO_QUESTIONS: FAQQuestion[] = [
   ),
   faq(
     "How do Happo and Argos prices compare?",
-    `As of ${formatCheckedAt(COMPETITORS.happo.checkedAt)}, Happo is free up to 5,000 snapshots a month, then $0.004 per snapshot up to 66,000, $0.003 up to 300,000 and $0.002 up to a million. Its Team plan is $199/month for 66,000 snapshots and Pro $599/month for 300,000. Argos Pro is $${ARGOS_PRO_FLAT_PRICE}/month for ${included} screenshots, then $${ARGOS_SCREENSHOT_PRICE} per screenshot, or $${ARGOS_STORYBOOK_SCREENSHOT_PRICE} for Storybook screenshots, and its free plan of 5,000 a month is for individual developers. In one browser, Argos costs less between 30,000 and 200,000 screenshots a month, and up to about 900,000 when they come from Storybook; Happo costs less outside that range. Each extra browser on Happo counts as another snapshot.`,
+    `As of ${formatCheckedAt(COMPETITORS.happo.checkedAt)}, Happo is free up to 5,000 snapshots a month, then $0.004 per snapshot up to 66,000, $0.003 up to 300,000 and $0.002 up to a million. Its Team plan is $199/month for 66,000 snapshots and Pro $599/month for 300,000. Argos Pro is $${ARGOS_PRO_FLAT_PRICE}/month for ${included} screenshots, then $${ARGOS_SCREENSHOT_PRICE} per screenshot, or $${ARGOS_STORYBOOK_SCREENSHOT_PRICE} for Storybook screenshots, and its free plan of 5,000 a month is for individual developers. In one browser, Argos costs less between 30,000 and 200,000 screenshots a month, and up to about 970,000 when they come from Storybook; Happo costs less outside that range. Each extra browser on Happo counts as another snapshot.`,
   ),
   faq(
     "Is Happo open source?",

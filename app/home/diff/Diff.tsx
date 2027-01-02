@@ -9,8 +9,9 @@ import {
 } from "@/components/feature-section/FeatureCells";
 import { FeatureSection } from "@/components/feature-section/FeatureSection";
 
+import { ChangedWords } from "./features/ChangedWords";
 import { FileDiff } from "./features/FileDiff";
-import { ChangedWords, IrisEngine, LayoutShift } from "./features/Iris";
+import { IrisEngine, LayoutShift } from "./features/Iris";
 
 /** The anchors of the docs page that explains the diff, iris included. */
 const DIFF_DOCS =

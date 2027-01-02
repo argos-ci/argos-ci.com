@@ -1,17 +1,19 @@
-# Media Sharing: see what your agents built
+# Media Sharing: see what your agents built, pin what to fix
 
-> Upload a standalone screenshot or screen recording to Argos from the CLI, SDK, REST API, or MCP and get a share link with ready-to-paste Markdown. Media staged on a branch lands on the pull request automatically, in a single managed comment.
+> Upload a screenshot or a screen recording from the CLI, SDK, REST API, or MCP, and Argos posts it on the pull request in a single managed comment. Reviewers pin comments on the image, agents read them back, and the next upload updates the same share link.
 
 Canonical: https://argos-ci.com/media-sharing
 Documentation: https://argos-ci.com/docs/learn/media
 
 **Media sharing** is standalone image and video upload for Argos: no build, no
 test run, no baseline, just a file with a stable share URL and Markdown ready
-to paste. It
-exists because GitHub has no public API for comment attachments: dragging an
-image into a pull request needs a signed-in browser session, which an agent or
-a CI job does not have. Media sharing is how a process working from a terminal
-puts a screenshot or a demo recording in front of a reviewer.
+to paste. It is made for pictures that get reviewed: comment on the exact spot,
+and the agent reads the pin from its terminal, fixes it, and updates the same
+link.
+
+If a picture only needs to be seen, GitHub CLI is enough: since version 2.99.0,
+[`gh pr create --attach` and `gh pr comment --attach`](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli)
+upload an image or a video, with push access to the repository.
 
 It is not visual testing: nothing is compared to a baseline and nothing gates
 a build. It complements
@@ -27,6 +29,10 @@ them, opening on the before/after compare view.
 
 ## How it works
 
+- **Pinned feedback**: reviewers pin comments to a point or an area of the
+  image. Pins store normalized coordinates and the media version they were written on, so
+  an agent reads the spot from the CLI, fixes it, replies, and resolves the
+  thread.
 - A **media** is an identity (what the picture is of), and every upload is a
   **version** of it. Re-uploading the same name adds a version under the same
   media: the share URL never changes, Markdown already pasted in a pull
@@ -41,17 +47,13 @@ them, opening on the before/after compare view.
 - **Before/after pairs**: files named `name-before.png` and `name-after.png`
   (or uploaded with `--state`) share one identity: one comment row, one share
   page comparing both sides with synced pan and zoom.
-- **Pinned feedback**: reviewers pin comments to a point or an area of the
-  image. Pins store normalized coordinates and the media version they were written on, so
-  an agent reads the spot from the CLI, fixes it, replies, and resolves the
-  thread.
 - The CLI compresses PNG and JPEG to WebP client-side before upload (a 252 KB
   screenshot typically travels at a tenth of the size); `--no-compress` opts
   out. Argos never rewrites the stored file server-side, so a media is usable
   the moment the upload finishes.
-- A **video** embeds as a thumbnail linked to the share page, the only form
-  GitHub renders. The thumbnail is a poster frame derived from the video itself
-  and available immediately.
+- A **video** embeds as a thumbnail linked to the share page, because GitHub
+  only plays the videos it hosts itself. The thumbnail is a poster frame derived
+  from the video itself and available immediately.
 
 ## Quickstart
 

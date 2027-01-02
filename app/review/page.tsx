@@ -533,10 +533,10 @@ export default function Page() {
             <SectionHeaderTexts>
               <SectionTitle>Agents show their work</SectionTitle>
               <SectionDescription>
-                GitHub has no API for attaching an image to a pull request. With
-                Argos, an agent uploads a screenshot or a screen recording from
-                the terminal, stages it on its branch, and Argos posts it on the
-                PR the moment it opens: proof of the change, beside the diff.
+                An agent uploads a screenshot or a screen recording from its
+                branch, and Argos posts it on the PR the moment it opens: proof
+                of the change, beside the diff. Pin a comment on the exact spot,
+                and the agent reads it, fixes it and updates the same link.
               </SectionDescription>
             </SectionHeaderTexts>
           </SectionHeader>

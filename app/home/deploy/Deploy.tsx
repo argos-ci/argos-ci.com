@@ -19,6 +19,7 @@ export function Deploy() {
           title: "One command, one URL",
           text: "argos deploy ./storybook-static uploads the build and prints an immutable URL. Share it with a reviewer or an agent: it always shows that exact build.",
           main: <DeployCommand />,
+          hint: "Open a story",
           href: "/deploy",
         },
         {
@@ -27,6 +28,7 @@ export function Deploy() {
           title: "Preview and production",
           text: "Pull requests get previews. A merge to your production branch promotes the build to the production domain, or to a custom domain you own.",
           main: <EnvironmentPromotion />,
+          hint: "Merge the pull request",
           href: "/deploy",
         },
         {
@@ -35,6 +37,7 @@ export function Deploy() {
           title: "Private previews, public production",
           text: "Require an Argos login on preview URLs while production stays open, or lock every deployment behind a login on Team plans.",
           main: <DeployPreview />,
+          hint: "Sign in to the preview",
           href: "/deploy",
         },
       ]}

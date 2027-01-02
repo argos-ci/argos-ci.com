@@ -1,10 +1,10 @@
 ---
 title: "Argos + Vitest: visual testing with screenshots and snapshots"
-description: "The Argos Vitest SDK is stable: capture screenshots in Vitest browser tests, snapshot any value from browser or Node tests, and review every change on your pull request. Full setup guide inside."
+description: "The Argos Vitest SDK captures screenshots in browser tests and snapshots of any value in browser or Node tests, for review on your pull request."
 category: company
 author: greg
 date: 2026-07-09
-updatedAt: 2026-10-07
+updatedAt: 2027-01-02
 image: ./main.jpg
 imageAlt: "Abstract illustration of a Vitest run fanning out into screenshot tiles that end in a side-by-side comparison"
 related:
@@ -13,26 +13,28 @@ related:
   - playwright-visual-regression-testing-ci
 ---
 
-Your test runner already renders your components in a real browser. Starting today, every one of those renders — and every value your tests produce — can become a visual test. The **Argos Vitest SDK** (`@argos-ci/vitest`) is stable and available now, and it covers the full surface of Vitest:
+Your test runner already renders your components in a real browser. Starting today, every one of those renders, and every value your tests produce, can become a visual test. The **Argos Vitest SDK** (`@argos-ci/vitest`) is available now, and it does two things:
 
 - **Screenshots** of your rendered components, captured from [Vitest browser tests](https://vitest.dev/guide/browser/).
-- **Snapshots** of any value — objects, JSON, HTML, Markdown — captured from browser **or** plain Node tests. No browser required.
+- **Snapshots** of any value, such as an object, JSON, HTML or Markdown, captured from browser **or** plain Node tests. No browser required.
 
-Both flow into the same place: an Argos build on your pull request, where your team reviews and approves changes with a click. This post is the announcement _and_ the guide — by the end of it, you'll have visual testing running on your Vitest suite.
+Both flow into the same place: an Argos build on your pull request, where your team reviews and approves changes. This post is the announcement _and_ the setup guide.
 
 <MainImage />
 
+> **Updated January 2027.** The code below matches `@argos-ci/vitest` 0.14. We ran it on Vitest 5.1.2, without the upload. If you installed the SDK at launch, see "What changed since the launch" below the steps.
+
 ## Why a dedicated Vitest SDK?
 
-Vitest has become the default test runner for a huge part of the JavaScript ecosystem, and its browser mode changed what a "unit test" can be: your components run in real Chromium, Firefox, or WebKit instead of a simulated DOM. Vitest even ships its own visual assertion, `toMatchScreenshot`, which compares renders against PNG baselines committed to your repo.
+Vitest's browser mode changed what a "unit test" can be: your components run in real Chromium, Firefox, or WebKit instead of a simulated DOM. Vitest even ships its own visual assertion, `toMatchScreenshot`, which compares renders against PNG baselines committed to your repo.
 
-That built-in assertion is well designed, but it inherits the limits of the local-baseline model — the same ones we've documented for [Playwright's `toHaveScreenshot`](/blog/playwright-visual-testing-limits):
+That built-in assertion is well designed, but it inherits the limits of the local-baseline model, the same ones we've documented for [Playwright's `toHaveScreenshot`](/blog/playwright-visual-testing-limits):
 
-- **Baselines are OS-specific.** Fonts render differently on macOS, Linux, and Windows, so a baseline generated on your MacBook fails in your Linux CI. The [official Vitest guide](https://vitest.dev/guide/browser/visual-regression-testing) calls font rendering "the big one" and recommends Docker containers or cloud services to keep environments identical.
+- **Baselines are OS-specific.** Fonts render differently on macOS, Linux, and Windows, so a baseline generated on your MacBook fails in your Linux CI. The [official Vitest guide](https://vitest.dev/guide/browser/visual-regression-testing) warns that "references generated on one machine will often fail on another", and recommends Docker containers, CI-only visual tests or a cloud service.
 - **Binary files pollute your Git history.** Every intentional UI change means regenerating PNGs, committing them, and resolving merge conflicts on images.
 - **There is no review workflow.** A failed assertion leaves images on disk. Whoever runs `vitest --update` _is_ the review.
 
-Until now, plugging Argos into Vitest meant going through the [Storybook SDK](/docs/reference/storybook) or uploading a folder of screenshots with the CLI. Vitest deserved first-class support. Now it has it: your tests stay exactly where they are, screenshots are captured locally in the browser your tests already run in, and Argos handles baselines, diffing, and review.
+Until now, plugging Argos into Vitest meant going through the [Storybook SDK](/docs/reference/storybook) or uploading a folder of screenshots with the CLI. Now Vitest has its own SDK: your tests stay where they are, screenshots are captured locally in the browser your tests already run in, and Argos handles baselines, diffing, and review.
 
 ## Step 1: Install the SDK
 
@@ -40,10 +42,10 @@ Until now, plugging Argos into Vitest meant going through the [Storybook SDK](/d
 npm i --save-dev @argos-ci/vitest
 ```
 
-That's everything you need for **snapshots** — they run in any Vitest test. To capture **screenshots**, also install [Vitest browser mode](https://vitest.dev/guide/browser/) with the [Playwright provider](https://vitest.dev/guide/browser/playwright):
+That's everything you need for **snapshots**, which run in any Vitest test. The SDK requires Vitest 4 or later and Node.js 22 or later. To capture **screenshots**, also install [Vitest browser mode](https://vitest.dev/guide/browser/) with the [Playwright provider](https://vitest.dev/config/browser/playwright), and the renderer for your framework, here React:
 
 ```bash
-npm i --save-dev vitest @vitest/browser @vitest/browser-playwright playwright
+npm i --save-dev vitest @vitest/browser @vitest/browser-playwright playwright vitest-browser-react
 ```
 
 ## Step 2: Add the Argos plugin to your Vitest config
@@ -68,7 +70,7 @@ export default defineConfig({
       enabled: true,
       headless: true,
       provider: playwright({
-        // Stabilize text rendering so screenshots match across macOS and CI.
+        // Reduces text rendering differences between machines.
         launchOptions: {
           args: ["--disable-lcd-text", "--font-render-hinting=none"],
         },
@@ -81,10 +83,10 @@ export default defineConfig({
 
 Two details worth calling out:
 
-- The `launchOptions` disable subpixel text and font hinting, so glyphs render identically on your machine and on CI. This one change prevents the most common source of flaky screenshots.
-- The `test.browser` block is only needed for screenshots. If you only capture snapshots, omit it — the plugin still uploads them.
+- The `launchOptions` disable subpixel text and font hinting, which reduces text rendering differences between machines. They don't make macOS and Linux render the same pixels, which is why the plugin uploads from CI only.
+- The `test.browser` block is only needed for screenshots. If you only capture snapshots, leave it out. The plugin still uploads them.
 
-The plugin is also the place for project-wide defaults: it accepts every Argos screenshot option — including non-serializable ones like `beforeScreenshot` and `afterScreenshot` — plus all upload parameters. Set them once, override per call when needed.
+The plugin is also the place for project-wide defaults: it accepts every Argos screenshot option, including non-serializable ones like `beforeScreenshot` and `afterScreenshot`, plus all upload parameters. Set them once, override per call when needed.
 
 ## Step 3: Capture screenshots in browser tests
 
@@ -103,7 +105,7 @@ test("Button", async () => {
 });
 ```
 
-This isn't a raw `page.screenshot()`. Before capturing, Argos waits for the UI to stabilize — fonts loaded, images rendered, animations settled — and neutralizes hover effects, the same battle-tested logic our Playwright SDK runs on millions of screenshots. And because the capture is just a function call, you can take several per test, mid-interaction, at any point of a user flow.
+This isn't a raw `page.screenshot()`. Before capturing, Argos waits for fonts and images to load, stops animations and moves the mouse away so no hover style applies, with the same code as our Playwright SDK. And because the capture is a function call, you can take several per test, at any point of an interaction. The name is optional: without one, Argos builds it from the test file and the test name.
 
 Each call accepts options to go further:
 
@@ -115,16 +117,20 @@ await argosScreenshot("pricing-page", {
   ariaSnapshot: true,
   // Target a specific element by selector.
   element: "#pricing-table",
+  // Hide what changes on every run.
+  hide: ["#last-updated"],
   // Organize screenshots in your builds.
   tag: "pricing",
 });
 ```
 
-Screenshots land in `./screenshots` by default — add that folder to your `.gitignore`; unlike the local-baseline model, nothing gets committed.
+Options cross from the browser to Node, so they have to be serializable: `element` and `hide` take CSS selectors, not locators. The [ARIA snapshot](/blog/aria-snapshots-vs-screenshots) taken with a screenshot is free, and each viewport counts as one screenshot.
 
-## Step 4: Snapshot anything — not just UI
+Screenshots land in `./snapshots` by default. Add that folder to your `.gitignore`: nothing gets committed.
 
-This is the part we're most excited about. `argosSnapshot` captures **any value** and diffs it across builds, mimicking [Vitest snapshots](https://vitest.dev/guide/snapshot) but with a real review workflow. It needs no browser and works in plain Node tests:
+## Step 4: Snapshot anything, not just UI
+
+`argosSnapshot` captures **any value** and diffs it across builds, like [Vitest snapshots](https://vitest.dev/guide/snapshot) but with a review workflow. It needs no browser and works in plain Node tests:
 
 ```ts
 import { argosSnapshot } from "@argos-ci/vitest";
@@ -134,24 +140,25 @@ import { fetchUser } from "./api";
 
 test("API response", async () => {
   const user = await fetchUser();
-  await argosSnapshot("user", user);
+  await argosSnapshot(user, { name: "user" });
 });
 ```
 
-Strings are written verbatim; any other value is serialized with `@vitest/pretty-format` — the exact serializer Vitest itself uses. The `extension` option controls how Argos renders and diffs the result:
+The value comes first and the name is optional, as with screenshots. Strings are written verbatim; any other value is serialized with `@vitest/pretty-format`, the serializer Vitest itself uses. The `extension` option controls how Argos renders and diffs the result:
 
 ```ts
-await argosSnapshot("config", JSON.stringify(config, null, 2), {
+await argosSnapshot(JSON.stringify(config, null, 2), {
+  name: "config",
   extension: ".json",
   tag: "config",
 });
 ```
 
-API payloads, generated HTML, Markdown output, YAML configs — anything your tests produce becomes a reviewable, diffable artifact on your pull request. When a refactor changes an API response shape, your team sees exactly what changed and approves it with a click, instead of scrolling through an inline snapshot diff in a failing CI log.
+API payloads, generated HTML, Markdown output and YAML configs all become files you can diff and review on your pull request. When a refactor changes the shape of an API response, your team sees what changed and approves it, instead of scrolling through a snapshot diff in a failing CI log.
 
 ## Step 5: Run it in CI
 
-Run your Vitest tests in CI with `ARGOS_TOKEN` set — the plugin uploads everything at the end of the run:
+Run your Vitest tests in CI with `ARGOS_TOKEN` set. The plugin uploads everything at the end of the run:
 
 ```yaml
 # .github/workflows/argos.yml
@@ -167,8 +174,11 @@ jobs:
   argos:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx vitest run
@@ -176,13 +186,13 @@ jobs:
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
 ```
 
-`ARGOS_TOKEN` is your project token from **Settings → General → Token**. On GitHub Actions you can also use [OIDC](/docs/learn/integrations/github-actions-authentication) or [tokenless authentication](/docs/learn/integrations/github-actions-authentication) and skip the secret entirely.
+`ARGOS_TOKEN` is a [project API key](/docs/learn/account-and-access/project-api-keys). Create one in your project's **Settings → Authentication** and copy it right away, because Argos shows it once. On GitHub Actions you can skip the secret with [OIDC or tokenless authentication](/docs/learn/integrations/github-actions-authentication), once you turn one of them on in the same settings.
 
-Push a pull request and you're done: Argos picks the baseline from your Git history, computes stabilized diffs, and posts a check on the PR. Your team reviews changes in the Argos UI — with [comments, threads, and multiple reviewers](/review) — and approves or rejects with a click. Run your reference branch once first so there's a baseline to compare against.
+Run the workflow once on your main branch first, so there is a baseline to compare against. Then push a pull request: Argos picks the baseline from your Git history, compares the two builds and posts a check on the pull request. Your team reviews the changes in the Argos UI, with [comments, threads and several reviewers](/review), and approves or rejects them.
 
 ## How it compares to `toMatchScreenshot`
 
-Vitest's built-in assertion is a great fit for a solo project with a handful of stable snapshots. The Argos SDK changes the model rather than the tool — your tests stay exactly where they are:
+Vitest's built-in assertion is a good fit for a solo project with a handful of stable snapshots, and it needs no external service. Vitest still marks it as [experimental](https://vitest.dev/api/browser/assertions#tomatchscreenshot). The Argos SDK changes the model rather than the tool:
 
 |                      | Vitest `toMatchScreenshot`          | `@argos-ci/vitest`                                                         |
 | -------------------- | ----------------------------------- | -------------------------------------------------------------------------- |
@@ -190,22 +200,34 @@ Vitest's built-in assertion is a great fit for a solo project with a handful of 
 | Cross-OS consistency | Manual (Docker or CI-only updates)  | Baselines always come from CI                                              |
 | Review workflow      | None (files on disk)                | PR checks, visual diff UI, [collaborative reviews](/review)                |
 | Approving a change   | Re-run with `--update`, commit PNGs | Click "Approve" on the pull request                                        |
-| Beyond screenshots   | —                                   | Snapshot any value: JSON, HTML, Markdown, YAML…                            |
+| Beyond screenshots   | Vitest's text snapshots, in Git     | Snapshot any value: JSON, HTML, Markdown, YAML…                            |
 | Cost                 | Free                                | Free up to 5,000 screenshots/month, then [$100/mo flat Pro plan](/pricing) |
 
 ## Local capture, by design
 
-Unlike tools that re-render your components in a remote cloud browser, Argos captures screenshots **locally, inside the very browser your Vitest tests already run in**. What you test is what you review — same browser, same viewport, same state your `render` and interactions produced. It's also [open source](https://github.com/argos-ci/argos), and pricing stays flat: free up to 5,000 screenshots a month, then [$100/month for 35,000](/pricing).
+Unlike tools that re-render your components in a remote cloud browser, Argos captures screenshots **in the browser your Vitest tests already run in**. What you test is what you review: same browser, same viewport, same state your `render` and interactions produced. It's also [open source](https://github.com/argos-ci/argos), and free up to 5,000 screenshots a month, then [$100/month with 35,000 included](/pricing).
 
 ## Using Storybook?
 
-The [Argos Storybook SDK](/docs/reference/storybook) builds on this same Vitest integration. If your stories run through the Storybook Vitest addon, follow the [Storybook Quickstart](/docs/quickstart/storybook-quickstart) instead — you'll get every story captured automatically, plus `argosScreenshot` inside `play` functions.
+The [Argos Storybook SDK](/docs/reference/storybook) builds on this same Vitest integration. If your stories run through the Storybook Vitest addon, follow the [Storybook Quickstart](/docs/quickstart/storybook-quickstart) instead. Every story is captured automatically, and you can call `argosScreenshot` inside `play` functions.
+
+## What changed since the launch
+
+The SDK kept moving after July 2026. If you started with an early version:
+
+- **`argosSnapshot` takes the value first** since version 0.3: `argosSnapshot(user, { name: "user" })`. The same release moved the default output folder from `./screenshots` to `./snapshots`, made names optional, and added support for Vitest's `--shard`, so the shards upload into one build.
+- **`hide`, `remove` and `mask`** take lists of selectors, on one call or for every screenshot in the plugin.
+- **`padding`** captures space around an element, for shadows and focus rings.
+- **`diff` replaced `threshold`** in version 0.12. It takes a preset from `"strict"` to `"relaxed"`, and most projects can keep the default ([diff sensitivity](/changelog/2026-12-02-diff-sensitivity)).
+- **Several browsers fit in one build.** Each browser in your Vitest `instances` keeps its own baselines.
+
+The [SDK reference](/docs/reference/vitest) lists every option.
 
 ## FAQ
 
 ### Do I need Vitest browser mode to use Argos?
 
-Only for screenshots. `argosScreenshot` requires [browser mode](https://vitest.dev/guide/browser/) with the Playwright provider. `argosSnapshot` works in any Vitest test — browser or Node — with no browser dependencies at all.
+Only for screenshots. `argosScreenshot` requires [browser mode](https://vitest.dev/guide/browser/) with the Playwright provider. `argosSnapshot` works in any Vitest test, browser or Node, with no browser dependencies at all.
 
 ### Does it replace `toMatchScreenshot`?
 
@@ -213,11 +235,11 @@ It replaces the model, not the runner. Your tests stay in Vitest; instead of com
 
 ### Can I take multiple screenshots in one test?
 
-Yes. `argosScreenshot` is a plain function call, so you can capture at any point — before and after an interaction, across several viewports, or once per step of a user flow. Every capture is uploaded at the end of the run.
+Yes. `argosScreenshot` is a plain function call, so you can capture at any point: before and after an interaction, across several viewports, or once per step of a user flow. Every capture is uploaded at the end of the run.
 
 ### Does it work with the Storybook Vitest addon?
 
-Yes — through the [Storybook SDK](/docs/reference/storybook), which builds on this same integration and captures every tested story automatically.
+Yes, through the [Storybook SDK](/docs/reference/storybook), which builds on this same integration and captures every tested story automatically.
 
 ### How much does it cost?
 
@@ -225,7 +247,7 @@ Argos is free up to 5,000 screenshots per month. The Pro plan is a flat [$100/mo
 
 ## Try it today
 
-Vitest made browser-based component testing fast and pleasant. The Argos Vitest SDK makes it visually safe — screenshots and snapshots, reviewed by your whole team (and [your AI agents](/blog/review-builds-ai-agents)) right on the pull request. Install `@argos-ci/vitest`, push a pull request, and see your first visual diff in minutes.
+Install `@argos-ci/vitest`, run it once on your main branch, and push a pull request to see your first visual diff. Your team reviews the changes there, and [your AI agents](/blog/review-builds-ai-agents) can too.
 
 - [Vitest Quickstart](/docs/quickstart/vitest-quickstart)
 - [Vitest SDK reference](/docs/reference/vitest)

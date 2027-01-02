@@ -1,29 +1,19 @@
 import clsx from "clsx";
 import { PlusIcon } from "lucide-react";
+import { Fragment } from "react";
 
 import { Card } from "@/components/Card";
 
 import {
+  FIRST_FLOW_STEP,
   Glow,
   STEP_ICONS,
+  STEP_KEYS,
+  type StepKey,
+  STEPS,
   WorkflowConnector,
   WorkflowNode,
 } from "./WorkflowParts";
-
-const ACTIONS = [
-  { label: "Post in Slack", icon: STEP_ICONS.slack },
-  { label: "Post in Microsoft Teams", icon: STEP_ICONS.teams },
-  { label: "Post in Discord", icon: STEP_ICONS.discord },
-  { label: "Call a webhook", icon: STEP_ICONS.webhook },
-  { label: "Request a review", icon: STEP_ICONS.requestReview },
-  { label: "Send an email", icon: STEP_ICONS.email, highlighted: true },
-];
-
-const STEPS = [
-  { label: "Split into paths", icon: STEP_ICONS.paths },
-  { label: "Delay", icon: STEP_ICONS.delay },
-  { label: "Wait for review", icon: STEP_ICONS.waitForReview },
-];
 
 /**
  * The editor's add-step menu, every row the app lists: the six actions, then
@@ -48,35 +38,32 @@ export function AddStepMenu() {
         shadow="high"
         className="w-56 shrink-0 animate-slide-up-fade p-1 text-xs animate-delay-100 animate-duration-500 fill-mode-both motion-reduce:animate-fade-in"
       >
-        {ACTIONS.map((item) => (
-          <Row key={item.label} {...item} />
-        ))}
-        <div className="mx-2 my-1 h-px bg-(--neutral-6)" />
-        {STEPS.map((item) => (
-          <Row key={item.label} {...item} />
+        {STEP_KEYS.map((key) => (
+          <Fragment key={key}>
+            {key === FIRST_FLOW_STEP ? (
+              <div className="mx-2 my-1 h-px bg-(--neutral-6)" />
+            ) : null}
+            <Row step={key} isHighlighted={key === "email"} />
+          </Fragment>
         ))}
       </Card>
     </div>
   );
 }
 
-function Row(props: {
-  label: string;
-  icon: React.ReactNode;
-  highlighted?: boolean;
-}) {
-  const { label, icon, highlighted } = props;
+function Row(props: { step: StepKey; isHighlighted: boolean }) {
+  const { step, isHighlighted } = props;
   return (
     <div
       className={clsx(
         "flex items-center gap-2 rounded-md px-2 py-1",
-        highlighted && "bg-(--neutral-3)",
+        isHighlighted && "bg-(--neutral-3)",
       )}
     >
       <span className="grid size-3.5 shrink-0 place-items-center text-low [&_img]:size-3.5 [&_svg]:size-3.5">
-        {icon}
+        {STEP_ICONS[step]}
       </span>
-      {label}
+      {STEPS[step].label}
     </div>
   );
 }
